@@ -64,6 +64,15 @@ export const textPairs: ColorPair[] = [
   { use: 'Burbuja de chat', fg: 'c-text', bg: 'c-bubble-bg' },
   { use: 'Burbuja de mensaje', fg: 'c-text', bg: 'c-wa-bg' },
   { use: 'Etiqueta del guía sobre el borde', fg: 'c-on-brand', bg: 'c-brand-dark' },
+  { use: 'Botones blancos dentro de la caja del guía', fg: 'c-brand-dark', bg: 'c-surface' },
+  { use: 'Botones de la caja del guía al pasar el cursor', fg: 'c-brand-dark', bg: 'c-brand-soft' },
+  { use: 'Etiqueta «Anuncio» (colores invertidos)', fg: 'c-ad-bg', bg: 'c-ad-text' },
+  { use: 'Señal marcada dentro de una oferta', fg: 'c-mark-text', bg: 'c-ad-bg' },
+  { use: 'Ícono ✓ sobre verde', fg: 'c-on-brand', bg: 'c-ok-text' },
+  { use: 'Ícono ✗ sobre rojo oscuro', fg: 'c-on-brand', bg: 'c-miss-text' },
+  { use: 'Texto de ayuda de cada respuesta', fg: 'c-text-soft', bg: 'c-surface' },
+  { use: 'Aviso que llegó después de comprar', fg: 'c-strip-text', bg: 'c-strip-bg' },
+  { use: 'Encabezado de la tabla de avance', fg: 'c-text', bg: 'c-brand-soft' },
 ];
 
 /** Pares de bordes y foco. Mínimo 3:1. */

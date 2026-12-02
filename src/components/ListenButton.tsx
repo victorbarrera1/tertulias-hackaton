@@ -6,6 +6,8 @@ interface ListenButtonProps {
   id: string;
   texts: string[];
   label?: string;
+  /** Texto del botón mientras la voz suena. */
+  stopLabel?: string;
   className?: string;
 }
 
@@ -13,7 +15,13 @@ interface ListenButtonProps {
  * Botón «Escuchar». Mientras la voz suena, el mismo botón dice «Detener la voz».
  * Si el aparato no tiene ninguna voz, el botón no aparece y no hay errores.
  */
-export function ListenButton({ id, texts, label = 'Escuchar', className = 'btn btn--secondary' }: ListenButtonProps) {
+export function ListenButton({
+  id,
+  texts,
+  label = 'Escuchar',
+  stopLabel = 'Detener la voz',
+  className = 'btn btn--secondary',
+}: ListenButtonProps) {
   const available = useCanSpeak(texts);
   const speaking = useSpeakingId() === id;
 
@@ -29,7 +37,7 @@ export function ListenButton({ id, texts, label = 'Escuchar', className = 'btn b
       }}
     >
       <span aria-hidden="true">{speaking ? '⏹' : '🔊'}</span>
-      {speaking ? 'Detener la voz' : label}
+      {speaking ? stopLabel : label}
     </button>
   );
 }

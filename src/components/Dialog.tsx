@@ -16,6 +16,8 @@ interface DialogProps {
   className?: string;
   /** Si se entrega, la tecla Escape cierra el diálogo. Los momentos no la usan: piden una respuesta. */
   onEscape?: () => void;
+  /** Cuando este valor cambia, el contenido cambió: el foco y la vista vuelven arriba del diálogo. */
+  resetKey?: string;
   children: ReactNode;
 }
 
@@ -24,8 +26,17 @@ interface DialogProps {
  * no sale mientras está abierto y vuelve a su lugar al cerrar.
  * El resto de la página queda inerte. La franja de práctica sigue a la vista.
  */
-export function Dialog({ labelledBy, className, onEscape, children }: DialogProps) {
+export function Dialog({ labelledBy, className, onEscape, resetKey, children }: DialogProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const lastResetKey = useRef(resetKey);
+
+  useEffect(() => {
+    if (lastResetKey.current === resetKey) return;
+    lastResetKey.current = resetKey;
+    const panel = panelRef.current;
+    panel?.focus({ preventScroll: true });
+    panel?.parentElement?.scrollTo(0, 0);
+  }, [resetKey]);
 
   useEffect(() => {
     const root = document.getElementById('root');

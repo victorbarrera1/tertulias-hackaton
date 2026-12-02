@@ -715,7 +715,7 @@ strong {
   background: var(--c-mark-bg);
   border: 5px solid var(--c-brand-dark);
   border-radius: calc(var(--radius) + 6px);
-  scroll-margin: 6rem 0 14rem;
+  scroll-margin: 0.8rem;
 }
 
 .guide-flag {
@@ -785,6 +785,510 @@ strong {
 .help__text {
   font-size: 1.2rem;
   font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Consentimiento, menú y presentación de cada compra
+   -------------------------------------------------------------------------- */
+
+.lead {
+  font-size: 1.15rem;
+}
+
+.btn--big {
+  min-height: 4rem;
+  font-size: 1.15rem;
+}
+
+.info-list {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.info-list li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.8rem;
+  align-items: start;
+  margin: 0;
+}
+
+.info-list__icon {
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.menu__btn {
+  justify-content: flex-start;
+  gap: 0.8rem;
+  padding: 0.8rem 1rem;
+  text-align: left;
+}
+
+.menu__icon {
+  flex: none;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.menu__text {
+  display: grid;
+  gap: 0.1rem;
+}
+
+.menu__label {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.menu__hint {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.task-card {
+  font-size: 1.15rem;
+  background: var(--c-brand-soft);
+  border-color: var(--c-brand);
+}
+
+/* --------------------------------------------------------------------------
+   Momentos: cada canal tiene un aspecto distinto
+   -------------------------------------------------------------------------- */
+
+.moment {
+  max-width: 36rem;
+}
+
+.moment__intro {
+  margin-bottom: 0.6rem;
+  font-weight: 700;
+}
+
+.moment__frame {
+  margin-bottom: 1rem;
+  padding: 0.8rem;
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  border-radius: var(--radius);
+}
+
+.moment__frame > :last-child {
+  margin-bottom: 0;
+}
+
+.moment__title {
+  color: inherit;
+}
+
+.moment__meta {
+  margin-bottom: 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+/* Ventana de oferta: aspecto de anuncio */
+.moment__frame--popup {
+  color: var(--c-ad-text);
+  background: var(--c-ad-bg);
+  border: 4px dashed var(--c-ad-text);
+}
+
+.moment__tag {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  padding: 0 0.6rem;
+  font-weight: 700;
+  color: var(--c-ad-bg);
+  background: var(--c-ad-text);
+  border-radius: 6px;
+}
+
+.moment__link {
+  padding-top: 0.6rem;
+  overflow-wrap: anywhere;
+  border-top: 2px solid var(--c-ad-text);
+}
+
+/* Correo */
+.moment__frame--email {
+  color: var(--c-mail-text);
+  background: var(--c-mail-bg);
+  border-left-width: 8px;
+}
+
+.moment__subject {
+  font-weight: 400;
+}
+
+/* Mensaje de WhatsApp y chat: burbujas */
+.bubble {
+  width: fit-content;
+  max-width: 94%;
+  margin-bottom: 0.5rem;
+  padding: 0.6rem 0.8rem;
+  color: var(--c-text);
+  background: var(--c-bubble-bg);
+  border-radius: 4px 16px 16px;
+}
+
+.moment__frame--whatsapp .bubble {
+  background: var(--c-wa-bg);
+}
+
+/* Otra página: lleva su propia barra de dirección */
+.moment--page .address {
+  margin-bottom: 0.6rem;
+  border: 2px solid var(--c-border);
+  border-radius: var(--radius);
+}
+
+.moment__frame--page {
+  border-width: 3px;
+}
+
+.moment__question {
+  margin-bottom: 0.6rem;
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+/* Las 3 respuestas se ven iguales */
+.answer {
+  justify-content: flex-start;
+  gap: 0.8rem;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+}
+
+.answer__icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--c-on-brand);
+  background: var(--c-brand);
+  border-radius: 50%;
+}
+
+.answer__text {
+  display: grid;
+}
+
+.answer__label {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.answer__hint {
+  font-weight: 400;
+  color: var(--c-text-soft);
+}
+
+/* Respuesta: ✓ o ✗ más palabras. El color nunca es la única señal. */
+.verdict {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.8rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: 0.8rem;
+  border: 3px solid;
+  border-radius: var(--radius);
+}
+
+.verdict--ok {
+  color: var(--c-ok-text);
+  background: var(--c-ok-bg);
+  border-color: var(--c-ok-text);
+}
+
+.verdict--miss {
+  color: var(--c-miss-text);
+  background: var(--c-miss-bg);
+  border-color: var(--c-miss-text);
+  border-style: dashed;
+}
+
+.verdict__icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--c-on-brand);
+  background: var(--c-ok-text);
+  border-radius: 50%;
+}
+
+.verdict--miss .verdict__icon {
+  background: var(--c-miss-text);
+  border-radius: 8px;
+}
+
+.verdict__text {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* Señales: subrayado + número en el texto, y la lista abajo */
+.signal {
+  padding: 0.05em 0.15em;
+  color: var(--c-mark-text);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.18em;
+  background: var(--c-mark-bg);
+  border-radius: 4px;
+}
+
+.signal__num,
+.signals__num {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.3rem;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--c-on-brand);
+  background: var(--c-brand-dark);
+  border-radius: 999px;
+}
+
+.signal__num {
+  margin-left: 0.25rem;
+  vertical-align: text-bottom;
+}
+
+.signals {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.signals li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem;
+  align-items: start;
+  margin: 0;
+}
+
+.signals__num {
+  margin-top: 0.15rem;
+}
+
+.trust__hint {
+  margin: 0.4rem 0 0;
+}
+
+.moment__source {
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+
+/* Aviso que llegó después de comprar: la persona lo abre cuando quiere */
+.incoming {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  color: var(--c-strip-text);
+  background: var(--c-strip-bg);
+  border: 3px solid var(--c-strip-text);
+  border-radius: var(--radius);
+}
+
+.incoming__text {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+/* --------------------------------------------------------------------------
+   Caja del guía: fija abajo durante la práctica
+   -------------------------------------------------------------------------- */
+
+html {
+  scroll-padding-bottom: calc(var(--guide-h, 0px) + 1rem);
+}
+
+.guide {
+  position: sticky;
+  bottom: 0;
+  z-index: 40;
+  padding: 0.6rem 0.8rem calc(0.6rem + env(safe-area-inset-bottom, 0px));
+  color: var(--c-on-brand);
+  background: var(--c-brand-dark);
+  border-top: 4px solid var(--c-on-brand);
+  box-shadow: 0 -6px 16px rgb(11 31 20 / 0.35);
+}
+
+.guide__inner {
+  max-width: var(--content);
+  margin: 0 auto;
+}
+
+.guide__label {
+  margin: 0;
+  font-weight: 700;
+}
+
+.guide__text {
+  margin: 0 0 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.guide__buttons {
+  display: flex;
+  gap: var(--gap);
+}
+
+.guide .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: 0.6rem;
+}
+
+/* Con espacio a lo ancho, los botones van al lado del texto y la caja queda más baja. */
+@media (min-width: 44rem) {
+  .guide__inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0 1.2rem;
+    align-items: center;
+  }
+
+  .guide__label,
+  .guide__text {
+    grid-column: 1;
+  }
+
+  .guide__text {
+    margin-bottom: 0;
+  }
+
+  .guide__buttons {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .guide .btn {
+    flex: none;
+    padding-inline: 1.2rem;
+  }
+}
+
+.btn--on-dark {
+  color: var(--c-brand-dark);
+  background: var(--c-on-brand);
+  border-color: var(--c-on-brand);
+}
+
+.btn--on-dark:hover {
+  color: var(--c-brand-dark);
+  background: var(--c-brand-soft);
+  border-color: var(--c-brand-soft);
+}
+
+/* En pantallas muy bajas (o con mucho zoom) la caja deja de estar fija,
+   para no tapar el contenido. */
+@media (max-height: 32rem) {
+  .guide {
+    position: static;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Mi avance
+   -------------------------------------------------------------------------- */
+
+.before-after {
+  display: grid;
+  gap: var(--gap);
+}
+
+.before-after__card {
+  border-width: 3px;
+}
+
+.before-after__card p {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.before-after__card--after {
+  background: var(--c-brand-soft);
+  border-color: var(--c-brand);
+}
+
+.compare {
+  width: 100%;
+  background: var(--c-surface);
+  border-collapse: collapse;
+}
+
+.compare caption {
+  margin-bottom: 0.4rem;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.compare th,
+.compare td {
+  padding: 0.5rem;
+  text-align: left;
+  vertical-align: top;
+  border: 2px solid var(--c-border);
+}
+
+.compare thead th {
+  background: var(--c-brand-soft);
+}
+
+.compare tbody th {
+  font-weight: 400;
+}
+
+.compare td {
+  font-weight: 700;
+}
+
+.review {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review li {
+  margin: 0;
+}
+
+.review li > :last-child {
+  margin-bottom: 0;
+}
+
+.review__when {
+  margin-bottom: 0.2rem;
 }
 
 /* --------------------------------------------------------------------------

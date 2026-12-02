@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { categories, findProduct, products } from '../data/index.ts';
+import { categories, findProduct, guideHintFor, products, uiTexts } from '../data/index.ts';
 import {
   addToCart,
   cartHas,
@@ -12,14 +12,18 @@ import {
   type CartLine,
   type Delivery,
 } from '../lib/cart.ts';
+import { GuideContext } from '../lib/guideContext.ts';
+import { CHANNEL_INFO } from '../lib/labels.ts';
 import { REAL_DOMAIN } from '../lib/practiceData.ts';
 import { searchProducts } from '../lib/search.ts';
 import { stopSpeaking } from '../lib/speech.ts';
 import { STEP_NAMES, STEP_ORDER, stepNumber } from '../lib/steps.ts';
-import type { StoreStep } from '../types.ts';
+import type { Answer, Moment, MomentAnswer, StoreStep } from '../types.ts';
 import { AddressBar } from './AddressBar.tsx';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
+import { GuideBox } from './GuideBox.tsx';
 import { HelpDialog } from './HelpDialog.tsx';
+import { MomentDialog } from './MomentDialog.tsx';
 import { PracticeStrip } from './PracticeStrip.tsx';
 import { CartView } from './store/CartView.tsx';
 import { DoneView } from './store/DoneView.tsx';
@@ -41,16 +45,32 @@ export interface StoreResult {
   helpUsed: number;
   /** Acciones que hizo en la tienda. */
   steps: number;
+  /** Qué respondió en cada momento. */
+  answers: MomentAnswer[];
 }
 
 interface StoreProps {
-  goal: string | null;
-  targetProductId: string | null;
+  goal: string;
+  targetProductId: string;
   orderNumber: string;
+  /** Práctica: el guía dice qué hacer en cada paso. */
+  guided: boolean;
+  /** Momentos de esta compra. Cada uno aparece al llegar a su paso. */
+  moments: Moment[];
+  /** Práctica: después de cada respuesta se explica. En las pruebas no. */
+  explain: boolean;
   continueLabel: string;
+  /** Qué pasa si la persona sale antes de terminar. */
+  exitNote: string;
   onFinish: (result: StoreResult) => void;
   onExit: (result: StoreResult) => void;
 }
+
+/**
+ * En estos pasos el aviso no tapa la pantalla al llegar: la persona primero ve
+ * la página (por ejemplo, su número de pedido) y después abre el aviso.
+ */
+const STEPS_WITH_NOTICE: StoreStep[] = ['done'];
 
 function listingTitle(listing: Listing): string {
   if (listing.kind === 'search') return `Resultados para «${listing.query}»`;
@@ -59,7 +79,18 @@ function listingTitle(listing: Listing): string {
 }
 
 /** La tienda de práctica: 7 pasos, de la búsqueda a la confirmación. */
-export function Store({ goal, targetProductId, orderNumber, continueLabel, onFinish, onExit }: StoreProps) {
+export function Store({
+  goal,
+  targetProductId,
+  orderNumber,
+  guided,
+  moments,
+  explain,
+  continueLabel,
+  exitNote,
+  onFinish,
+  onExit,
+}: StoreProps) {
   const [step, setStep] = useState<StoreStep>('home');
   const [query, setQuery] = useState('');
   const [listing, setListing] = useState<Listing>({ kind: 'all' });
@@ -68,6 +99,10 @@ export function Store({ goal, targetProductId, orderNumber, continueLabel, onFin
   const [delivery, setDelivery] = useState<Delivery>('home');
   const [helpOpen, setHelpOpen] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
+  const [answers, setAnswers] = useState<MomentAnswer[]>([]);
+  const [closedIds, setClosedIds] = useState<string[]>([]);
+  const [openedId, setOpenedId] = useState<string | null>(null);
+  const [domain, setDomain] = useState(REAL_DOMAIN);
   const stepsRef = useRef(0);
   const helpRef = useRef(0);
 
@@ -83,17 +118,64 @@ export function Store({ goal, targetProductId, orderNumber, continueLabel, onFin
   const orderTotal = total(cart, products, delivery);
   const days = shippingDays(cart, products);
 
+  // Si por algún motivo no hay un producto elegido, se muestran los resultados.
+  const shownStep: StoreStep = step === 'product' && !product ? 'results' : step;
+
+  // --- Momentos -------------------------------------------------------------
+  const pendingHere = moments.filter((moment) => moment.atStep === shownStep && !closedIds.includes(moment.id));
+  const waitsForTap = STEPS_WITH_NOTICE.includes(shownStep);
+  const nextMoment = pendingHere[0];
+  const candidate = waitsForTap ? pendingHere.find((moment) => moment.id === openedId) : nextMoment;
+  const activeMoment = helpOpen || exitOpen ? undefined : candidate;
+  const notice = waitsForTap && nextMoment && !activeMoment ? nextMoment : undefined;
+
+  const handleAnswer = (moment: Moment, answer: Answer) => {
+    stopSpeaking();
+    setAnswers((list) => [...list, { momentId: moment.id, answer, verdict: moment.verdict }]);
+    // «Seguir» en una tienda copia: la barra de dirección cambia al dominio falso.
+    if (answer === 'continue' && moment.fakeDomain) setDomain(moment.fakeDomain);
+  };
+
+  const closeMoment = (moment: Moment) => {
+    stopSpeaking();
+    setClosedIds((list) => [...list, moment.id]);
+    setOpenedId(null);
+    // En la práctica, después de la explicación se vuelve a la tienda de práctica.
+    if (explain) setDomain(REAL_DOMAIN);
+  };
+
+  // --- Qué hacer en este paso (para el guía y para «Ayuda») ------------------
+  const hint = guideHintFor(shownStep);
+  let instruction = hint?.instruction ?? '';
+  let guideTarget = hint?.target ?? '';
+  if (notice) {
+    instruction = uiTexts.guide.openNotice;
+    guideTarget = 'open-notice';
+  } else if (shownStep === 'results' && !listed.some((item) => item.id === targetProductId)) {
+    instruction = uiTexts.guide.noTarget;
+    guideTarget = 'back-home';
+  } else if (shownStep === 'product' && product && product.id !== targetProductId) {
+    instruction = uiTexts.guide.wrongProduct;
+    guideTarget = 'back-to-results';
+  } else if (shownStep === 'cart' && cart.length === 0) {
+    instruction = uiTexts.guide.emptyCart;
+    guideTarget = 'back-home';
+  }
+
   /** Cada acción en la tienda cuenta como un paso. */
   const act = (next?: StoreStep) => {
+    // Con un aviso abierto, primero hay que responderlo.
+    if (activeMoment) return;
     stopSpeaking();
     stepsRef.current += 1;
     if (next) setStep(next);
   };
 
   const buildResult = (finished: boolean): StoreResult => ({
-    completed: finished && (targetProductId === null || cartHas(cart, targetProductId)),
+    completed: finished && cartHas(cart, targetProductId),
     helpUsed: helpRef.current,
     steps: stepsRef.current,
+    answers,
   });
 
   const openHelp = () => {
@@ -106,9 +188,6 @@ export function Store({ goal, targetProductId, orderNumber, continueLabel, onFin
     setListing(next);
     act('results');
   };
-
-  // Si por algún motivo no hay un producto elegido, se muestran los resultados.
-  const shownStep: StoreStep = step === 'product' && !product ? 'results' : step;
 
   let view: ReactNode;
   switch (shownStep) {
@@ -203,6 +282,19 @@ export function Store({ goal, targetProductId, orderNumber, continueLabel, onFin
           days={days}
           total={orderTotal}
           continueLabel={continueLabel}
+          notice={
+            notice
+              ? {
+                  icon: CHANNEL_INFO[notice.channel].icon,
+                  text: `${CHANNEL_INFO[notice.channel].arrived}.`,
+                  openLabel: CHANNEL_INFO[notice.channel].open,
+                  onOpen: () => {
+                    stopSpeaking();
+                    setOpenedId(notice.id);
+                  },
+                }
+              : null
+          }
           onContinue={() => {
             stopSpeaking();
             onFinish(buildResult(true));
@@ -213,10 +305,11 @@ export function Store({ goal, targetProductId, orderNumber, continueLabel, onFin
   }
 
   const items = countItems(cart);
-  const current = stepNumber(step);
+  const current = stepNumber(shownStep);
+  const stepLabel = `Paso ${current} de ${STEP_ORDER.length}`;
 
   return (
-    <>
+    <GuideContext.Provider value={guided && !activeMoment ? guideTarget : null}>
       <a className="skip-link" href="#contenido">
         Saltar al contenido
       </a>
@@ -225,7 +318,7 @@ export function Store({ goal, targetProductId, orderNumber, continueLabel, onFin
           Ayuda
         </button>
       </PracticeStrip>
-      <AddressBar domain={REAL_DOMAIN} />
+      <AddressBar domain={domain} />
 
       <header className="store-header">
         <p className="store-logo">
@@ -234,12 +327,12 @@ export function Store({ goal, targetProductId, orderNumber, continueLabel, onFin
           </span>
           Tienda Escuela
         </p>
-        {step !== 'done' && (
+        {shownStep !== 'done' && (
           <button
             type="button"
             className="btn btn--secondary"
             onClick={() => {
-              if (step !== 'cart') act('cart');
+              if (shownStep !== 'cart') act('cart');
             }}
           >
             <span aria-hidden="true">🛒 Carro ({items})</span>
@@ -250,15 +343,13 @@ export function Store({ goal, targetProductId, orderNumber, continueLabel, onFin
         )}
       </header>
 
-      {goal && (
-        <p className="task">
-          <strong>Su tarea:</strong> {goal}
-        </p>
-      )}
+      <p className="task">
+        <strong>Su tarea:</strong> {goal}
+      </p>
 
       <div className="steps">
         <p className="steps__text">
-          Paso {current} de {STEP_ORDER.length}: <strong>{STEP_NAMES[step]}</strong>
+          {stepLabel}: <strong>{STEP_NAMES[shownStep]}</strong>
         </p>
         <div className="steps__bar" aria-hidden="true">
           {STEP_ORDER.map((name, index) => (
@@ -271,7 +362,7 @@ export function Store({ goal, targetProductId, orderNumber, continueLabel, onFin
         {view}
       </main>
 
-      {step !== 'done' && (
+      {shownStep !== 'done' && (
         <footer className="store-footer">
           <button type="button" className="btn btn--secondary" onClick={() => setExitOpen(true)}>
             Salir de esta compra
@@ -279,7 +370,28 @@ export function Store({ goal, targetProductId, orderNumber, continueLabel, onFin
         </footer>
       )}
 
-      {helpOpen && <HelpDialog step={step} goal={goal} onClose={() => setHelpOpen(false)} />}
+      {guided && (
+        <GuideBox
+          instruction={instruction}
+          target={guideTarget}
+          stepLabel={stepLabel}
+          paused={Boolean(activeMoment) || helpOpen || exitOpen}
+        />
+      )}
+
+      {activeMoment && (
+        <MomentDialog
+          key={activeMoment.id}
+          moment={activeMoment}
+          explain={explain}
+          onAnswer={(answer) => handleAnswer(activeMoment, answer)}
+          onClose={() => closeMoment(activeMoment)}
+        />
+      )}
+
+      {helpOpen && (
+        <HelpDialog step={shownStep} instruction={instruction} goal={goal} onClose={() => setHelpOpen(false)} />
+      )}
 
       {exitOpen && (
         <ConfirmDialog
@@ -292,9 +404,9 @@ export function Store({ goal, targetProductId, orderNumber, continueLabel, onFin
             onExit(buildResult(false));
           }}
         >
-          <p>Si sale ahora, esta compra de práctica queda sin terminar.</p>
+          <p>{exitNote}</p>
         </ConfirmDialog>
       )}
-    </>
+    </GuideContext.Provider>
   );
 }

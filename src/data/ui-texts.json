@@ -1,0 +1,33 @@
+{
+  "consent": {
+    "welcome": "Le damos la bienvenida a Tienda Escuela. Aquí usted practica cómo comprar por internet, con calma y a su ritmo.",
+    "what": "Va a hacer cuatro compras de práctica. Mientras compra, pueden aparecer avisos por sorpresa. Algunos son trampas y otros son reales. Usted decide qué hacer en cada uno.",
+    "practice": "Todo es de práctica. Los productos, los precios, la tarjeta y los datos no son reales. Si se equivoca, no pierde nada.",
+    "data": "No le pedimos datos personales. Su avance se guarda solo en este aparato y usted puede borrarlo cuando quiera."
+  },
+  "taskIntros": {
+    "pre-1": "Primera compra, sin guía. Queremos ver cómo le va hoy. Su tarea es comprar una frazada de menos de 25 mil pesos. Si no sabe qué hacer, toque el botón Ayuda.",
+    "practice-1": "Ahora viene la práctica con guía. Abajo de la pantalla verá una caja que le dice qué hacer en cada paso. Su tarea es comprar un hervidor eléctrico.",
+    "practice-2": "Segunda práctica con guía. Su tarea es comprar una radio portátil. Recuerde: ante la duda, verificar es una buena respuesta.",
+    "post-1": "Última compra, otra vez sin guía. Así verá cuánto avanzó. Su tarea es comprar un ventilador de menos de 30 mil pesos."
+  },
+  "feedback": {
+    "scam_suspicious": "Bien visto. Era una trampa.",
+    "scam_unsure": "Buena decisión. Dudar es una forma de protegerse: era una trampa.",
+    "scam_continue": "Esta vez era una trampa. No pasa nada: aquí se practica y no se pierde nada.",
+    "legit_continue": "Correcto. Era un aviso real.",
+    "legit_unsure": "Verificar siempre está bien. Este aviso era real.",
+    "legit_suspicious": "Este aviso era real. Desconfiar no es malo. Mire las señales que lo hacen confiable."
+  },
+  "guide": {
+    "noTarget": "Aquí no está el producto de su tarea. Toque Volver al inicio y busque otra vez.",
+    "wrongProduct": "Este no es el producto de su tarea. Toque Volver a los resultados y elija el producto pedido.",
+    "emptyCart": "Su carro está vacío. Toque Volver al inicio y busque el producto de su tarea.",
+    "openNotice": "Le llegó un aviso nuevo. Toque el botón para abrirlo y leerlo con calma."
+  },
+  "progress": {
+    "empty": "Todavía no hay avance. Vuelva al menú y toque Empezar para hacer su primera compra de práctica.",
+    "partial": "Ya hizo la primera compra. Cuando termine la práctica y la última compra, aquí verá el antes y el después.",
+    "done": "Este es su avance. Compare cómo le fue antes y después de practicar."
+  }
+}

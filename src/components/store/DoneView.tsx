@@ -4,6 +4,14 @@ import type { Product } from '../../types.ts';
 import { GuideTarget } from '../GuideTarget.tsx';
 import { ViewTitle } from '../ViewTitle.tsx';
 
+/** Un aviso que llegó después de comprar. La persona lo abre cuando quiere. */
+export interface DoneNotice {
+  icon: string;
+  text: string;
+  openLabel: string;
+  onOpen: () => void;
+}
+
 interface DoneViewProps {
   orderNumber: string;
   lines: CartLine[];
@@ -12,11 +20,23 @@ interface DoneViewProps {
   days: number;
   total: number;
   continueLabel: string;
+  /** Si hay un aviso sin abrir, se muestra en lugar del botón para continuar. */
+  notice: DoneNotice | null;
   onContinue: () => void;
 }
 
 /** Paso 7: confirmación de la compra de práctica. */
-export function DoneView({ orderNumber, lines, products, delivery, days, total, continueLabel, onContinue }: DoneViewProps) {
+export function DoneView({
+  orderNumber,
+  lines,
+  products,
+  delivery,
+  days,
+  total,
+  continueLabel,
+  notice,
+  onContinue,
+}: DoneViewProps) {
   return (
     <>
       <ViewTitle docTitle="Compra de práctica lista">
@@ -51,12 +71,26 @@ export function DoneView({ orderNumber, lines, products, delivery, days, total, 
         <p>{delivery === 'home' ? `Despacho a su casa. ${shippingText(days)}.` : 'Retiro en la tienda.'}</p>
       </div>
 
-      <div className="section">
-        <GuideTarget id="done-continue">
-          <button type="button" className="btn btn--wide" onClick={onContinue}>
-            {continueLabel}
-          </button>
-        </GuideTarget>
+      <div className="section" aria-live="polite">
+        {notice ? (
+          <GuideTarget id="open-notice">
+            <div className="incoming">
+              <p className="incoming__text">
+                <span aria-hidden="true">{notice.icon} </span>
+                {notice.text}
+              </p>
+              <button type="button" className="btn btn--wide" onClick={notice.onOpen}>
+                {notice.openLabel}
+              </button>
+            </div>
+          </GuideTarget>
+        ) : (
+          <GuideTarget id="done-continue">
+            <button type="button" className="btn btn--wide" onClick={onContinue}>
+              {continueLabel}
+            </button>
+          </GuideTarget>
+        )}
       </div>
     </>
   );

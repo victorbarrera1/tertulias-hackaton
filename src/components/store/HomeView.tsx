@@ -40,7 +40,7 @@ export function HomeView({ query, categories, onQueryChange, onSearch, onCategor
               aria-describedby="buscar-ejemplo"
             />
             <p id="buscar-ejemplo" className="soft hint">
-              Por ejemplo: frazada, hervidor o radio.
+              Por ejemplo: olla, lámpara o estufa.
             </p>
           </div>
           <button type="submit" className="btn btn--wide">
