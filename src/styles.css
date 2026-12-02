@@ -218,6 +218,12 @@ strong {
   background: var(--c-bg);
 }
 
+.input--area {
+  display: block;
+  line-height: 1.5;
+  resize: none;
+}
+
 /* --------------------------------------------------------------------------
    Franja fija: «Tienda de práctica: nada aquí es real»
    -------------------------------------------------------------------------- */
@@ -263,6 +269,522 @@ strong {
 
 .stack > * + * {
   margin-top: 1rem;
+}
+
+.section {
+  margin-top: 1.6rem;
+}
+
+.hint {
+  margin: 0;
+}
+
+.notice {
+  padding: 0.8rem;
+  color: var(--c-strip-text);
+  background: var(--c-strip-bg);
+  border-left: 6px solid var(--c-strip-text);
+  border-radius: 6px;
+}
+
+/* Enlace para saltar al contenido: aparece al usar el teclado */
+.skip-link {
+  position: absolute;
+  top: -10rem;
+  left: 0.8rem;
+  z-index: 200;
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  color: var(--c-on-brand);
+  background: var(--c-brand-dark);
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: 0.4rem;
+}
+
+/* --------------------------------------------------------------------------
+   Tienda: barra de dirección simulada, encabezado, tarea y pasos
+   -------------------------------------------------------------------------- */
+
+.strip__help {
+  flex: none;
+  padding-inline: 0.9rem;
+}
+
+/* Con un diálogo abierto la página queda inerte: el botón de ayuda se oculta. */
+#root[inert] .strip__help {
+  visibility: hidden;
+}
+
+.address {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.2rem 0.6rem;
+  padding: 0.5rem 0.8rem;
+  color: var(--c-text);
+  background: var(--c-mail-bg);
+  border-bottom: 2px solid var(--c-border);
+}
+
+.address__label {
+  font-weight: 700;
+}
+
+.address__domain {
+  flex: 1 1 8rem;
+  min-width: 0;
+  padding: 0.3rem 0.8rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  border-radius: 999px;
+}
+
+.store-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  padding: 0.6rem 0.8rem;
+  color: var(--c-on-brand);
+  background: var(--c-brand);
+}
+
+.store-header .btn {
+  flex: none;
+}
+
+.store-logo {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* El círculo del logo solo se muestra cuando hay espacio. */
+.store-logo__mark {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  font-size: 1rem;
+  color: var(--c-brand);
+  background: var(--c-on-brand);
+  border-radius: 50%;
+}
+
+.store-header .btn {
+  padding-inline: 0.8rem;
+}
+
+@media (min-width: 26rem) {
+  .store-logo {
+    font-size: 1.4rem;
+  }
+
+  .store-logo__mark {
+    display: inline-grid;
+  }
+}
+
+.task {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  background: var(--c-brand-soft);
+  border-bottom: 2px solid var(--c-brand);
+}
+
+.steps {
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 0.8rem 0.8rem 0;
+}
+
+.steps__text {
+  margin: 0 0 0.3rem;
+}
+
+.steps__bar {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.3rem;
+}
+
+.steps__dot {
+  height: 0.5rem;
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  border-radius: 999px;
+}
+
+.steps__dot--done {
+  background: var(--c-brand);
+  border-color: var(--c-brand);
+}
+
+.store-footer {
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 0 0.8rem 2.4rem;
+}
+
+/* --------------------------------------------------------------------------
+   Tienda: vistas
+   -------------------------------------------------------------------------- */
+
+.categories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(7.5rem, 100%), 1fr));
+  gap: var(--gap);
+  margin: 0 0 var(--gap);
+  padding: 0;
+  list-style: none;
+}
+
+.categories li,
+.products li {
+  margin: 0;
+}
+
+.category {
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 6rem;
+  padding: 0.8rem 0.4rem;
+}
+
+.category__icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.8rem;
+  align-items: center;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.8rem;
+  font: inherit;
+  text-align: left;
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.product-card:hover {
+  background: var(--c-brand-soft);
+  border-color: var(--c-brand);
+}
+
+.product-card__icon {
+  font-size: 3rem;
+  line-height: 1;
+}
+
+.product-card__body {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.product-card__name {
+  font-weight: 700;
+}
+
+.product-card__price {
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.product {
+  display: grid;
+  gap: 1rem;
+}
+
+.product__icon {
+  font-size: 5rem;
+  line-height: 1;
+  text-align: center;
+}
+
+.product__info > :last-child {
+  margin-bottom: 0;
+}
+
+.product__old {
+  margin-bottom: 0.2rem;
+}
+
+@media (min-width: 36rem) {
+  .product {
+    grid-template-columns: 9rem 1fr;
+    align-items: start;
+  }
+}
+
+.price {
+  margin: 0 0 0.6rem;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.price--small {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.cart {
+  display: grid;
+  gap: var(--gap);
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.cart__line {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.8rem;
+  align-items: center;
+  margin: 0;
+}
+
+.cart__icon {
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.cart__info p {
+  margin: 0;
+}
+
+.cart__name {
+  font-weight: 700;
+}
+
+.cart__remove {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 30rem) {
+  .cart__line {
+    grid-template-columns: auto 1fr auto;
+  }
+
+  .cart__remove {
+    grid-column: auto;
+  }
+}
+
+.summary {
+  margin: var(--gap) 0 0;
+}
+
+.summary__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.3rem 0;
+}
+
+.summary__row dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+}
+
+.summary__row--total {
+  font-size: 1.2rem;
+}
+
+.summary__row--total dt {
+  font-weight: 700;
+}
+
+.choices {
+  display: grid;
+  gap: var(--gap);
+  min-width: 0;
+  margin-inline: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  min-height: var(--tap);
+  padding: 0.8rem;
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.choice input {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--c-brand);
+}
+
+/* La opción elegida se nota por el punto del botón, el borde grueso y el fondo. */
+.choice:has(input:checked) {
+  background: var(--c-brand-soft);
+  border-color: var(--c-brand);
+  box-shadow: inset 0 0 0 2px var(--c-brand);
+}
+
+.choice:has(input:focus-visible) {
+  outline: 4px solid var(--c-focus-inner);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 8px var(--c-focus-outer);
+}
+
+.choice input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.practice-card {
+  border-style: dashed;
+  border-width: 3px;
+}
+
+.practice-card__title {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 0 var(--gap);
+}
+
+.order-number {
+  font-size: 1.2rem;
+}
+
+.done__list {
+  margin-bottom: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Guía: el elemento donde tocar lleva borde grueso, flecha y texto
+   -------------------------------------------------------------------------- */
+
+.guide-target--active {
+  padding: 0.5rem;
+  background: var(--c-mark-bg);
+  border: 5px solid var(--c-brand-dark);
+  border-radius: calc(var(--radius) + 6px);
+  scroll-margin: 6rem 0 14rem;
+}
+
+.guide-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0 0 0.5rem;
+  padding: 0.1rem 0.8rem;
+  font-weight: 800;
+  color: var(--c-on-brand);
+  background: var(--c-brand-dark);
+  border-radius: 999px;
+}
+
+/* La flecha se mueve 3 veces y se detiene: nada se mueve sin fin. */
+.guide-flag__arrow {
+  display: inline-block;
+  animation: guide-bounce 1.2s ease-in-out 3;
+}
+
+@keyframes guide-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(0.3rem);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Diálogos: debajo de la franja de práctica, que siempre queda a la vista
+   -------------------------------------------------------------------------- */
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: calc(var(--strip-h) + 0.8rem) 0.8rem 0.8rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgb(11 31 20 / 0.78);
+}
+
+.dialog {
+  width: 100%;
+  max-width: 34rem;
+  margin: auto 0;
+  padding: 1rem;
+  background: var(--c-surface);
+  border: 3px solid var(--c-brand-dark);
+  border-radius: var(--radius);
+}
+
+.dialog:focus {
+  outline: none;
+}
+
+.dialog > :last-child {
+  margin-bottom: 0;
+}
+
+.help__text {
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 
 /* --------------------------------------------------------------------------

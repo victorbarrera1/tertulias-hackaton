@@ -1,0 +1,37 @@
+[
+  {
+    "step": "home",
+    "instruction": "Toque el buscador y escriba lo que quiere comprar. Después toque el botón Buscar.",
+    "target": "search"
+  },
+  {
+    "step": "results",
+    "instruction": "Mire los productos que aparecieron. Toque el producto de su tarea.",
+    "target": "target-product"
+  },
+  {
+    "step": "product",
+    "instruction": "Revise el precio y los días de despacho. Después toque Agregar al carro.",
+    "target": "add-to-cart"
+  },
+  {
+    "step": "cart",
+    "instruction": "Revise que el producto y el precio estén bien. Después toque Continuar con la compra.",
+    "target": "cart-continue"
+  },
+  {
+    "step": "shipping",
+    "instruction": "Los datos de despacho son de práctica y ya están escritos. Toque Continuar al pago.",
+    "target": "shipping-continue"
+  },
+  {
+    "step": "payment",
+    "instruction": "La tarjeta de práctica ya está escrita. Aquí nunca se escriben datos reales. Toque Pagar.",
+    "target": "pay"
+  },
+  {
+    "step": "done",
+    "instruction": "Su compra de práctica terminó. Toque Continuar.",
+    "target": "done-continue"
+  }
+]
