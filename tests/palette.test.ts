@@ -52,4 +52,28 @@ describe('tamaños mínimos en styles.css', () => {
   it('respeta prefers-reduced-motion', () => {
     expect(css).toMatch(/@media\s*\(prefers-reduced-motion:\s*reduce\)/);
   });
+
+  it('no usa ninguna letra de menos de 20 px (1rem)', () => {
+    const sizes = [...css.matchAll(/font-size:\s*([\d.]+)(rem|px|em|%)/g)];
+    expect(sizes.length).toBeGreaterThan(10);
+    for (const [declaration, value, unit] of sizes) {
+      const number = Number(value);
+      const minimum = unit === 'px' ? 20 : unit === '%' ? 100 : 1;
+      expect(number, declaration).toBeGreaterThanOrEqual(minimum);
+    }
+  });
+
+  it('los títulos miden 28 px o más (1,4rem)', () => {
+    const headingRules = [...css.matchAll(/(?:^|\n)(h1|h2,\s*\nh3)\s*\{[^}]*font-size:\s*([\d.]+)rem/g)];
+    expect(headingRules.length).toBe(2);
+    for (const [, , value] of headingRules) expect(Number(value)).toBeGreaterThanOrEqual(1.4);
+  });
+
+  it('no desactiva el zoom ni fija anchos en píxeles que rompan una pantalla de 320 px', () => {
+    const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+    expect(html).toContain('lang="es-CL"');
+    expect(html).not.toMatch(/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?\b/);
+    const fixedWidths = [...css.matchAll(/(?:^|[\s;{])(?:min-)?width:\s*(\d+)px/g)].map((match) => Number(match[1]));
+    for (const width of fixedWidths) expect(width).toBeLessThanOrEqual(320);
+  });
 });

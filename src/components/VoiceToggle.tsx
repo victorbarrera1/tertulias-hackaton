@@ -20,7 +20,7 @@ export function VoiceToggle({ checked, onChange }: VoiceToggleProps) {
       <span>
         <strong>Leer las instrucciones en voz alta</strong>
         <br />
-        Si lo desmarca, igual puede tocar «Escuchar» cuando quiera.
+        Si lo desmarca, igual puede tocar «Escuchar» cuando quiera. Si usa un lector de pantalla, desmárquelo.
       </span>
     </label>
   );

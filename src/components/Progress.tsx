@@ -60,7 +60,7 @@ function Review({ records }: { records: TaskRecord[] }) {
     <section aria-labelledby="repaso-titulo" className="section">
       <h2 id="repaso-titulo">Repaso de los avisos sin guía</h2>
       <p>En las compras sin guía no hubo explicación. Aquí está lo que era cada aviso.</p>
-      <ul className="review">
+      <ul className="review" role="list">
         {items.map(({ entry, moment, phase }) => {
           if (!moment) return null;
           const good = isGoodAnswer(entry.verdict, entry.answer);
@@ -74,7 +74,9 @@ function Review({ records }: { records: TaskRecord[] }) {
                 <span className="verdict__icon" aria-hidden="true">
                   {good ? '✓' : '✗'}
                 </span>
+                {/* ✓ o ✗ siempre con una palabra: «Bien» o «Esta vez no». */}
                 <p className="verdict__text">
+                  {good ? 'Bien. ' : 'Esta vez no. '}
                   {entry.verdict === 'scam' ? 'Era una trampa.' : 'Era un aviso real.'} Usted respondió «
                   {ANSWER_LABELS[entry.answer]}».
                 </p>

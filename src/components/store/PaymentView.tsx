@@ -40,37 +40,16 @@ export function PaymentView({ subtotal, deliveryCost, total, onPay, onBack }: Pa
         </div>
         <div className="field">
           <label htmlFor="pago-nombre">Nombre en la tarjeta</label>
-          <input
-            id="pago-nombre"
-            className="input"
-            type="text"
-            value={PRACTICE_CARD.holder}
-            readOnly
-            aria-describedby="pago-aviso"
-          />
+          <input id="pago-nombre" className="input" type="text" value={PRACTICE_CARD.holder} readOnly />
         </div>
         <div className="field-pair">
           <div className="field">
             <label htmlFor="pago-vence">Vence</label>
-            <input
-              id="pago-vence"
-              className="input"
-              type="text"
-              value={PRACTICE_CARD.expires}
-              readOnly
-              aria-describedby="pago-aviso"
-            />
+            <input id="pago-vence" className="input" type="text" value={PRACTICE_CARD.expires} readOnly />
           </div>
           <div className="field">
             <label htmlFor="pago-codigo">Código de seguridad</label>
-            <input
-              id="pago-codigo"
-              className="input"
-              type="text"
-              value={PRACTICE_CARD.code}
-              readOnly
-              aria-describedby="pago-aviso"
-            />
+            <input id="pago-codigo" className="input" type="text" value={PRACTICE_CARD.code} readOnly />
           </div>
         </div>
       </div>

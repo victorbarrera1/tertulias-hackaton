@@ -34,7 +34,8 @@ export function Dialog({ labelledBy, className, onEscape, resetKey, children }: 
     if (lastResetKey.current === resetKey) return;
     lastResetKey.current = resetKey;
     const panel = panelRef.current;
-    panel?.focus({ preventScroll: true });
+    const first = panel?.querySelector<HTMLElement>('[data-autofocus]') ?? panel;
+    first?.focus({ preventScroll: true });
     panel?.parentElement?.scrollTo(0, 0);
   }, [resetKey]);
 
@@ -59,7 +60,12 @@ export function Dialog({ labelledBy, className, onEscape, resetKey, children }: 
       if (previous && previous.isConnected && previous !== document.body) {
         previous.focus({ preventScroll: true });
       } else {
-        document.querySelector<HTMLElement>('[data-view-title]')?.focus({ preventScroll: true });
+        // El elemento que abrió el diálogo ya no existe: el foco va al botón que
+        // sigue en la página o, si no hay, al título de la vista.
+        const fallback =
+          document.querySelector<HTMLElement>('[data-focus-fallback]') ??
+          document.querySelector<HTMLElement>('[data-view-title]');
+        fallback?.focus({ preventScroll: true });
       }
     };
   }, []);

@@ -6,7 +6,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
  * desplazamiento de la página no queden tapados por ella.
  */
 export function PracticeStrip({ children }: { children?: ReactNode }) {
-  const ref = useRef<HTMLElement>(null);
+  const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const element = ref.current;
@@ -27,12 +27,12 @@ export function PracticeStrip({ children }: { children?: ReactNode }) {
   }, []);
 
   return (
-    <aside className="strip" aria-label="Aviso de práctica" ref={ref}>
+    <div className="strip" role="region" aria-label="Aviso de práctica" ref={ref}>
       <p className="strip__text">
         <span aria-hidden="true">🎓 </span>
         Tienda de práctica: nada aquí es real
       </p>
       {children}
-    </aside>
+    </div>
   );
 }

@@ -43,19 +43,11 @@ export function ShippingView({ delivery, days, total, onDelivery, onContinue, on
             rows={2}
             value={PRACTICE_PERSON.address}
             readOnly
-            aria-describedby="despacho-aviso"
           />
         </div>
         <div className="field">
           <label htmlFor="despacho-telefono">Teléfono</label>
-          <input
-            id="despacho-telefono"
-            className="input"
-            type="text"
-            value={PRACTICE_PERSON.phone}
-            readOnly
-            aria-describedby="despacho-aviso"
-          />
+          <input id="despacho-telefono" className="input" type="text" value={PRACTICE_PERSON.phone} readOnly />
         </div>
       </div>
 
@@ -91,10 +83,11 @@ export function ShippingView({ delivery, days, total, onDelivery, onContinue, on
         </label>
       </fieldset>
 
+      {/* Al cambiar el despacho se anuncia la fila completa: «Total a pagar $22.980». */}
       <dl className="summary card">
-        <div className="summary__row summary__row--total">
+        <div className="summary__row summary__row--total" aria-live="polite" aria-atomic="true">
           <dt>Total a pagar</dt>
-          <dd aria-live="polite">{formatPrice(total)}</dd>
+          <dd>{formatPrice(total)}</dd>
         </div>
       </dl>
 

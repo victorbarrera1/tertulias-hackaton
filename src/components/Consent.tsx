@@ -21,7 +21,7 @@ export function Consent({ voiceAuto, onVoiceAuto, onAccept }: ConsentProps) {
         <ViewTitle docTitle="Bienvenida">Tienda Escuela</ViewTitle>
         <p className="lead">{welcome}</p>
 
-        <ul className="info-list">
+        <ul className="info-list" role="list">
           <li className="card">
             <span className="info-list__icon" aria-hidden="true">
               🛒

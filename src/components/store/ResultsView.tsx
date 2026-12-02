@@ -54,7 +54,7 @@ export function ResultsView({ title, searched, products, targetProductId, onOpen
           <p>
             Hay {countText(products.length, 'producto', 'productos')}. Toque un producto para ver su detalle.
           </p>
-          <ul className="products">
+          <ul className="products" role="list">
             {products.map((product) => (
               <li key={product.id}>
                 {product.id === targetProductId ? (

@@ -10,12 +10,14 @@ interface TaskIntroProps {
   /** Número de esta compra, desde 1. */
   number: number;
   total: number;
+  /** Repetición para la demostración: esta compra no cambia el avance guardado. */
+  replay?: boolean;
   onStart: () => void;
   onMenu: () => void;
 }
 
 /** Antes de cada compra: cuál es la tarea y si lleva guía o no. */
-export function TaskIntro({ task, number, total, onStart, onMenu }: TaskIntroProps) {
+export function TaskIntro({ task, number, total, replay = false, onStart, onMenu }: TaskIntroProps) {
   const intro = uiTexts.taskIntros[task.id] ?? '';
   useAutoSpeak([intro], 'intro');
 
@@ -26,6 +28,12 @@ export function TaskIntro({ task, number, total, onStart, onMenu }: TaskIntroPro
         <ViewTitle docTitle={`Compra ${number} de ${total}`}>
           Compra {number} de {total}: {task.guided ? 'con guía' : 'sin guía'}
         </ViewTitle>
+
+        {replay && (
+          <p className="notice">
+            <strong>Repetición:</strong> esta compra no cambia su avance.
+          </p>
+        )}
 
         <p className="lead">{intro}</p>
 

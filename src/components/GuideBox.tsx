@@ -8,8 +8,6 @@ interface GuideBoxProps {
   instruction: string;
   /** Valor de data-guide del elemento donde hay que tocar. */
   target: string;
-  /** Por ejemplo: «Paso 3 de 7». */
-  stepLabel: string;
   /** Mientras hay un momento abierto, el guía no habla. */
   paused: boolean;
 }
@@ -19,7 +17,7 @@ interface GuideBoxProps {
  * también se lee en voz alta. «Escuchar» la lee. «Repetir» la lee otra vez y
  * muestra en la pantalla el elemento donde hay que tocar.
  */
-export function GuideBox({ instruction, target, stepLabel, paused }: GuideBoxProps) {
+export function GuideBox({ instruction, target, paused }: GuideBoxProps) {
   const ref = useRef<HTMLElement>(null);
   useAutoSpeak([instruction], 'guide', !paused);
 
@@ -64,11 +62,12 @@ export function GuideBox({ instruction, target, stepLabel, paused }: GuideBoxPro
   return (
     <section className="guide" aria-label="Guía paso a paso" ref={ref}>
       <div className="guide__inner">
-        <p className="guide__label">
-          <span aria-hidden="true">🧭 </span>
-          Guía · {stepLabel}
-        </p>
+        {/* La palabra «Guía» va en la misma línea que la instrucción: la caja ocupa menos pantalla. */}
         <p className="guide__text" aria-live="polite">
+          <span className="guide__label">
+            <span aria-hidden="true">🧭 </span>
+            Guía:
+          </span>{' '}
           {instruction}
         </p>
         <div className="guide__buttons">

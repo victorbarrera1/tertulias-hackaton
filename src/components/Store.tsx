@@ -327,39 +327,35 @@ export function Store({
           </span>
           Tienda Escuela
         </p>
-        {shownStep !== 'done' && (
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={() => {
-              if (shownStep !== 'cart') act('cart');
-            }}
-          >
-            <span aria-hidden="true">🛒 Carro ({items})</span>
-            <span className="sr-only">
-              Ver el carro. Tiene {items === 1 ? '1 producto' : `${items} productos`}.
+        {/* En el carro y en la confirmación el botón no hace falta: no se muestra. */}
+        {shownStep !== 'done' && shownStep !== 'cart' && (
+          <button type="button" className="btn btn--secondary" onClick={() => act('cart')}>
+            <span aria-hidden="true">🛒</span>
+            <span>
+              Carro ({items}
+              <span className="sr-only">{items === 1 ? ' producto' : ' productos'}</span>)
             </span>
           </button>
         )}
       </header>
 
-      <p className="task">
-        <strong>Su tarea:</strong> {goal}
-      </p>
-
-      <div className="steps">
-        <p className="steps__text">
-          {stepLabel}: <strong>{STEP_NAMES[shownStep]}</strong>
+      <main id="contenido" tabIndex={-1}>
+        <p className="task">
+          <strong>Su tarea:</strong> {goal}
         </p>
-        <div className="steps__bar" aria-hidden="true">
-          {STEP_ORDER.map((name, index) => (
-            <span key={name} className={index < current ? 'steps__dot steps__dot--done' : 'steps__dot'} />
-          ))}
-        </div>
-      </div>
 
-      <main className="page" id="contenido" tabIndex={-1}>
-        {view}
+        <div className="steps">
+          <p className="steps__text">
+            {stepLabel}: <strong>{STEP_NAMES[shownStep]}</strong>
+          </p>
+          <div className="steps__bar" aria-hidden="true">
+            {STEP_ORDER.map((name, index) => (
+              <span key={name} className={index < current ? 'steps__dot steps__dot--done' : 'steps__dot'} />
+            ))}
+          </div>
+        </div>
+
+        <div className="page">{view}</div>
       </main>
 
       {shownStep !== 'done' && (
@@ -374,7 +370,6 @@ export function Store({
         <GuideBox
           instruction={instruction}
           target={guideTarget}
-          stepLabel={stepLabel}
           paused={Boolean(activeMoment) || helpOpen || exitOpen}
         />
       )}

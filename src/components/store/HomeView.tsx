@@ -52,7 +52,7 @@ export function HomeView({ query, categories, onQueryChange, onSearch, onCategor
 
       <section aria-labelledby="categorias-titulo" className="section">
         <h2 id="categorias-titulo">O elija una categoría</h2>
-        <ul className="categories">
+        <ul className="categories" role="list">
           {categories.map((category) => (
             <li key={category}>
               <button type="button" className="btn btn--secondary category" onClick={() => onCategory(category)}>

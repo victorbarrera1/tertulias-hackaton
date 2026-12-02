@@ -71,7 +71,8 @@ export function DoneView({
         <p>{delivery === 'home' ? `Despacho a su casa. ${shippingText(days)}.` : 'Retiro en la tienda.'}</p>
       </div>
 
-      <div className="section" aria-live="polite">
+      {/* data-focus-fallback: al cerrar un aviso, el foco llega al botón que sigue. */}
+      <div className="section">
         {notice ? (
           <GuideTarget id="open-notice">
             <div className="incoming">
@@ -79,14 +80,14 @@ export function DoneView({
                 <span aria-hidden="true">{notice.icon} </span>
                 {notice.text}
               </p>
-              <button type="button" className="btn btn--wide" onClick={notice.onOpen}>
+              <button type="button" className="btn btn--wide" onClick={notice.onOpen} data-focus-fallback>
                 {notice.openLabel}
               </button>
             </div>
           </GuideTarget>
         ) : (
           <GuideTarget id="done-continue">
-            <button type="button" className="btn btn--wide" onClick={onContinue}>
+            <button type="button" className="btn btn--wide" onClick={onContinue} data-focus-fallback>
               {continueLabel}
             </button>
           </GuideTarget>

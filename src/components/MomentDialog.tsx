@@ -65,7 +65,7 @@ function MomentFrame({ moment, marked }: { moment: Moment; marked: boolean }) {
             <strong>De:</strong> {sender}
           </p>
         )}
-        <h2 id="momento-titulo" className="moment__title" tabIndex={-1} data-autofocus>
+        <h2 id="momento-titulo" className="moment__title">
           {channel === 'email' && <span className="moment__subject">Asunto: </span>}
           {title}
         </h2>
@@ -139,19 +139,29 @@ export function MomentDialog({ moment, explain, onAnswer, onClose }: MomentDialo
       className={`moment moment--${moment.channel}`}
       resetKey={showFeedback ? 'feedback' : 'question'}
     >
-      {/* La retroalimentación se anuncia sola a los lectores de pantalla. */}
-      <div aria-live="polite">
-        {showFeedback && (
-          <div className={good ? 'verdict verdict--ok' : 'verdict verdict--miss'}>
-            <span className="verdict__icon" aria-hidden="true">
-              {good ? '✓' : '✗'}
-            </span>
-            <p className="verdict__text">{headline}</p>
-          </div>
-        )}
-      </div>
+      {/*
+        Al responder, el foco pasa al resultado (✓ o ✗ con palabras): así se lee siempre.
+        La línea que sigue es una región aria-live="polite": avisa, sin interrumpir,
+        que las señales quedaron marcadas.
+      */}
+      {showFeedback && (
+        <div className={good ? 'verdict verdict--ok' : 'verdict verdict--miss'}>
+          <span className="verdict__icon" aria-hidden="true">
+            {good ? '✓' : '✗'}
+          </span>
+          <p className="verdict__text" tabIndex={-1} data-autofocus>
+            {headline}
+          </p>
+        </div>
+      )}
 
-      <p className="moment__intro">
+      {/* Al abrir, el foco llega aquí: la lectura empieza arriba y no se salta el remitente. */}
+      <p
+        className="moment__intro"
+        aria-live="polite"
+        tabIndex={-1}
+        data-autofocus={showFeedback ? undefined : true}
+      >
         <span aria-hidden="true">{channel.icon} </span>
         {showFeedback
           ? 'Mire las señales marcadas con un número.'
@@ -165,6 +175,11 @@ export function MomentDialog({ moment, explain, onAnswer, onClose }: MomentDialo
           <p id="momento-pregunta" className="moment__question">
             ¿Qué hace usted?
           </p>
+          {!explain && (
+            <p className="soft moment__note">
+              En esta compra no hay explicación. Su respuesta se guarda y al final verá qué era cada aviso.
+            </p>
+          )}
           <div className="btn-stack">
             {ANSWERS.map((option) => (
               <button
@@ -192,10 +207,12 @@ export function MomentDialog({ moment, explain, onAnswer, onClose }: MomentDialo
             Usted respondió: <strong>«{ANSWER_LABELS[answer]}»</strong>.
           </p>
           <h3>{moment.verdict === 'scam' ? 'Señales de trampa' : 'Señales de confianza'}</h3>
-          <ol className="signals">
+          {/* role="list": con list-style none, algunos lectores de pantalla dejan de anunciar la lista. */}
+          <ol className="signals" role="list">
             {moment.signals.map((signal, index) => (
               <li key={index}>
-                <span className="signals__num" aria-hidden="true">
+                <span className="signals__num">
+                  <span className="sr-only">Señal </span>
                   {index + 1}
                 </span>
                 <span>

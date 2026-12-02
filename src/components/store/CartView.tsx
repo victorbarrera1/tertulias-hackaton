@@ -15,10 +15,14 @@ interface CartViewProps {
 
 /** Paso 4: el carro de compras. */
 export function CartView({ lines, products, subtotal, onRemove, onContinue, onKeepShopping }: CartViewProps) {
+  // La clave cambia cuando se quita un producto: el título vuelve a recibir el foco,
+  // porque el botón «Quitar» que lo tenía ya no existe.
   if (lines.length === 0) {
     return (
       <>
-        <ViewTitle docTitle="Su carro">Su carro</ViewTitle>
+        <ViewTitle key={0} docTitle="Su carro vacío">
+          Su carro
+        </ViewTitle>
         <div className="card stack">
           <p>
             <strong>Su carro está vacío.</strong>
@@ -37,10 +41,12 @@ export function CartView({ lines, products, subtotal, onRemove, onContinue, onKe
 
   return (
     <>
-      <ViewTitle docTitle="Su carro">Su carro</ViewTitle>
+      <ViewTitle key={lines.length} docTitle="Su carro">
+        Su carro
+      </ViewTitle>
       <p>Revise lo que va a comprar.</p>
 
-      <ul className="cart">
+      <ul className="cart" role="list">
         {lines.map((line) => {
           const product = products.find((item) => item.id === line.productId);
           if (!product) return null;
