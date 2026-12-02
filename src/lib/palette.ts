@@ -1,0 +1,78 @@
+// Paleta de Tienda Escuela. Estos valores son los mismos que las variables --c-* de
+// src/styles.css. La prueba tests/palette.test.ts comprueba que coincidan y que cada
+// par de colores cumpla el contraste mínimo.
+
+export const palette = {
+  'c-bg': '#f2f8f3',
+  'c-surface': '#ffffff',
+  'c-text': '#12261a',
+  'c-text-soft': '#3a4d41',
+  'c-brand': '#14532d',
+  'c-brand-dark': '#0d3b20',
+  'c-on-brand': '#ffffff',
+  'c-brand-soft': '#dff3e4',
+  'c-border': '#587264',
+  'c-strip-bg': '#fff3bf',
+  'c-strip-text': '#2b2100',
+  'c-ok-bg': '#e1f5e6',
+  'c-ok-text': '#0e3f22',
+  'c-miss-bg': '#fdeceb',
+  'c-miss-text': '#7c1811',
+  'c-mark-bg': '#ffef99',
+  'c-mark-text': '#2b2100',
+  'c-focus-inner': '#0b1f14',
+  'c-focus-outer': '#ffd400',
+  'c-ad-bg': '#ffe08a',
+  'c-ad-text': '#3a1d00',
+  'c-mail-bg': '#eef2f5',
+  'c-mail-text': '#1c2730',
+  'c-bubble-bg': '#e9eef0',
+  'c-wa-bg': '#e6f4d7',
+} as const;
+
+export type ColorName = keyof typeof palette;
+
+export interface ColorPair {
+  /** Dónde se usa este par. */
+  use: string;
+  fg: ColorName;
+  bg: ColorName;
+}
+
+/** Pares de texto sobre fondo. Mínimo 4,5:1. */
+export const textPairs: ColorPair[] = [
+  { use: 'Texto sobre el fondo de la página', fg: 'c-text', bg: 'c-bg' },
+  { use: 'Texto sobre tarjetas blancas', fg: 'c-text', bg: 'c-surface' },
+  { use: 'Texto secundario sobre el fondo', fg: 'c-text-soft', bg: 'c-bg' },
+  { use: 'Texto secundario sobre tarjetas', fg: 'c-text-soft', bg: 'c-surface' },
+  { use: 'Texto secundario sobre verde claro', fg: 'c-text-soft', bg: 'c-brand-soft' },
+  { use: 'Texto sobre verde claro', fg: 'c-text', bg: 'c-brand-soft' },
+  { use: 'Botón principal', fg: 'c-on-brand', bg: 'c-brand' },
+  { use: 'Botón principal al pasar el cursor y caja del guía', fg: 'c-on-brand', bg: 'c-brand-dark' },
+  { use: 'Botón secundario', fg: 'c-brand', bg: 'c-surface' },
+  { use: 'Botón secundario al pasar el cursor', fg: 'c-brand', bg: 'c-brand-soft' },
+  { use: 'Texto verde sobre el fondo', fg: 'c-brand', bg: 'c-bg' },
+  { use: 'Franja de práctica', fg: 'c-strip-text', bg: 'c-strip-bg' },
+  { use: 'Respuesta acertada', fg: 'c-ok-text', bg: 'c-ok-bg' },
+  { use: 'Respuesta no acertada', fg: 'c-miss-text', bg: 'c-miss-bg' },
+  { use: 'Señal marcada en el texto', fg: 'c-mark-text', bg: 'c-mark-bg' },
+  { use: 'Ventana de oferta', fg: 'c-ad-text', bg: 'c-ad-bg' },
+  { use: 'Correo', fg: 'c-mail-text', bg: 'c-mail-bg' },
+  { use: 'Burbuja de chat', fg: 'c-text', bg: 'c-bubble-bg' },
+  { use: 'Burbuja de mensaje', fg: 'c-text', bg: 'c-wa-bg' },
+  { use: 'Etiqueta del guía sobre el borde', fg: 'c-on-brand', bg: 'c-brand-dark' },
+];
+
+/** Pares de bordes y foco. Mínimo 3:1. */
+export const uiPairs: ColorPair[] = [
+  { use: 'Borde de campos sobre blanco', fg: 'c-border', bg: 'c-surface' },
+  { use: 'Borde de tarjetas sobre el fondo', fg: 'c-border', bg: 'c-bg' },
+  { use: 'Borde del botón sobre el fondo', fg: 'c-brand', bg: 'c-bg' },
+  { use: 'Botón de ayuda sobre la franja', fg: 'c-brand', bg: 'c-strip-bg' },
+  { use: 'Foco (anillo oscuro) sobre blanco', fg: 'c-focus-inner', bg: 'c-surface' },
+  { use: 'Foco (anillo oscuro) sobre el fondo', fg: 'c-focus-inner', bg: 'c-bg' },
+  { use: 'Foco (anillo oscuro) sobre la franja', fg: 'c-focus-inner', bg: 'c-strip-bg' },
+  { use: 'Foco (anillo amarillo) sobre verde', fg: 'c-focus-outer', bg: 'c-brand' },
+  { use: 'Foco (anillo amarillo) sobre verde oscuro', fg: 'c-focus-outer', bg: 'c-brand-dark' },
+  { use: 'Borde del resaltado del guía sobre blanco', fg: 'c-brand-dark', bg: 'c-surface' },
+];

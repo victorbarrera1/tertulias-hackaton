@@ -1,0 +1,281 @@
+/* ==========================================================================
+   Tienda Escuela · estilos propios (sin librerías de UI)
+   Diseño genérico y verde. No copia a ninguna tienda real.
+   ========================================================================== */
+
+:root {
+  /* Colores. tests/palette.test.ts comprueba el contraste de cada par. */
+  --c-bg: #f2f8f3;
+  --c-surface: #ffffff;
+  --c-text: #12261a;
+  --c-text-soft: #3a4d41;
+  --c-brand: #14532d;
+  --c-brand-dark: #0d3b20;
+  --c-on-brand: #ffffff;
+  --c-brand-soft: #dff3e4;
+  --c-border: #587264;
+  --c-strip-bg: #fff3bf;
+  --c-strip-text: #2b2100;
+  --c-ok-bg: #e1f5e6;
+  --c-ok-text: #0e3f22;
+  --c-miss-bg: #fdeceb;
+  --c-miss-text: #7c1811;
+  --c-mark-bg: #ffef99;
+  --c-mark-text: #2b2100;
+  --c-focus-inner: #0b1f14;
+  --c-focus-outer: #ffd400;
+  --c-ad-bg: #ffe08a;
+  --c-ad-text: #3a1d00;
+  --c-mail-bg: #eef2f5;
+  --c-mail-text: #1c2730;
+  --c-bubble-bg: #e9eef0;
+  --c-wa-bg: #e6f4d7;
+
+  /* Medidas */
+  --tap: 56px; /* alto mínimo de botones y campos */
+  --gap: 0.8rem; /* separación entre botones: 16 px */
+  --radius: 12px;
+  --content: 46rem; /* ancho máximo del contenido */
+  --strip-h: 4.4rem; /* alto de la franja; PracticeStrip lo mide y lo corrige */
+}
+
+/* --------------------------------------------------------------------------
+   Base
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 125%; /* 20 px con la configuración normal del navegador */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--strip-h) + 1rem);
+  scroll-padding-bottom: 1rem;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  line-height: 1.5;
+  color: var(--c-text);
+  background: var(--c-bg);
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 0.6rem;
+  line-height: 1.25;
+  color: var(--c-text);
+}
+
+h1 {
+  font-size: 1.6rem; /* 32 px */
+}
+
+h2,
+h3 {
+  font-size: 1.4rem; /* 28 px: ningún título baja de 28 px */
+}
+
+p {
+  margin: 0 0 0.8rem;
+}
+
+ul,
+ol {
+  margin: 0 0 0.8rem;
+  padding-left: 1.4rem;
+}
+
+li {
+  margin-bottom: 0.4rem;
+}
+
+a {
+  color: var(--c-brand);
+  text-underline-offset: 0.2em;
+}
+
+strong {
+  font-weight: 700;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.soft {
+  color: var(--c-text-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Foco: dos anillos (oscuro y amarillo) para que se vea sobre cualquier fondo
+   -------------------------------------------------------------------------- */
+
+:focus-visible {
+  outline: 4px solid var(--c-focus-inner);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 8px var(--c-focus-outer);
+}
+
+/* Los títulos reciben el foco al cambiar de pantalla, pero no son controles. */
+[tabindex='-1']:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   Botones y campos: 56 px de alto o más, con texto, separados
+   -------------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: var(--tap);
+  padding: 0.5rem 1.2rem;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  color: var(--c-on-brand);
+  background: var(--c-brand);
+  border: 3px solid var(--c-brand);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--c-brand-dark);
+  border-color: var(--c-brand-dark);
+}
+
+.btn--secondary {
+  color: var(--c-brand);
+  background: var(--c-surface);
+}
+
+.btn--secondary:hover {
+  color: var(--c-brand);
+  background: var(--c-brand-soft);
+  border-color: var(--c-brand);
+}
+
+.btn--wide {
+  width: 100%;
+}
+
+.btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+}
+
+.btn-stack {
+  display: grid;
+  gap: var(--gap);
+}
+
+.field {
+  display: grid;
+  gap: 0.3rem;
+  margin-bottom: 0.8rem;
+}
+
+.field label,
+.label {
+  font-weight: 700;
+}
+
+.input {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.5rem 0.8rem;
+  font: inherit;
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  border-radius: var(--radius);
+}
+
+.input[readonly] {
+  background: var(--c-bg);
+}
+
+/* --------------------------------------------------------------------------
+   Franja fija: «Tienda de práctica: nada aquí es real»
+   -------------------------------------------------------------------------- */
+
+.strip {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+  min-height: 3rem;
+  padding: 0.4rem 0.8rem;
+  color: var(--c-strip-text);
+  background: var(--c-strip-bg);
+  border-bottom: 3px solid var(--c-strip-text);
+}
+
+.strip__text {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+/* --------------------------------------------------------------------------
+   Página
+   -------------------------------------------------------------------------- */
+
+.page {
+  width: 100%;
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 1rem 0.8rem 2.4rem;
+}
+
+.card {
+  padding: 1rem;
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  border-radius: var(--radius);
+}
+
+.stack > * + * {
+  margin-top: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Movimiento: se respeta la preferencia del sistema
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

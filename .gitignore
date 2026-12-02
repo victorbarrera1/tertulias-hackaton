@@ -1,0 +1,29 @@
+# Claves: nunca van a git
+.env
+.env.*
+!.env.example
+
+# Dependencias y compilados
+node_modules
+dist
+dist-ssr
+*.local
+
+# Investigación: el contenido completo de las páginas no va a git
+research/raw/
+
+# Pruebas de punta a punta
+test-results/
+playwright-report/
+
+# Registros
+logs
+*.log
+npm-debug.log*
+
+# Editor y sistema
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+.claude/
