@@ -2,6 +2,15 @@
 
 Duración: 2 minutos (del 1:30 al 3:30 del pitch). Se muestra en un celular o en un notebook.
 
+**Dirección del sitio publicado:** <https://tertulias-hackaton.vercel.app>
+
+Si después de publicar se hacen cambios, hay que publicar de nuevo con `npx vercel@latest --prod`.
+Para comprobar que el sitio publicado funciona:
+
+```bash
+E2E_BASE_URL=https://tertulias-hackaton.vercel.app npm run test:e2e
+```
+
 ## Antes del pitch (10 minutos, en el mismo aparato de la demo)
 
 El avance se guarda en el aparato. Por eso se prepara antes, en el mismo navegador que se va a usar.

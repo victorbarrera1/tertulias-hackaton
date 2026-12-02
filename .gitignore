@@ -27,3 +27,10 @@ npm-debug.log*
 .idea
 .DS_Store
 .claude/
+.vercel
+.env*
+# La línea de arriba la agregó Vercel. El ejemplo sin valores sí va a git:
+!.env.example
+
+# Local Netlify folder
+.netlify

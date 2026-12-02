@@ -212,28 +212,39 @@ public/audio/          MP3 de la voz (vacío hasta correr npm run audio)
 
 ## Publicar
 
-Antes de publicar, revise que no se suba ninguna clave:
+**Sitio publicado:** <https://tertulias-hackaton.vercel.app> (Vercel, desde el 2 de diciembre de 2026).
+
+Antes de publicar de nuevo, revise que no se suba ninguna clave:
 
 ```bash
 git ls-files | grep -E "\.env$|research/raw" || echo "OK: sin claves ni contenido crudo"
 ```
 
-**Vercel:**
+**Publicar de nuevo en Vercel** (sube los archivos de esta carpeta):
 
 ```bash
 npx vercel@latest --prod
 ```
 
-**Netlify:**
+Si Vercel pregunta «Pull development environment variables into .env.local?», responda `n`. La app
+no usa variables de entorno.
+
+**Probar el sitio publicado** con las 9 pruebas de punta a punta:
+
+```bash
+E2E_BASE_URL=https://tertulias-hackaton.vercel.app npm run test:e2e
+```
+
+**Subir los cambios a GitHub:**
+
+```bash
+git push origin develop
+```
+
+**Netlify**, como alternativa:
 
 ```bash
 npm run build && npx netlify-cli deploy --prod --dir=dist
-```
-
-**GitHub** (con la herramienta `gh`):
-
-```bash
-gh repo create tienda-escuela --private --source=. --remote=origin --push
 ```
 
 ## Documentos
