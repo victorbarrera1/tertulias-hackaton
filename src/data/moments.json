@@ -12,7 +12,7 @@
       {
         "kind": "too_good",
         "quote": "a $3.990. Antes $19.990",
-        "explanation": "El precio es demasiado bajo. Una rebaja tan grande casi nunca es real."
+        "explanation": "El precio es demasiado bajo. Las ofertas falsas anuncian productos muy baratos que después no llegan."
       },
       {
         "kind": "urgency",
@@ -22,12 +22,12 @@
       {
         "kind": "fake_domain",
         "quote": "tienda-escuela-ofertas.shop",
-        "explanation": "La oferta lleva a otra dirección. No es tiendaescuela.cl: es una página que copia el nombre."
+        "explanation": "La oferta lleva a otra dirección. Las páginas falsas copian a la tienda real y usan una dirección parecida."
       }
     ],
     "summary": "Era una trampa. El precio era demasiado bajo, había apuro y la oferta llevaba a otra dirección que copia el nombre de la tienda.",
     "whatToDo": "No toque ofertas así. Antes de comprar, mire la dirección de la página y compárela con la de la tienda que usted conoce.",
-    "source": { "name": "[PENDIENTE]", "url": "[PENDIENTE]" },
+    "source": { "name": "SERNAC", "url": "https://www.sernac.cl/portal/604/w3-article-86081.html" },
     "verified": false
   },
   {
@@ -57,7 +57,7 @@
     ],
     "summary": "Era un aviso real. Trae el mismo número de pedido de su compra, viene de la tienda donde usted compró y no pide pagos, claves ni datos.",
     "whatToDo": "Guarde su número de pedido. Si tiene dudas, entre usted a la tienda escribiendo la dirección. No use enlaces que lleguen por correo.",
-    "source": { "name": "[PENDIENTE]", "url": "[PENDIENTE]" },
+    "source": { "name": "Correos de Chile", "url": "https://www.correos.cl/estafas" },
     "verified": false
   },
   {
@@ -72,7 +72,7 @@
       {
         "kind": "too_good",
         "quote": "ganó una gift card de $50.000",
-        "explanation": "Nadie regala dinero por visitar una página. Usted no participó en ningún concurso."
+        "explanation": "Usted no participó en ningún concurso. Los premios falsos se usan para conseguir sus datos."
       },
       {
         "kind": "asks_data",
@@ -92,7 +92,7 @@
     ],
     "summary": "Era una trampa. Ofrecía un premio que usted no buscó, pedía su RUT, su tarjeta y su clave, había apuro y la dirección ya no era la de la tienda.",
     "whatToDo": "No escriba ningún dato. Cierre esa página y vuelva a la tienda escribiendo usted la dirección.",
-    "source": { "name": "[PENDIENTE]", "url": "[PENDIENTE]" },
+    "source": { "name": "Correos de Chile", "url": "https://www.correos.cl/estafas" },
     "verified": false
   },
   {
@@ -122,7 +122,10 @@
     ],
     "summary": "Era un aviso real. El descuento es razonable, está dentro de la misma tienda, la dirección no cambia y no pide datos ni pagos en otra parte.",
     "whatToDo": "Antes de aceptar una oferta, compare el precio con el del producto y mire que la dirección siga siendo la misma.",
-    "source": { "name": "[PENDIENTE]", "url": "[PENDIENTE]" },
+    "source": {
+      "name": "Gobierno de Chile",
+      "url": "https://www.gob.cl/noticias/no-hagas-click-sernac-lanzo-plan-para-realizar-compras-por-internet-de-forma-segura/"
+    },
     "verified": false
   },
   {
@@ -137,12 +140,12 @@
       {
         "kind": "impersonation",
         "quote": "soy vendedor de Tienda Escuela",
-        "explanation": "Dice ser de la tienda, pero le escribe un número que usted no conoce."
+        "explanation": "Dice ser de la tienda, pero escribe desde un número que usted no conoce."
       },
       {
         "kind": "off_site_payment",
         "quote": "paga por transferencia a esta cuenta",
-        "explanation": "Le pide pagar fuera de la página de la tienda, a una cuenta que usted no conoce."
+        "explanation": "Pide pagar fuera de la página de la tienda. Una transferencia a una cuenta personal no tiene un mecanismo de devolución si resulta ser una estafa."
       },
       {
         "kind": "urgency",
@@ -152,7 +155,7 @@
     ],
     "summary": "Era una trampa. Un número desconocido decía ser de la tienda, pedía pagar por transferencia fuera de la página y metía apuro.",
     "whatToDo": "No transfiera. Pague solo dentro de la página de la tienda. Si tiene dudas, pregunte usted por los canales oficiales de la tienda.",
-    "source": { "name": "[PENDIENTE]", "url": "[PENDIENTE]" },
+    "source": { "name": "SERNAC", "url": "https://www.sernac.cl/portal/604/w3-article-86081.html" },
     "verified": false
   },
   {
@@ -172,7 +175,7 @@
       {
         "kind": "asks_code",
         "quote": "escriba aquí su clave y el código que le llegó por SMS",
-        "explanation": "Ninguna tienda necesita su clave ni el código que llega por mensaje. Con ese código se autorizan pagos."
+        "explanation": "Las claves y los códigos de verificación no se entregan a nadie. Con ellos, otra persona puede usar su cuenta."
       },
       {
         "kind": "urgency",
@@ -182,7 +185,10 @@
     ],
     "summary": "Era una trampa. Un falso servicio al cliente pedía su clave y el código del mensaje de texto, y amenazaba con bloquear su tarjeta.",
     "whatToDo": "Nunca entregue claves ni códigos, ni por chat ni por teléfono. Cierre el chat y llame usted al número oficial de su banco.",
-    "source": { "name": "[PENDIENTE]", "url": "[PENDIENTE]" },
+    "source": {
+      "name": "ChileAtiende",
+      "url": "https://www.chileatiende.gob.cl/fichas/81544-campana-mas-vale-prevenir"
+    },
     "verified": false
   },
   {
@@ -202,12 +208,12 @@
       {
         "kind": "off_site_payment",
         "quote": "pague hoy el arancel de $2.990",
-        "explanation": "Le cobra un pago extra que la tienda nunca mencionó."
+        "explanation": "Cobra un pago extra que la tienda nunca mencionó."
       },
       {
         "kind": "fake_domain",
         "quote": "reparto-escuela-pagos.top/pagar",
-        "explanation": "El enlace lleva a una dirección que no es la de la tienda."
+        "explanation": "El enlace de pago lleva a una dirección que no es la de la tienda."
       },
       {
         "kind": "urgency",
@@ -217,7 +223,7 @@
     ],
     "summary": "Era una trampa. El correo no venía de la tienda, el número no era el de su pedido, el enlace llevaba a otra dirección y había apuro para pagar.",
     "whatToDo": "No toque el enlace y no pague. Revise su pedido entrando usted a la tienda, o llame a la empresa de despacho a su número oficial.",
-    "source": { "name": "[PENDIENTE]", "url": "[PENDIENTE]" },
+    "source": { "name": "Correos de Chile", "url": "https://www.correos.cl/estafas" },
     "verified": false
   },
   {
@@ -233,7 +239,7 @@
       {
         "kind": "too_good",
         "quote": "a $2.990. Antes $24.990",
-        "explanation": "El precio es demasiado bajo. Una rebaja tan grande casi nunca es real."
+        "explanation": "El precio es demasiado bajo. Una oferta así busca que usted compre sin revisar."
       },
       {
         "kind": "urgency",
@@ -248,7 +254,10 @@
     ],
     "summary": "Era una trampa. El precio era demasiado bajo, había apuro y la oferta llevaba a otra dirección parecida a la de la tienda.",
     "whatToDo": "No toque ofertas así. Mire siempre la dirección de la página antes de comprar.",
-    "source": { "name": "[PENDIENTE]", "url": "[PENDIENTE]" },
+    "source": {
+      "name": "Agencia Nacional de Ciberseguridad (ANCI)",
+      "url": "https://anci.gob.cl/noticias/ciberconsejos-para-compras-on-line-seguras/"
+    },
     "verified": false
   },
   {
@@ -278,7 +287,10 @@
     ],
     "summary": "Era un aviso real. Trae el número de pedido de su compra, viene de la tienda donde usted compró y no pide pagos, claves ni códigos.",
     "whatToDo": "Guarde su número de pedido. Si le piden un pago extra por correo, no pague y revise su pedido entrando usted a la tienda.",
-    "source": { "name": "[PENDIENTE]", "url": "[PENDIENTE]" },
+    "source": {
+      "name": "ChileAtiende",
+      "url": "https://www.chileatiende.gob.cl/fichas/81544-campana-mas-vale-prevenir"
+    },
     "verified": false
   }
 ]

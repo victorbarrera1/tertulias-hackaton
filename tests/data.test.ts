@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { guide, moments, momentsOf, products, tasks, uiTexts } from '../src/data/index.ts';
 import { orderNumberFor } from '../src/lib/practiceData.ts';
@@ -182,6 +183,54 @@ describe('moments.json', () => {
         expect(text.length).toBeLessThanOrEqual(260);
         expect(text).not.toContain('$');
       }
+    }
+  });
+});
+
+describe('fuentes de los momentos', () => {
+  interface ResearchSource {
+    url: string;
+    institution: string;
+    official: boolean;
+    summary: string;
+  }
+  const research = JSON.parse(
+    readFileSync(new URL('../research/sources.json', import.meta.url), 'utf8'),
+  ) as { sources: ResearchSource[] };
+  const fuentesDoc = readFileSync(new URL('../docs/fuentes.md', import.meta.url), 'utf8');
+
+  it('research/sources.json tiene fuentes con título, URL, institución y resumen', () => {
+    expect(research.sources.length).toBeGreaterThanOrEqual(5);
+    for (const source of research.sources) {
+      expect(source.url).toMatch(/^https?:\/\//);
+      expect(source.institution.length).toBeGreaterThan(1);
+      expect(source.summary.length).toBeGreaterThan(20);
+    }
+  });
+
+  it.each(moments)('$id cita una fuente oficial de la investigación, o queda [PENDIENTE]', (moment) => {
+    if (moment.source.url === '[PENDIENTE]') {
+      expect(moment.source.name).toBe('[PENDIENTE]');
+      return;
+    }
+    const source = research.sources.find((item) => item.url === moment.source.url);
+    expect(source, `La URL de ${moment.id} no está en research/sources.json`).toBeDefined();
+    expect(source?.official).toBe(true);
+  });
+
+  it.each(moments)('$id aparece en docs/fuentes.md con la misma URL', (moment) => {
+    const row = fuentesDoc.split('\n').find((line) => line.includes(`\`${moment.id}\``));
+    expect(row, `Falta ${moment.id} en docs/fuentes.md`).toBeDefined();
+    expect(row).toContain(moment.source.url);
+  });
+
+  it('un momento verificado tiene el nombre de quien lo verificó en docs/fuentes.md', () => {
+    for (const moment of moments) {
+      if (!moment.verified) continue;
+      const row = fuentesDoc.split('\n').find((line) => line.includes(`\`${moment.id}\``)) ?? '';
+      const cells = row.split('|').map((cell) => cell.trim());
+      const verifiedBy = cells[cells.length - 2] ?? '';
+      expect(verifiedBy.length, `${moment.id} está verificado, pero falta el nombre`).toBeGreaterThan(1);
     }
   });
 });
