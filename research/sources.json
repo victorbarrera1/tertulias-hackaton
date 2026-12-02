@@ -1,0 +1,256 @@
+{
+  "generatedAt": "2026-12-02T00:00:00.000Z",
+  "generatedBy": "Búsquedas hechas con el conector de Firecrawl en Claude Code. El script scripts/research.mjs no corrió porque no había FIRECRAWL_API_KEY en .env.",
+  "note": "Los resúmenes usan frases copiadas de cada página. readInFull dice si la página se leyó completa (true) o si solo se vio el extracto de la búsqueda (false). Una persona debe abrir la fuente antes de darla por verificada.",
+  "topics": [
+    {
+      "id": "sitios-falsos",
+      "label": "Sitios falsos en CyberDay o Black Friday",
+      "queries": [
+        "sitios web falsos CyberDay estafas recomendaciones SERNAC",
+        "CyberDay sitios falsos fraude recomendaciones compra segura"
+      ]
+    },
+    {
+      "id": "pago-transferencia",
+      "label": "Compras en línea con pago por transferencia fuera del sitio",
+      "queries": [
+        "compras por redes sociales pago por transferencia estafa recomendaciones"
+      ]
+    },
+    {
+      "id": "paquete-retenido",
+      "label": "Estafa del paquete retenido o del cobro de arancel",
+      "queries": [
+        "Correos de Chile alerta estafa paquete retenido pago correo falso phishing"
+      ]
+    },
+    {
+      "id": "falso-ejecutivo",
+      "label": "Falso ejecutivo que pide clave o código",
+      "queries": [
+        "falso ejecutivo banco pide clave código estafa llamada recomendaciones nunca entregue claves"
+      ]
+    },
+    {
+      "id": "premios-falsos",
+      "label": "Premios o gift cards falsas",
+      "queries": [
+        "estafa premio gift card falsa concurso sorteo mensaje phishing alerta",
+        "falso premio sorteo ganaste estafa mensaje enlace datos personales Chile ciberconsejos phishing"
+      ]
+    },
+    {
+      "id": "compra-segura",
+      "label": "Recomendaciones para comprar en internet",
+      "queries": [
+        "recomendaciones para comprar por internet consejos compra en línea comercio electrónico"
+      ]
+    },
+    {
+      "id": "cifras",
+      "label": "Cifras oficiales de fraude o reclamos de comercio electrónico",
+      "queries": [
+        "reclamos comercio electrónico cifras fraude estafas compras por internet aumento",
+        "personas mayores uso de internet brecha digital compras en línea cifras encuesta Chile"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "sitios-falsos-02a5f889",
+      "topic": "sitios-falsos",
+      "title": "No todo lo que brilla es Cyber: SERNAC entrega recomendaciones para evitar estafas",
+      "url": "https://www.sernac.cl/portal/604/w3-article-86081.html",
+      "institution": "SERNAC",
+      "official": true,
+      "date": "2025-05-30",
+      "summary": "Sitios web clonados: páginas espejos o falsas que imitan a tiendas reales usando dominios parecidos. Los estafadores desvían al comprador a WhatsApp o mensajes privados, donde solicitan pagos por transferencia sin ninguna protección. No realices transferencias directas a cuentas personales, ya que estas no cuentan con mecanismos de devolución en caso de estafa.",
+      "query": "sitios web falsos CyberDay estafas recomendaciones SERNAC",
+      "readInFull": true,
+      "rawFile": "research/raw/sitios-falsos--sernac-cl--02a5f889.md"
+    },
+    {
+      "id": "pago-transferencia-b4675afc",
+      "topic": "pago-transferencia",
+      "title": "\"No hagas click\": Subsecretaría del Interior y Sernac lanzan plan para realizar compras por Internet de forma segura",
+      "url": "https://www.gob.cl/noticias/no-hagas-click-sernac-lanzo-plan-para-realizar-compras-por-internet-de-forma-segura/",
+      "institution": "Gobierno de Chile",
+      "official": true,
+      "date": null,
+      "summary": "Campaña de noviembre de 2020. No hagas click en correos que contengan enlaces para comprar, podría ser un phishing. Si te piden realizar una transferencia electrónica, utiliza canales de pago formales o hazlo directamente desde el sitio comercial de la tienda. En el caso del comercio electrónico, durante este año 2020 (enero a la fecha), el SERNAC registró un aumento de un 246% de los reclamos relacionados con fraudes, pasando de 355 a 1.230 casos.",
+      "query": "compras por redes sociales pago por transferencia estafa recomendaciones",
+      "readInFull": true,
+      "rawFile": "research/raw/pago-transferencia--gob-cl--b4675afc.md"
+    },
+    {
+      "id": "compra-segura-925ea9c7",
+      "topic": "compra-segura",
+      "title": "Ciberconsejos para compras on line seguras",
+      "url": "https://anci.gob.cl/noticias/ciberconsejos-para-compras-on-line-seguras/",
+      "institution": "Agencia Nacional de Ciberseguridad (ANCI)",
+      "official": true,
+      "date": "2020-11-02",
+      "summary": "En el marco de la campaña se pondrá a disposición de la ciudadanía un buscador de sitios web oficiales de compra, con el fin de identificar si una página es potencialmente falsa o no. La conducta más alertada tiene relación con estafas y fraudes al momento de comprar productos o servicios en tiendas, páginas web fraudulentas, redes sociales y/o plataformas.",
+      "query": "recomendaciones para comprar por internet consejos compra en línea comercio electrónico",
+      "readInFull": true,
+      "rawFile": "research/raw/compra-segura--anci-gob-cl--925ea9c7.md"
+    },
+    {
+      "id": "paquete-retenido-fd8baad7",
+      "topic": "paquete-retenido",
+      "title": "Estafas - Correos",
+      "url": "https://www.correos.cl/estafas",
+      "institution": "Correos de Chile",
+      "official": true,
+      "date": null,
+      "summary": "Las webs fraudulentas de los mensajes pueden ser calcos idénticos a las reales, o variar en una o más letras para propiciar el clic. Reconoce fraudes: si recibes un email o sms y contiene solicitudes de datos personales y cobros de envíos en dólares o euros con link de pagos. Si es un concurso y solicitan datos personales, ingresar a un link, realizar pagos por envío de un premio, entregar datos de cuentas bancarias.",
+      "query": "Correos de Chile alerta estafa paquete retenido pago correo falso phishing",
+      "readInFull": true,
+      "rawFile": "research/raw/paquete-retenido--correos-cl--fd8baad7.md"
+    },
+    {
+      "id": "falso-ejecutivo-2586e9a2",
+      "topic": "falso-ejecutivo",
+      "title": "Campaña Más Vale Prevenir",
+      "url": "https://www.chileatiende.gob.cl/fichas/81544-campana-mas-vale-prevenir",
+      "institution": "ChileAtiende",
+      "official": true,
+      "date": "2026-04-29",
+      "summary": "Campaña del Instituto de Previsión Social y ChileAtiende. No entregues códigos de verificación a través de WhatsApp. Cuidado con los mensajes de un supuesto banco por SMS: desconfía si te piden realizar algo como actualizar tu contraseña, acceder a un vínculo o digitar tu clave. Si crees estar frente a una estafa, no entregues información por ninguna vía y consulta.",
+      "query": "falso ejecutivo banco pide clave código estafa llamada recomendaciones nunca entregue claves",
+      "readInFull": true,
+      "rawFile": "research/raw/falso-ejecutivo--chileatiende-gob-cl--2586e9a2.md"
+    },
+    {
+      "id": "cifras-e00d7e34",
+      "topic": "cifras",
+      "title": "Entregan resultados del estudio sobre acceso y uso de internet en las personas mayores",
+      "url": "https://www.senama.gob.cl/noticias/entregan-resultados-del-estudio-sobre-acceso-y-uso-de-internet-en-las-personas-mayores",
+      "institution": "SENAMA",
+      "official": true,
+      "date": "2015-10-16",
+      "summary": "Resultados de la Sexta Encuesta Nacional de Acceso y Uso de Internet en Chile, de SUBTEL, año 2015. Cabe precisar que existe una significativa brecha digital en los adultos mayores, ya que un 66% declaró nunca haberse conectado a Internet. Sin embargo, un 30,3% reconoció la utilización de la web durante los últimos tres meses para adquirir información, para recreación y efectuar transacciones.",
+      "query": "reclamos comercio electrónico cifras fraude estafas compras por internet aumento",
+      "readInFull": true,
+      "rawFile": "research/raw/cifras--senama-gob-cl--e00d7e34.md"
+    },
+    {
+      "id": "cifras-673ebe49",
+      "topic": "cifras",
+      "title": "Estrategia Nacional de Inclusión Digital Personas Mayores 2025-2035",
+      "url": "https://www.senama.gob.cl/storage/docs/ESTRATEGIA_NACIONAL_DE_INCLUSIO%CC%81N_DIGITAL_A_PERSONAS_MAYORES_2025-2035_-_revision_SEGEGOB_-_vf_2.pdf",
+      "institution": "SENAMA",
+      "official": true,
+      "date": null,
+      "summary": "Extracto de la búsqueda: apenas un 7,5% de las personas mayores de 60 años en Chile hace un uso intensivo de Internet, lo que evidencia una marcada brecha digital. El PDF no se pudo abrir completo: falta confirmar la cifra, su año y su fuente dentro del documento.",
+      "query": "reclamos comercio electrónico cifras fraude estafas compras por internet aumento",
+      "readInFull": false,
+      "rawFile": null
+    },
+    {
+      "id": "compra-segura-7067a2da",
+      "topic": "compra-segura",
+      "title": "Ciberconsejos ANCI 2025 CyberDay (PDF)",
+      "url": "https://anci.gob.cl/documents/4711/Ciberconsejos_ANCI_2025_CyberDay_wTyr0Uq.pdf",
+      "institution": "Agencia Nacional de Ciberseguridad (ANCI)",
+      "official": true,
+      "date": null,
+      "summary": "Extracto de la búsqueda: Si recibes un email, WhatsApp o SMS no solicitado, descártalos. No hagas clic si incluye un enlace ni descargues algún archivo. ¡Seguramente son estafas!",
+      "query": "recomendaciones para comprar por internet consejos compra en línea comercio electrónico",
+      "readInFull": false,
+      "rawFile": null
+    },
+    {
+      "id": "compra-segura-af155e7b",
+      "topic": "compra-segura",
+      "title": "Ciberconsejos y derechos de los consumidores para comprar seguro este CyberDay 2021",
+      "url": "https://www.gob.cl/noticias/ciberconsejos-para-comprar-seguro-este-cyberday-2021/",
+      "institution": "Gobierno de Chile",
+      "official": true,
+      "date": null,
+      "summary": "Extracto de la búsqueda: Si adviertes ofertas vías email o sitios falsos, contacta con el Equipo de Respuesta ante Incidentes de Seguridad Informática CSIRT. No guardes los datos de la forma de pago en tus dispositivos.",
+      "query": "recomendaciones para comprar por internet consejos compra en línea comercio electrónico",
+      "readInFull": false,
+      "rawFile": null
+    },
+    {
+      "id": "compra-segura-b35e9acc",
+      "topic": "compra-segura",
+      "title": "Que no te salga caro: Subtel entrega consejos para que tus compras navideñas en el comercio online sean seguras",
+      "url": "https://www.subtel.gob.cl/que-no-te-salga-caro-subtel-entrega-consejos-para-que-tus-compras-navidenas-en-el-comercio-online-sean-seguras/",
+      "institution": "SUBTEL",
+      "official": true,
+      "date": null,
+      "summary": "Extracto de la búsqueda: Al momento de realizar las compras, asegurarse de ingresar a los sitios web oficiales. Verificar que los links enviados por mensaje de texto [el extracto termina aquí].",
+      "query": "recomendaciones para comprar por internet consejos compra en línea comercio electrónico",
+      "readInFull": false,
+      "rawFile": null
+    },
+    {
+      "id": "pago-transferencia-1ede2e8e",
+      "topic": "pago-transferencia",
+      "title": "Venta sin entrega: la estafa más común en pandemia",
+      "url": "https://www.pdichile.cl/centro-de-prensa/detalle-prensa/2022/02/09/venta-sin-entrega-la-estafa-m%C3%A1s-com%C3%BAn-en-pandemia",
+      "institution": "PDI",
+      "official": true,
+      "date": "2022-02-09",
+      "summary": "Extracto de la búsqueda: Venta sin entrega: la estafa más común en pandemia. Verificar, por distintos medios, la información de la contraparte y del bien o servicio [el extracto termina aquí].",
+      "query": "compras por redes sociales pago por transferencia estafa recomendaciones",
+      "readInFull": false,
+      "rawFile": null
+    },
+    {
+      "id": "falso-ejecutivo-39cffbc6",
+      "topic": "falso-ejecutivo",
+      "title": "12 tips para prevenir estafas telefónicas (y delitos más comunes)",
+      "url": "https://www.gob.cl/noticias/consejos-estafas-telefonicas-medidas-prevencion-delitos-comunes-cuento-tio-llamadas/",
+      "institution": "Gobierno de Chile",
+      "official": true,
+      "date": null,
+      "summary": "Extracto de la búsqueda: Ignora y borra mensajes de texto de origen desconocido, sobre todo si te invitan a descargar contenido o te piden ingresar a un link extraño.",
+      "query": "falso ejecutivo banco pide clave código estafa llamada recomendaciones nunca entregue claves",
+      "readInFull": false,
+      "rawFile": null
+    },
+    {
+      "id": "paquete-retenido-2134f653",
+      "topic": "paquete-retenido",
+      "title": "Ciberconsejos para evitar los peligros del smishing",
+      "url": "http://anci.gob.cl/ciberconsejos/ciberconsejos-para-evitar-los-peligros-del-smishing/",
+      "institution": "Agencia Nacional de Ciberseguridad (ANCI)",
+      "official": true,
+      "date": null,
+      "summary": "Extracto de la búsqueda: El smishing es un tipo de estafa digital consistente en el envío de mensajes de texto (SMS) o WhatsApp con el pretexto de ser un mensaje legítimo.",
+      "query": "Correos de Chile alerta estafa paquete retenido pago correo falso phishing",
+      "readInFull": false,
+      "rawFile": null
+    },
+    {
+      "id": "paquete-retenido-8990fbea",
+      "topic": "paquete-retenido",
+      "title": "Servicio Nacional de Aduanas (portada)",
+      "url": "http://www.aduana.gob.cl/",
+      "institution": "Servicio Nacional de Aduanas",
+      "official": true,
+      "date": null,
+      "summary": "Extracto de la búsqueda: ¿Te han contactado por teléfono a nombre de Aduanas solicitando pagos o depósitos? Esa llamada es falsa.",
+      "query": "Correos de Chile alerta estafa paquete retenido pago correo falso phishing",
+      "readInFull": false,
+      "rawFile": null
+    },
+    {
+      "id": "premios-falsos-7d640ce3",
+      "topic": "premios-falsos",
+      "title": "Ciberconsejos | ¡Cuidado con los mensajes falsos!",
+      "url": "https://anci.gob.cl/ciberconsejos/ciberconsejos-cuidado-con-los-mensajes-falsos/",
+      "institution": "Agencia Nacional de Ciberseguridad (ANCI)",
+      "official": true,
+      "date": null,
+      "summary": "Extracto de la búsqueda: El phishing, mensajes que parecen venir de alguien de confianza, y que generalmente llaman a enviar dinero o datos personales, a descargar archivos o hacer clic en un link, es la principal amenaza cibernética.",
+      "query": "estafa premio gift card falsa concurso sorteo mensaje phishing alerta",
+      "readInFull": false,
+      "rawFile": null
+    }
+  ]
+}
