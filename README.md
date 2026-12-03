@@ -23,9 +23,9 @@ provisorio: se cambia en `src/data/index.ts`.
 | **Limitaciones** | Los precios son de una revisión guardada, no en vivo. El despacho no está: cada tienda lo calcula según la comuna. |
 | **Falta** | Probar con personas mayores. Publicar esta versión. El total con despacho. Mercado Libre. Lector de pantalla real. |
 
-**Sitio publicado:** <https://tertulias-hackaton.vercel.app>. La versión publicada el 3 de diciembre a
-las 01:35 todavía tiene pantallas con listas y con desplazamiento. El rediseño de «una sola cosa por
-pantalla» está en la rama y falta publicarlo.
+**Sitio publicado:** <https://tertulias-hackaton.vercel.app> muestra el rediseño de «una sola cosa por
+pantalla, sin deslizar» desde el 3 de diciembre a las 02:10. La voz con micrófono sigue sin comprobar
+en un teléfono.
 
 ## Cómo correrlo
 

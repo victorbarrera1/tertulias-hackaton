@@ -3,7 +3,7 @@
 // par de colores cumpla el contraste mínimo.
 
 export const palette = {
-  'c-bg': '#f4eee6',
+  'c-bg': '#f5f5f7',
   'c-surface': '#ffffff',
   'c-text': '#12261a',
   'c-text-soft': '#3a4d41',
