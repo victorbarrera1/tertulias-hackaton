@@ -4,7 +4,7 @@ import { ConfirmDialog } from './components/ConfirmDialog.tsx';
 import { GoToStore } from './components/GoToStore.tsx';
 import { HelpDialog } from './components/HelpDialog.tsx';
 import { Home } from './components/Home.tsx';
-import { MicConsent } from './components/MicConsent.tsx';
+import { MicIcon } from './components/MicIcon.tsx';
 import { Privacy } from './components/Privacy.tsx';
 import { PurchaseGuide } from './components/PurchaseGuide.tsx';
 import { TestSheet, type TestStart } from './components/TestSheet.tsx';
@@ -76,7 +76,6 @@ export default function App() {
   const [budget, setBudget] = useState<number | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
-  const [micConsent, setMicConsent] = useState(false);
   /** La persona aceptó hablar o escribir con la asistente. Vale solo hasta que termina. */
   const [voice, setVoice] = useState<null | 'voz' | 'texto'>(null);
   const [run, setRun] = useState<TestRun | null>(null);
@@ -250,10 +249,12 @@ export default function App() {
     }
   };
 
+  // Un toque en el micrófono y la conversación empieza. El aviso sobre la voz está escrito junto
+  // al botón, y el navegador pide su propio permiso para el micrófono.
   const askToTalk = () => {
     stopSpeaking();
     setMicBlocked(false);
-    setMicConsent(true);
+    setVoice('voz');
   };
 
   // ----- Guía para comprar -----
@@ -309,7 +310,7 @@ export default function App() {
 
   // En el pago, el micrófono queda apagado: la persona escribe tarjeta, claves o códigos.
   const payingNow = (shown === 'guia' && guide !== null && micMustBeOff(guide.step)) || (shown === 'tienda-prueba' && storeStep === 'pago');
-  const cover = shown === 'inicio' && !writing && voice === null;
+  const cover = shown === 'inicio' && (!writing || voice !== null);
 
   return (
     // Con la asistente activa, la página no lee sola: hablarían dos voces a la vez.
@@ -374,6 +375,7 @@ export default function App() {
                 textOnly={voice === 'texto'}
                 onEffect={applyEffect}
                 context={voiceContext}
+                compact={shown !== 'inicio'}
                 onMicBlocked={() => {
                   setVoice(null);
                   setMicBlocked(true);
@@ -508,8 +510,8 @@ export default function App() {
         )}
 
         {voice === null && !payingNow && (shown === 'comparacion' || shown === 'tienda' || shown === 'guia' || shown === 'tienda-prueba') && (
-          <button type="button" className="btn btn--secondary btn--wide" onClick={askToTalk}>
-            <span aria-hidden="true">🎙</span>
+          <button type="button" className="talk-btn" onClick={askToTalk}>
+            <MicIcon size={28} />
             Hablar con Javiera
           </button>
         )}
@@ -533,21 +535,6 @@ export default function App() {
         <p>Usted decide y usted paga, en la tienda. Esta página no cobra ni pide sus datos.</p>
         <p className="soft">Prototipo del equipo «hola mundo», Hackathon Tertulias 2026. No tiene alianzas con las tiendas.</p>
       </footer>
-
-      {micConsent && (
-        <MicConsent
-          onAccept={() => {
-            stopSpeaking();
-            setMicConsent(false);
-            setVoice('voz');
-          }}
-          onDecline={() => {
-            stopSpeaking();
-            setMicConsent(false);
-            setWriting(true);
-          }}
-        />
-      )}
 
       {helpOpen && <HelpDialog screen={shown} onClose={() => setHelpOpen(false)} />}
 

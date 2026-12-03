@@ -2,7 +2,9 @@
   "home": {
     "intro": "Escriba el producto que busca. Esta búsqueda se hace en su aparato: no envía nada a Javiera ni a otra empresa.",
     "notFound": "No tenemos ese producto en nuestra revisión de precios. Toque el botón para ver qué productos puede comparar.",
-    "several": "Encontramos más de un producto. Elija el que busca."
+    "several": "Encontramos más de un producto. Elija el que busca.",
+    "tap": "Toque para hablar",
+    "ask": "Pregunte qué productos hay."
   },
   "compare": {
     "similar": "Son productos parecidos, no idénticos. Fíjese en el modelo de cada uno.",
@@ -19,13 +21,9 @@
     "tip": "Consejo para la próxima vez: fíjese siempre en el total con despacho, no solo en el precio."
   },
   "mic": {
-    "title": "Hablar con la agente Javiera",
-    "short": "Su voz no se graba ni se guarda. Para entenderle, viaja a ElevenLabs, una empresa de Estados Unidos. Puede terminar cuando quiera.",
-    "audioIntro": "Va a hablar con Javiera, una agente de voz. Ella le pregunta qué busca y le muestra las opciones.",
-    "audioEnd": "Ahora toque Sí para empezar. Si prefiere, puede escribir.",
-    "startTitle": "¿Empezamos?",
-    "startHint": "Si toca Sí, el micrófono se enciende y Javiera la saluda.",
-    "writeNote": "Javiera es una agente de inteligencia artificial. Si le escribe, su mensaje viaja a ElevenLabs, una empresa de Estados Unidos, y se guarda un día. Buscar aquí arriba no envía nada."
+    "short": "Su voz no se graba. Viaja a ElevenLabs, en Estados Unidos.",
+    "writeNote": "Javiera es una agente de inteligencia artificial. Si le escribe, su mensaje viaja a ElevenLabs, una empresa de Estados Unidos, y se guarda un día. Buscar aquí arriba no envía nada.",
+    "allow": "Su teléfono le pregunta si puede usar el micrófono. Toque Permitir."
   },
   "voice": {
     "offer": "Si prefiere, puede hablar con Javiera, la agente de voz. Ella le pregunta qué busca y le muestra las opciones.",
@@ -34,7 +32,7 @@
     "ended": "La conversación con Javiera terminó y el micrófono quedó apagado. Puede hablar de nuevo o buscar escribiendo."
   },
   "help": {
-    "inicio": "Toque Hablar con Javiera y pregúntele qué tienen. Si prefiere no hablar, toque Prefiero escribir y escriba el nombre del producto.",
+    "inicio": "Toque el círculo verde con el micrófono y pregúntele a Javiera qué productos hay. Si prefiere no hablar, toque Prefiero escribir.",
     "comparacion": "Aquí ve hasta tres opciones. La primera es la de menor precio. Si dos cuestan lo mismo, hay un empate. Toque el botón Elegir de la opción que prefiera.",
     "tienda": "Aquí ve el resumen de costos. Si quiere ayuda para pagar, toque Guíeme para comprar. Si no, toque Ir a la tienda. Usted paga allá.",
     "guia": "Esta guía le da un paso a la vez para comprar en la tienda. Abra la tienda, haga el paso y vuelva a esta pestaña. Usted nos cuenta dónde va.",

@@ -18,10 +18,9 @@ desarrollo no tiene micrófono. **Pruébela antes que nada.**
 
 | Paso | Qué tocar o decir | Qué se ve |
 |---|---|---|
-| 1 | Abrir la página. | Un solo botón grande, «Hablar con Javiera», y el enlace «Prefiero escribir». |
-| 2 | Tocar **«Hablar con Javiera»**. | Un aviso corto, sin deslizar: «Hablar con la agente Javiera». |
-| 2b | Tocar **«Escuchar las instrucciones»**. | Javiera lee el aviso. Al terminar el audio, aparece sola la pregunta «¿Empezamos?». |
-| 3 | Tocar **«Sí, hablar con la agente»**. | Arriba: «Escuchando. El micrófono está encendido.» Javiera saluda: «¿Qué le gustaría buscar?». |
+| 1 | Abrir la página. | Un círculo grande con un micrófono, «Toque para hablar», y el enlace «Prefiero escribir». |
+| 2 | Tocar **el micrófono**. | «Permita el micrófono» y después «Conectando…». No hay aviso intermedio. |
+| 3 | Tocar **«Permitir»** en el aviso del navegador (solo la primera vez). | Arriba: «Escuchando. El micrófono está encendido.» Javiera saluda: «¿Qué le gustaría buscar?». |
 | 3b | Preguntar: **«¿Qué tienen?»**. | Javiera nombra las 5 categorías. La pantalla no cambia. |
 | 4 | Decir: **«Ando buscando un hervidor barato»**. | La pantalla cambia sola a las 3 opciones. Javiera dice la más barata y por qué conviene. |
 | 5 | Decir: **«La primera, y guíeme para pagar»**. | Javiera lee el resumen y abre la guía para comprar, con el primer paso. |

@@ -48,8 +48,8 @@ Abra `http://localhost:5173`. Use ese puerto: el agente de voz solo acepta conex
 | `npm run dev` | Abre la app para desarrollar. |
 | `npm run build` | Revisa los tipos y compila la app en la carpeta `dist`. |
 | `npx vite preview` | Sirve la app ya compilada en `http://localhost:4173`. Es el respaldo sin internet. |
-| `npm test` | Corre las 159 pruebas unitarias (Vitest). |
-| `npm run test:e2e` | Corre las 13 pruebas de punta a punta (Playwright, en vertical y horizontal, desde 320 px). |
+| `npm test` | Corre las 163 pruebas unitarias (Vitest). |
+| `npm run test:e2e` | Corre las 12 pruebas de punta a punta (Playwright, en vertical y horizontal, desde 320 px). |
 | `npm run prices` | Captura de nuevo los precios con Firecrawl. Necesita `FIRECRAWL_API_KEY`. |
 | `npm run audio` | Genera los audios fijos con ElevenLabs. Necesita `ELEVENLABS_API_KEY`. |
 
@@ -115,9 +115,10 @@ Diseñado según la Ley 21.719 de protección de datos personales, que rige desd
 está en `docs/proteccion-de-datos.md` y en la página «Privacidad» de la app.
 
 - **No se pide ningún dato personal.** No hay cuentas, formularios, publicidad ni seguimiento.
-- **El micrófono parte apagado.** Antes de encenderlo hay un aviso de dos pasos cortos, que caben
-  sin deslizar: las instrucciones (escritas y con audio) y la pregunta «¿Empezamos?». El micrófono
-  solo se enciende cuando la persona toca «Sí».
+- **El micrófono parte apagado.** La portada es un círculo grande con el micrófono y «Toque para
+  hablar», como la pantalla para personas mayores de Remedio Seguro. El aviso sobre la voz está
+  escrito junto al micrófono. El micrófono solo se enciende cuando la persona lo toca y el navegador
+  le da permiso.
 - **Nada viaja a ElevenLabs antes del consentimiento.** El código de la asistente ni siquiera se
   carga antes. Una prueba automática lo comprueba.
 - **La voz no se graba.** El agente guarda la conversación escrita 1 día.

@@ -11,6 +11,7 @@ import { uiTexts } from '../data/index.ts';
 import { maskPersonalData } from '../lib/privacy.ts';
 import { stopSpeaking } from '../lib/speech.ts';
 import { runTool, type Catalog, type ToolEffect, type ToolName } from '../lib/voiceTools.ts';
+import { MicIcon } from './MicIcon.tsx';
 
 // Asistente de voz «Javiera» (ElevenLabs Agents).
 //
@@ -32,6 +33,8 @@ export interface VoiceAssistantProps {
   onEffect: (effect: ToolEffect) => void;
   /** Lo que hay en pantalla, para que la asistente lo sepa. Sin datos personales. */
   context: string;
+  /** Hay otra pantalla a la vista: la conversación se muestra como una barra arriba. */
+  compact: boolean;
   /** El navegador no dio el micrófono: se sigue por escrito, sin Javiera. */
   onMicBlocked: () => void;
   /** La voz falló y la persona prefiere buscar escribiendo, sin Javiera. */
@@ -68,7 +71,7 @@ async function askPermission(mode: Transport): Promise<Permission> {
   throw new Error('permiso sin datos');
 }
 
-function Panel({ catalog, textOnly, onEffect, context, onMicBlocked, onSearchLocal, onClose }: VoiceAssistantProps) {
+function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, onSearchLocal, onClose }: VoiceAssistantProps) {
   const { startSession, endSession, sendUserMessage, sendContextualUpdate } = useConversationControls();
   const { status } = useConversationStatus();
   const { isSpeaking } = useConversationMode();
@@ -76,7 +79,8 @@ function Panel({ catalog, textOnly, onEffect, context, onMicBlocked, onSearchLoc
   const [lines, setLines] = useState<Line[]>([]);
   const [failed, setFailed] = useState(false);
   const [ended, setEnded] = useState(false);
-  const [micBlocked, setMicBlocked] = useState(false);
+  /** El navegador está preguntando si puede usar el micrófono. */
+  const [asking, setAsking] = useState(false);
   const session = useRef({ transport: 'webrtc' as Transport, connectedAt: 0, userSpoke: false, retried: false });
   const [draft, setDraft] = useState('');
   const nextId = useRef(1);
@@ -159,16 +163,17 @@ function Panel({ catalog, textOnly, onEffect, context, onMicBlocked, onSearchLoc
   const connect = async () => {
     setFailed(false);
     setEnded(false);
-    setMicBlocked(false);
     stopSpeaking();
     session.current = { transport: 'webrtc', connectedAt: 0, userSpoke: false, retried: false };
 
     if (!textOnly) {
       // Se pide el micrófono aquí para saber con claridad si el navegador lo permite.
+      setAsking(true);
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         for (const track of stream.getTracks()) track.stop();
         if (!alive.current) return;
+        setAsking(false);
       } catch {
         // Sin permiso para el micrófono: la persona sigue por escrito y puede volver a intentarlo después.
         if (alive.current) onMicBlocked();
@@ -209,32 +214,31 @@ function Panel({ catalog, textOnly, onEffect, context, onMicBlocked, onSearchLoc
     if (connected && context !== '') sendContextualUpdate(context);
   }, [connected, context, sendContextualUpdate]);
 
-  let state = 'Micrófono apagado.';
-  let icon = '🔇';
+  // Una sola cosa por pantalla: una pregunta grande que dice qué pasa, con texto.
+  let big = 'Micrófono apagado';
   let on = false;
-  if (micBlocked) {
-    state = 'Micrófono apagado. El navegador no dio permiso para usarlo.';
-  } else if (failed) {
-    state = 'Micrófono apagado. No hay conexión con Javiera.';
-  } else if (connecting) {
-    state = 'Conectando con Javiera… El micrófono todavía está apagado.';
-    icon = '⏳';
+  let problem = false;
+  if (failed) {
+    big = 'No pude conectar con Javiera';
+    problem = true;
+  } else if (asking) {
+    big = 'Permita el micrófono';
+  } else if (connecting || (!connected && !ended)) {
+    big = 'Conectando…';
   } else if (connected && textOnly) {
-    state = 'Conversación por escrito. El micrófono está apagado.';
-    icon = '⌨️';
+    big = 'Escríbale a Javiera';
   } else if (connected && isMuted) {
-    state = 'Micrófono apagado. Javiera no la escucha.';
+    big = 'Micrófono apagado';
   } else if (connected && isSpeaking) {
-    state = 'Javiera está hablando. El micrófono está encendido.';
-    icon = '🔊';
+    big = 'Javiera le responde…';
     on = true;
   } else if (connected) {
-    state = 'Escuchando. El micrófono está encendido.';
-    icon = '🎤';
+    big = 'La escucho';
     on = true;
   } else if (ended) {
-    state = 'Micrófono apagado. La conversación terminó.';
+    big = 'La conversación terminó';
   }
+  const micLine = on ? 'El micrófono está encendido.' : 'El micrófono está apagado.';
 
   const send = (event: FormEvent) => {
     event.preventDefault();
@@ -247,8 +251,14 @@ function Panel({ catalog, textOnly, onEffect, context, onMicBlocked, onSearchLoc
     setDraft('');
   };
 
+  const finish = () => {
+    endSession();
+    onClose();
+  };
+
   const lastAgent = [...lines].reverse().find((line) => line.who === 'agent');
   const lastUser = [...lines].reverse().find((line) => line.who === 'user');
+  const said = lastAgent?.text ?? (asking ? uiTexts.mic.allow : connected ? 'Puede preguntar: ¿Qué productos tienen?' : '');
 
   const writeForm = (
     <form className="search" onSubmit={send}>
@@ -271,93 +281,101 @@ function Panel({ catalog, textOnly, onEffect, context, onMicBlocked, onSearchLoc
     </form>
   );
 
-  return (
-    <>
-      {/* El estado del micrófono queda siempre a la vista, con texto. */}
-      <p className={on ? 'mic-state mic-state--sticky' : 'mic-state mic-state--off mic-state--sticky'} role="status">
-        <span aria-hidden="true">{icon}</span>
-        {state}
-      </p>
+  const stopButton = (
+    <button type="button" className="quiet-btn" onClick={finish}>
+      Terminar
+    </button>
+  );
 
-      <section className="card assistant" aria-labelledby="javiera-titulo">
-        <h2 id="javiera-titulo">Javiera, agente de voz</h2>
+  const more = (
+    <details className="assistant__more">
+      <summary>Ver la conversación{connected && !textOnly ? ' o escribir' : ''}</summary>
+      {lines.length === 0 ? (
+        <p className="soft">Todavía no hay mensajes.</p>
+      ) : (
+        <ol className="transcript" aria-label="Conversación completa">
+          {lines.map((line) => (
+            <li key={line.id} className={line.who === 'user' ? 'transcript__line transcript__line--user' : 'transcript__line'}>
+              <span className="transcript__who">{line.who === 'user' ? 'Usted:' : 'Javiera:'}</span>
+              {line.text}
+            </li>
+          ))}
+        </ol>
+      )}
+      {connected && !textOnly && (
+        <button type="button" className="btn btn--secondary btn--wide" onClick={() => setMuted(!isMuted)}>
+          {isMuted ? 'Encender el micrófono' : 'Apagar el micrófono'}
+        </button>
+      )}
+      {connected && !textOnly && writeForm}
+    </details>
+  );
 
-        {micBlocked && <p className="notice">{uiTexts.voice.micBlocked}</p>}
-        {failed && !micBlocked && <p className="notice">{uiTexts.voice.failed}</p>}
-        {ended && !failed && <p className="notice">{uiTexts.voice.ended}</p>}
-
-        <div aria-live="polite" className="assistant__last">
-          {lastUser && (
-            <p className="transcript__line transcript__line--user">
-              <span className="transcript__who">Javiera le entendió:</span>
-              {lastUser.text}
-            </p>
-          )}
-          {lastAgent ? (
-            <p className="transcript__line">
-              <span className="transcript__who">Javiera dijo:</span>
-              {lastAgent.text}
-            </p>
-          ) : (
-            <p className="soft">Aquí aparece, escrito, lo que diga Javiera y lo que ella le entienda a usted.</p>
-          )}
+  // Con otra pantalla a la vista (opciones, resumen, guía), la conversación queda en una barra
+  // arriba: qué pasa con el micrófono, lo último que dijo Javiera y el botón para terminar.
+  if (compact && !problem && !ended) {
+    return (
+      <section className="elder-bar" aria-label="Conversación con Javiera">
+        <div className="elder-bar__row">
+          <p className={on ? 'elder-bar__state elder-bar__state--on' : 'elder-bar__state'} role="status">
+            <MicIcon size={28} />
+            <span>
+              {big}
+              <span className="sr-only"> {micLine}</span>
+            </span>
+          </p>
+          {stopButton}
         </div>
-
-        <div className="btn-stack">
-          {(connected || connecting) && (
-            <button
-              type="button"
-              className="btn btn--wide btn--big"
-              onClick={() => {
-                endSession();
-                onClose();
-              }}
-            >
-              Terminar conversación
-            </button>
-          )}
-          {connected && !textOnly && (
-            <button type="button" className="btn btn--secondary btn--wide" onClick={() => setMuted(!isMuted)}>
-              {isMuted ? 'Encender el micrófono' : 'Apagar el micrófono'}
-            </button>
-          )}
-          {(failed || ended) && (
-            <>
-              <button type="button" className="btn btn--wide btn--big" onClick={onSearchLocal}>
-                Buscar escribiendo
-              </button>
-              <button type="button" className="btn btn--secondary btn--wide" onClick={() => void connect()}>
-                {textOnly ? 'Conectar de nuevo' : 'Hablar de nuevo'}
-              </button>
-              <button type="button" className="btn btn--secondary btn--wide" onClick={onClose}>
-                Cerrar
-              </button>
-            </>
-          )}
-        </div>
-
+        {said !== '' && (
+          <p className="elder-bar__said" aria-live={textOnly ? 'polite' : 'off'}>
+            <strong>Javiera:</strong> {said}
+          </p>
+        )}
         {connected && textOnly && writeForm}
-
-        <details className="assistant__more">
-          <summary>Ver toda la conversación{connected && !textOnly ? ' o escribir en vez de hablar' : ''}</summary>
-          {lines.length === 0 ? (
-            <p className="soft">Todavía no hay mensajes.</p>
-          ) : (
-            <ol className="transcript" aria-label="Conversación completa">
-              {lines.map((line) => (
-                <li key={line.id} className={line.who === 'user' ? 'transcript__line transcript__line--user' : 'transcript__line'}>
-                  <span className="transcript__who">{line.who === 'user' ? 'Usted:' : 'Javiera:'}</span>
-                  {line.text}
-                </li>
-              ))}
-            </ol>
-          )}
-          {connected && !textOnly && writeForm}
-        </details>
-
-        <p className="soft">Su voz no se graba. Javiera no paga ni compra: usted decide.</p>
+        {more}
       </section>
-    </>
+    );
+  }
+
+  return (
+    <section className="elder" aria-label="Conversación con Javiera">
+      <div className="elder-top">{!problem && !ended && stopButton}</div>
+
+      <div className="elder-center">
+        <div className={problem || ended ? 'mic-ring mic-ring--warn' : on ? 'mic-ring mic-ring--on' : 'mic-ring'} aria-hidden="true">
+          <span className="mic">
+            <MicIcon size={72} />
+          </span>
+        </div>
+        <p className="elder-q" role="status">
+          {big}
+          <span className="sr-only"> {micLine}</span>
+        </p>
+        {problem && <p className="elder-sub">{uiTexts.voice.failed}</p>}
+        {ended && !problem && <p className="elder-sub">{uiTexts.voice.ended}</p>}
+        {!problem && !ended && said !== '' && (
+          <p className="elder-sub" aria-live={textOnly ? 'polite' : 'off'}>
+            {said}
+          </p>
+        )}
+        {lastUser && !problem && !ended && <p className="elder-heard">Le entendí: «{lastUser.text}»</p>}
+      </div>
+
+      {(problem || ended) && (
+        <div className="btn-stack">
+          <button type="button" className="yes" onClick={onSearchLocal}>
+            Buscar escribiendo
+          </button>
+          <button type="button" className="no" onClick={() => void connect()}>
+            {textOnly ? 'Conectar de nuevo' : 'Hablar de nuevo'}
+          </button>
+        </div>
+      )}
+
+      {connected && textOnly && writeForm}
+      {!problem && !ended && more}
+      <p className="elder-hint">Su voz no se graba. Javiera no paga ni compra: usted decide.</p>
+    </section>
   );
 }
 

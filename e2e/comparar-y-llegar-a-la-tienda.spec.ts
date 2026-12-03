@@ -22,13 +22,16 @@ async function write(page: Page, text: string) {
   await page.getByRole('button', { name: 'Buscar' }).click()
 }
 
+const TALK = 'Toque para hablar con Javiera'
+
 test('la portada cabe entera en la primera vista, en vertical y en horizontal', async ({ page }) => {
   for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 640, height: 320 }, { width: 844, height: 390 }]) {
     await page.setViewportSize(size)
     await page.goto('/')
     const label = `${size.width} × ${size.height}`
     await expect(page.getByRole('heading', { level: 1, name: 'Dónde Conviene' }), label).toBeInViewport({ ratio: 1 })
-    await expect(page.getByRole('button', { name: 'Hablar con Javiera' }), label).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: TALK }), label).toBeInViewport({ ratio: 1 })
+    await expect(page.getByText('Su voz no se graba'), label).toBeInViewport({ ratio: 1 })
     await expect(page.getByRole('button', { name: 'Prefiero escribir' }), label).toBeInViewport({ ratio: 1 })
     await noSideScroll(page)
     // La página se puede desplazar: no se bloquea el documento.
@@ -42,12 +45,13 @@ test('la portada tiene un solo botón grande y los productos aparecen al pedirlo
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Dónde Conviene' })).toBeFocused()
   await expect(page.locator('main').getByRole('button')).toHaveCount(2)
+  await expect(page.getByText('Toque para hablar', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /Hervidor/ })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Hoja de prueba/ })).toHaveCount(0)
 
-  // Con Tab se llega al botón de voz y después a «Prefiero escribir».
+  // Con Tab se llega al micrófono y después a «Prefiero escribir».
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('button', { name: 'Hablar con Javiera' })).toBeFocused()
+  await expect(page.getByRole('button', { name: TALK })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: 'Prefiero escribir' })).toBeFocused()
   await page.keyboard.press('Enter')
@@ -112,62 +116,37 @@ test('si el producto no está en la revisión, lo dice y no inventa', async ({ p
   await expect(page.getByRole('heading', { level: 1, name: 'Dónde Conviene' })).toBeVisible()
 })
 
-test('el aviso de la agente cabe sin deslizar y nada viaja antes del consentimiento', async ({ page }) => {
-  const outside: string[] = []
+test('nada viaja antes de tocar el micrófono; sin permiso, se sigue escribiendo', async ({ page }) => {
+  const provider: string[] = []
   page.on('request', (request) => {
     const url = request.url()
-    if (url.includes('/api/permiso-voz') || /elevenlabs|VoiceAssistant/.test(url)) outside.push(url)
+    if (url.includes('/api/permiso-voz') || /elevenlabs/.test(url)) provider.push(url)
   })
 
-  for (const size of [{ width: 320, height: 568 }, { width: 360, height: 640 }]) {
-    await page.setViewportSize(size)
-    await page.goto('/')
-    await page.getByRole('button', { name: 'Hablar con Javiera' }).click()
+  // El navegador de la prueba niega el micrófono, como cuando la persona toca «No permitir».
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+      value: () => Promise.reject(new DOMException('Sin permiso', 'NotAllowedError')),
+    })
+  })
+  await page.goto('/')
+  // El aviso sobre la voz está escrito junto al micrófono, antes de tocar.
+  await expect(page.getByText('Su voz no se graba. Viaja a ElevenLabs, en Estados Unidos.')).toBeVisible()
+  expect(provider, 'antes de tocar el micrófono no se contacta al proveedor').toEqual([])
 
-    // Paso 1: las instrucciones, con todo a la vista.
-    const dialog = page.getByRole('dialog', { name: 'Hablar con la agente Javiera' })
-    await expect(dialog).toContainText('Su voz no se graba ni se guarda')
-    await expect(dialog).toContainText('ElevenLabs, una empresa de Estados Unidos')
-    for (const button of await dialog.getByRole('button').all()) {
-      await expect(button, `${size.width} × ${size.height}`).toBeInViewport({ ratio: 1 })
-    }
-    await dialog.getByRole('button', { name: /Continuar/ }).click()
-
-    // Paso 2: la pregunta. El micrófono solo se enciende si la persona toca «Sí».
-    const start = page.getByRole('dialog', { name: '¿Empezamos?' })
-    await expect(start.getByRole('heading', { name: '¿Empezamos?' })).toBeFocused()
-    for (const button of await start.getByRole('button').all()) {
-      await expect(button, `${size.width} × ${size.height}`).toBeInViewport({ ratio: 1 })
-    }
-    await expect(start.getByRole('button')).toHaveCount(2)
-    await expect(start.getByRole('button', { name: 'Sí, hablar con la agente' })).toBeVisible()
-  }
-
-  await page.getByRole('button', { name: 'Prefiero escribir' }).click()
-  await expect(page.getByRole('dialog')).toHaveCount(0)
+  // En esta prueba el navegador no entrega el micrófono: la página abre el buscador y lo enfoca.
+  await page.getByRole('button', { name: TALK }).click()
+  await expect(page.getByText('El navegador no dio permiso para usar el micrófono')).toBeVisible()
   await expect(page.getByLabel('Producto que busca')).toBeFocused()
-  // Escribirle a la agente es otra cosa que buscar: el aviso de adónde viaja el mensaje está junto al botón.
+  expect(provider, 'sin micrófono no se pide el permiso de voz').toEqual([])
+
+  // Escribirle a la agente es otra cosa que buscar: su aviso está junto al botón.
   await expect(page.getByRole('button', { name: 'Escribirle a la agente, sin micrófono' })).toBeVisible()
   await expect(page.getByText('su mensaje viaja a ElevenLabs')).toBeVisible()
   await page.getByLabel('Producto que busca').fill('tostador')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Tostador')
-  expect(outside, 'sin consentimiento no se carga la agente ni se contacta al proveedor').toEqual([])
-})
-
-test('al terminar el audio de las instrucciones, el aviso pasa solo a la pregunta', async ({ page }) => {
-  // El audio se reemplaza por uno que termina al instante: se prueba el paso automático, no el sonido.
-  await page.addInitScript(() => {
-    window.HTMLMediaElement.prototype.play = function play() {
-      setTimeout(() => this.dispatchEvent(new Event('ended')), 50)
-      return Promise.resolve()
-    }
-  })
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Hablar con Javiera' }).click()
-  await page.getByRole('button', { name: 'Escuchar las instrucciones' }).click()
-  await expect(page.getByRole('heading', { name: '¿Empezamos?' })).toBeFocused()
-  await expect(page.getByRole('button', { name: 'Sí, hablar con la agente' })).toBeVisible()
+  expect(provider).toEqual([])
 })
 
 test('la página de privacidad explica los datos y permite borrarlos', async ({ page }) => {

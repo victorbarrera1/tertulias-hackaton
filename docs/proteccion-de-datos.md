@@ -38,27 +38,24 @@ El comparador se diseña como si la ley nueva ya rigiera. No soy abogado: esto o
 
 ## 3. Aviso antes de hablar con la agente (como quedó el 3 de diciembre)
 
-El aviso tiene dos pasos cortos. Cada uno cabe en la pantalla de un celular sin deslizar.
+La portada sigue la pantalla para personas mayores de «Remedio Seguro»: un círculo grande con el
+micrófono y la frase «Toque para hablar». No hay un aviso intermedio. Víctor lo pidió así, porque
+un aviso con varios pasos o con desplazamiento hace que la persona se pierda.
 
-> **Hablar con la agente Javiera**
->
-> Su voz no se graba ni se guarda. Para entenderle, viaja a ElevenLabs, una empresa de Estados
-> Unidos. Puede terminar cuando quiera.
->
-> [ Escuchar las instrucciones ]   [ Continuar sin escuchar ]   Prefiero escribir
+El consentimiento se resuelve en la misma pantalla:
 
-Al terminar el audio, el aviso pasa solo al segundo paso:
+1. **La información está escrita junto al micrófono, antes de tocar:** «Su voz no se graba. Viaja a
+   ElevenLabs, en Estados Unidos.» El pie de la página lleva a «Privacidad».
+2. **El toque en el micrófono es el acto afirmativo.** Antes de ese toque no se carga la agente ni
+   se contacta al proveedor. Una prueba automática lo comprueba.
+3. **El navegador pide su propio permiso** para el micrófono. Mientras lo pide, la página dice
+   «Permita el micrófono». Si la persona dice que no, la página abre el buscador escrito.
 
-> **¿Empezamos?**
->
-> Si toca Sí, el micrófono se enciende y Javiera la saluda.
->
-> [ Sí, hablar con la agente ]   Prefiero escribir
+Escribirle a la agente es otra opción: está bajo el buscador, con su propio aviso de que el mensaje
+viaja a ElevenLabs y se guarda un día.
 
-**El micrófono nunca se enciende solo.** El audio lleva a la pregunta, pero la persona debe tocar
-«Sí»: el consentimiento es un acto de ella (artículo 12). La información esencial está escrita en
-el primer paso, para quien no oye o no quiere escuchar. Escribirle a la agente es otra opción: está
-bajo el buscador, con su propio aviso de que el mensaje viaja a ElevenLabs y se guarda un día.
+**Punto débil, para decidir con calma después de la hackatón:** el aviso junto al micrófono es
+corto. Para un producto real conviene que una persona con formación legal revise si basta.
 
 ## 4. Página «Privacidad» (artículo 14 ter)
 

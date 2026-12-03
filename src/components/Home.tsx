@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { APP_NAME, storeNames, uiTexts } from '../data/index.ts';
 import { formatDay } from '../lib/compare.ts';
 import type { CatalogProduct } from '../types.ts';
+import { MicIcon } from './MicIcon.tsx';
 import { ViewTitle } from './ViewTitle.tsx';
 
 interface HomeProps {
@@ -77,21 +78,28 @@ export function Home({
       <ViewTitle docTitle="Inicio">{APP_NAME}</ViewTitle>
 
       {!voiceActive && (
-        <div className="cover">
-          <button type="button" className="btn btn--wide btn--huge" onClick={onTalk}>
-            <span aria-hidden="true">🎙</span>
-            Hablar con Javiera
+        <div className="elder-center">
+          {/* Un toque en el micrófono y Javiera empieza. El aviso sobre la voz está a la vista, antes de tocar. */}
+          <button type="button" className="mic-ring" onClick={onTalk} aria-label="Toque para hablar con Javiera">
+            <span className="mic">
+              <MicIcon size={72} />
+            </span>
           </button>
+          <p className="elder-q" aria-hidden="true">
+            {uiTexts.home.tap}
+          </p>
+          <p className="elder-sub">{uiTexts.home.ask}</p>
+          <p className="elder-hint">{uiTexts.mic.short}</p>
         </div>
       )}
 
-      {!writing && (
-        <button type="button" className="link-button" onClick={onWrite}>
+      {!writing && !voiceActive && (
+        <button type="button" className="link-quiet" onClick={onWrite}>
           Prefiero escribir
         </button>
       )}
 
-      {writing && (
+      {writing && !voiceActive && (
         <section aria-labelledby="escribir-titulo" className="stack">
           <h2 id="escribir-titulo">Buscar escribiendo</h2>
           {micBlocked && <p className="notice">{uiTexts.voice.micBlocked}</p>}
@@ -167,7 +175,7 @@ export function Home({
         </section>
       )}
 
-      {writing && (
+      {writing && !voiceActive && (
         <p className="soft">
           Precios de {storeNames()}, revisados el {formatDay(capturedAt)}. No son precios en vivo.
         </p>
