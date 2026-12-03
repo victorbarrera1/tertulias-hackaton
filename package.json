@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Tienda en línea de práctica para que personas mayores aprendan a comprar solas y seguras.",
+  "description": "Nieto App: una persona mayor compara precios y hace una compra de prueba conversando con Javiera, dentro de las reglas que pone su familia.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

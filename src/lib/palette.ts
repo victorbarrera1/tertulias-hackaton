@@ -1,4 +1,4 @@
-// Paleta de Tienda Escuela. Estos valores son los mismos que las variables --c-* de
+// Paleta de Nieto App. Estos valores son los mismos que las variables --c-* de
 // src/styles.css. La prueba tests/palette.test.ts comprueba que coincidan y que cada
 // par de colores cumpla el contraste mínimo.
 
