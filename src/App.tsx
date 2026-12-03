@@ -1,16 +1,20 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
+import { FamilyScreen } from './components/FamilyScreen.tsx';
 import { HelpDialog } from './components/HelpDialog.tsx';
 import { Home } from './components/Home.tsx';
 import { MicIcon } from './components/MicIcon.tsx';
 import { OfferScreen } from './components/OfferScreen.tsx';
 import { Privacy } from './components/Privacy.tsx';
 import { PurchaseGuide } from './components/PurchaseGuide.tsx';
+import { OrderDone, PurchaseScreen } from './components/PurchaseScreen.tsx';
 import { TestSheet, type TestStart } from './components/TestSheet.tsx';
 import { TestStore, type TestStoreStep } from './components/TestStore.tsx';
 import { VoiceBoundary } from './components/VoiceBoundary.tsx';
 import { findProduct, products, snapshot, stores } from './data/index.ts';
 import { durationText } from './lib/attempts.ts';
+import { DELIVERY_TEXT, examplePlan } from './lib/family.ts';
+import { familyStore, useFamily } from './lib/familyStore.ts';
 import { cheapestIds, rankOffers } from './lib/compare.ts';
 import { guideContext, micMustBeOff, startGuide, toRecord, type GuideState, type PurchaseRecord } from './lib/guide.ts';
 import { isCatalogQuestion, parseBudget, searchCatalog } from './lib/search.ts';
@@ -32,7 +36,26 @@ function teamEntryFromUrl(): boolean {
   }
 }
 
+/** «?familia» abre la pantalla de la familia: es el enlace que se guarda quien pone las reglas. */
+function familyEntryFromUrl(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).has('familia');
+  } catch {
+    return false;
+  }
+}
+
 const catalog = { products, stores, capturedAt: snapshot.capturedAt };
+
+// «?demo» deja listo un permiso de compras de ejemplo (Rosa y su hija Camila), para probar la
+// compra completa desde el enlace, sin configurar nada. Si ya hay un permiso, no lo toca.
+try {
+  if (new URLSearchParams(window.location.search).has('demo') && !familyStore.getState().plan) {
+    familyStore.savePlan(examplePlan(Object.keys(stores)));
+  }
+} catch {
+  // Sin URL ni almacenamiento: la app sigue sin el ejemplo.
+}
 
 /** Tiempo para que la asistente termine de decir la instrucción del pago antes de apagar el micrófono. */
 const VOICE_END_DELAY_MS = 15_000;
@@ -45,6 +68,12 @@ function guideIsCheapest(guide: GuideState): boolean {
     if (match) return cheapestIds(ranked).includes(match.id);
   }
   return false;
+}
+
+/** ¿La oferta es una de las de menor precio de su producto? Con empate, todas cuentan. */
+function offerIsCheapest(productId: string, offerId: string): boolean {
+  const product = findProduct(productId);
+  return product ? cheapestIds(rankOffers(product, stores)).includes(offerId) : false;
 }
 
 /** Intento de la prueba que está en curso. */
@@ -73,7 +102,13 @@ export default function App() {
   const [focusSearch, setFocusSearch] = useState(0);
 
   // Si había una compra guiada sin terminar, la página abre en la guía.
-  const [screen, setScreen] = useState<Screen>(initial.guide && initial.guide.step !== 'fin' ? 'guia' : 'inicio');
+  const [screen, setScreen] = useState<Screen>(() =>
+    familyEntryFromUrl() ? 'familia' : initial.guide && initial.guide.step !== 'fin' ? 'guia' : 'inicio',
+  );
+  /** Compra en familia: la propuesta en pantalla y el último pedido. */
+  const family = useFamily();
+  const [quoteId, setQuoteId] = useState<string | null>(null);
+  const [orderId, setOrderId] = useState<string | null>(null);
   const [productId, setProductId] = useState<string | null>(null);
   /** La opción que se muestra. Si no hay, la primera. */
   const [offerId, setOfferId] = useState<string | null>(null);
@@ -141,6 +176,10 @@ export default function App() {
   if (shown === 'prueba' && !teamEntry) shown = 'inicio';
   if (shown === 'tienda-prueba' && !practice) shown = guide ? 'guia' : 'inicio';
   if (shown === 'guia' && !guide) shown = 'inicio';
+  const quote = quoteId ? familyStore.getQuote(quoteId) : undefined;
+  const order = orderId ? family.orders.find((item) => item.id === orderId) : undefined;
+  if (shown === 'compra' && (!quote || !family.plan)) shown = product ? 'comparacion' : 'inicio';
+  if (shown === 'pedido' && !order) shown = 'inicio';
 
   const go = (next: Screen) => {
     stopSpeaking();
@@ -224,6 +263,39 @@ export default function App() {
     goHome();
   };
 
+  // ----- Compra en familia -----
+  /** La persona quiere una opción. Con permiso de compras, se compra aquí; si no, la guía. */
+  const want = (forProduct: CatalogProduct, wantedOfferId: string) => {
+    if (!familyStore.getState().plan) {
+      openGuide(forProduct, wantedOfferId);
+      return;
+    }
+    const chosen = rankOffers(forProduct, stores).find((item) => item.id === wantedOfferId);
+    if (!chosen) return;
+    const result = familyStore.propose(forProduct, chosen);
+    if (!result.quote) return;
+    setProductId(forProduct.id);
+    setOfferId(wantedOfferId);
+    setQuoteId(result.quote.id);
+    go('compra');
+  };
+
+  /** «Sí, comprar» con el botón. Las mismas reglas que cuando lo pide Javiera. */
+  const buy = () => {
+    if (!quote) return;
+    const result = familyStore.confirm(quote.id);
+    if (result.ok) {
+      finishRun(true, offerIsCheapest(quote.productId, quote.offerId));
+      setOrderId(result.order.id);
+      go('pedido');
+    } else if (result.error === 'vencida' || result.error === 'usada') {
+      // La propuesta venció mientras la persona pensaba: se pide otra con el mismo producto.
+      const target = findProduct(quote.productId);
+      if (target) want(target, quote.offerId);
+    }
+    // Si una regla cambió, la pantalla ya muestra el motivo y el botón para pedir permiso.
+  };
+
   // ----- Guía para comprar -----
   const openGuide = (forProduct: CatalogProduct, offerIdToGuide: string, step?: GuideState['step']) => {
     const chosen = rankOffers(forProduct, stores).find((item) => item.id === offerIdToGuide);
@@ -276,6 +348,19 @@ export default function App() {
       } else {
         openPractice(target.name, chosen.price);
       }
+    } else if (effect.kind === 'purchase') {
+      const proposed = familyStore.getQuote(effect.quoteId);
+      if (!proposed) return;
+      setProductId(proposed.productId);
+      setOfferId(proposed.offerId);
+      setQuoteId(effect.quoteId);
+      clearSearch();
+      go('compra');
+    } else if (effect.kind === 'order') {
+      // La compra la hizo Javiera después del «sí»: cuenta como recorrido completo en la prueba.
+      if (quote) finishRun(true, offerIsCheapest(quote.productId, quote.offerId));
+      setOrderId(effect.orderId);
+      go('pedido');
     } else if (effect.kind === 'screen') {
       if (effect.screen === 'inicio') goHome();
       else go(effect.screen);
@@ -301,6 +386,7 @@ export default function App() {
 
   const clearAll = () => {
     clearState();
+    familyStore.clear();
     setAttempts([]);
     setPurchases([]);
     setGuide(null);
@@ -311,6 +397,10 @@ export default function App() {
   // Lo que hay en pantalla, para que la asistente lo sepa. Sin datos personales.
   let voiceContext = '';
   if (shown === 'guia' && guide) voiceContext = guideContext(guide);
+  else if (shown === 'compra' && quote)
+    voiceContext = `En pantalla: ¿Lo compro? ${quote.product} en ${quote.storeName}, total ${quote.total} pesos. quoteId: ${quote.id}.`;
+  else if (shown === 'pedido' && order)
+    voiceContext = `La compra quedó hecha. Pedido ${order.id}: ${order.product} en ${order.storeName}. Llega ${DELIVERY_TEXT}. No la repita.`;
   else if (shown === 'tienda-prueba') voiceContext = `Tienda de prueba del equipo, paso: ${storeStep}. No es una tienda real y no se cobra dinero.`;
 
   // En el pago, el micrófono queda apagado: la persona escribe tarjeta, claves o códigos.
@@ -355,7 +445,11 @@ export default function App() {
       )}
 
       {/* Cada pantalla cabe entera, sin deslizar. La hoja del equipo es la única excepción. */}
-      <main id="contenido" tabIndex={-1} className={shown === 'prueba' ? 'screen screen--long' : cover ? 'screen screen--cover' : 'screen'}>
+      <main
+        id="contenido"
+        tabIndex={-1}
+        className={shown === 'prueba' || shown === 'familia' ? 'screen screen--long' : cover ? 'screen screen--cover' : 'screen'}
+      >
         {voice !== null && (
           <VoiceBoundary onClose={() => setVoice(null)}>
             <Suspense
@@ -387,7 +481,7 @@ export default function App() {
           </VoiceBoundary>
         )}
 
-        {voice === null && shown !== 'inicio' && shown !== 'prueba' && (
+        {voice === null && shown !== 'inicio' && shown !== 'prueba' && shown !== 'familia' && (
           <div className="screen-top">
             <button type="button" className="quiet-btn" onClick={goHome}>
               Inicio
@@ -432,6 +526,8 @@ export default function App() {
             onHelp={openHelp}
             onPrivacy={() => go('privacidad')}
             onTeam={() => go('prueba')}
+            familyName={family.plan && !family.plan.paused ? family.plan.familyName : null}
+            onFamily={() => go('familia')}
           />
         )}
 
@@ -443,7 +539,7 @@ export default function App() {
             offerId={offerId}
             capturedAt={snapshot.capturedAt}
             budget={budget}
-            onWant={(id) => openGuide(product, id)}
+            onWant={(id) => want(product, id)}
             onShow={setOfferId}
           />
         )}
@@ -506,6 +602,33 @@ export default function App() {
               setPractice(null);
               go(guide ? 'guia' : 'inicio');
             }}
+          />
+        )}
+
+        {shown === 'compra' && quote && family.plan && (
+          <PurchaseScreen
+            quote={quote}
+            plan={family.plan}
+            orders={family.orders}
+            onBuy={buy}
+            onOther={() => {
+              setQuoteId(null);
+              go('comparacion');
+            }}
+          />
+        )}
+
+        {shown === 'pedido' && order && <OrderDone order={order} plan={family.plan} onHome={goHome} />}
+
+        {shown === 'familia' && (
+          <FamilyScreen
+            plan={family.plan}
+            orders={family.orders}
+            stores={stores}
+            onSave={(plan) => familyStore.savePlan(plan)}
+            onPause={(paused) => familyStore.setPaused(paused)}
+            onClear={() => familyStore.clear()}
+            onOpenPerson={goHome}
           />
         )}
 

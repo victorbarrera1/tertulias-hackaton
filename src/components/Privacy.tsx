@@ -86,7 +86,7 @@ export function Privacy({ onClear, onBack }: PrivacyProps) {
           <ViewTitle key="borrar" docTitle="Privacidad: borrar mis datos" className="q">
             Borrar mis datos
           </ViewTitle>
-          <p className="lead">Este aparato guarda solo dónde va su compra. Sin nombres.</p>
+          <p className="lead">Este aparato guarda dónde va su compra y, si su familia lo creó, el permiso de compras y los pedidos.</p>
           <p className="elder-hint optional">
             Versión {POLICY_VERSION}, del {POLICY_DATE}. Diseñado según la Ley 21.719.
           </p>

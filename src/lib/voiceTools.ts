@@ -3,13 +3,16 @@ import { basisOf, cheapestIds, costSummary, explain, formatDay, rankOffers, spok
 import type { GuideStep } from './guide.ts';
 import { priceInWords } from './priceWords.ts';
 import { isCatalogQuestion, searchCatalog } from './search.ts';
+import { DELIVERY_TEXT, refusalSpoken, TEST_CARD } from './family.ts';
+import { familyStore, type FamilyStore } from './familyStore.ts';
 
 // Herramientas de la asistente de voz. Los nombres y los parámetros son los mismos que están
 // configurados en el agente de ElevenLabs (docs/agente-elevenlabs.md).
 //
 // Cada herramienta responde solo con datos de la revisión guardada. Si no hay dato, lo dice:
 // la asistente no puede inventar precios, tiendas ni descuentos.
-// No existe ninguna herramienta de pago.
+// Pagar solo es posible con el permiso de compras de la familia: proposePurchase revisa las reglas
+// y confirmPurchase solo acepta una propuesta vigente que las cumpla. La IA no puede saltarse una regla.
 
 export interface Catalog {
   products: CatalogProduct[];
@@ -24,6 +27,8 @@ export type ToolEffect =
   | { kind: 'offer'; productId: string; offerId: string }
   | { kind: 'guide'; productId: string; offerId: string; step?: GuideStep }
   | { kind: 'practice'; productId: string; offerId: string }
+  | { kind: 'purchase'; quoteId: string }
+  | { kind: 'order'; orderId: string }
   | { kind: 'screen'; screen: Screen };
 
 export interface ToolOutcome {
@@ -165,8 +170,8 @@ export function getCostSummaryTool(catalog: Catalog, params: Record<string, unkn
       totalEnPalabras: summary.total !== null ? priceInWords(summary.total) : 'No se conoce: falta el despacho.',
       resumenParaLeer: spokenName(spokenSummary(summary)),
       consejo: TIP,
-      nota: 'La persona paga en la tienda. Usted no paga ni abre la tienda.',
-      siguiente: 'Pregunte si quiere que la guíe para comprar. Si dice que sí, use navigateTo con screen "guia" y este mismo offerId.',
+      siguiente:
+        'Si la persona la quiere, use proposePurchase con este offerId: así compra aquí mismo, con el permiso de su familia. Si no hay permiso de compras, ofrezca guiarla: navigateTo con screen "guia" y este offerId.',
     },
     { kind: 'offer', productId: match.product.id, offerId: match.offer.id },
   );
@@ -223,10 +228,104 @@ export function navigateToTool(catalog: Catalog, params: Record<string, unknown>
   return reply({ ok: true, pantalla: screen }, { kind: 'screen', screen });
 }
 
-export const TOOL_NAMES = ['searchProducts', 'compareProducts', 'getProductDetails', 'getCostSummary', 'navigateTo'] as const;
+export function proposePurchaseTool(catalog: Catalog, params: Record<string, unknown>, store: FamilyStore): ToolOutcome {
+  const match = findByOffer(catalog, text(params.offerId));
+  if (!match) return reply({ error: 'No existe ese offerId. Use compareProducts primero.' });
+  const { plan } = store.getState();
+  const result = store.propose(match.product, match.offer);
+  if (!plan) {
+    return reply({
+      sePuedeComprar: false,
+      motivo: refusalSpoken('sin-permiso', null, result.check),
+      siguiente:
+        'Esta persona no tiene un permiso de compras de su familia. Ofrezca guiarla para comprar ella en la tienda: use navigateTo con screen "guia" y este offerId.',
+    });
+  }
+  const quote = result.quote!;
+  const common = {
+    quoteId: quote.id,
+    producto: spokenName(quote.product),
+    modelo: quote.title,
+    tienda: quote.storeName,
+    precioEnPalabras: priceInWords(quote.price),
+    despachoEnPalabras: priceInWords(quote.shipping),
+    despachoNota: quote.serviceShipping ? 'Despacho a domicilio del servicio, tarifa fija.' : 'Despacho de la tienda.',
+    totalEnPalabras: priceInWords(quote.total),
+    pagaCon: `La tarjeta de ${plan.familyName}, ${plan.relation}, con su permiso de compras.`,
+    quedaEsteMesEnPalabras: priceInWords(result.check.available),
+  };
+  if (!result.ok) {
+    return reply(
+      {
+        ...common,
+        sePuedeComprar: false,
+        motivo: refusalSpoken(result.check.refusal!, plan, result.check, quote.storeName),
+        siguiente: `No se puede comprar. Diga el motivo en una frase, sin culpas. Ofrezca ver otra opción o pedirle permiso a ${plan.familyName}: en pantalla está el botón «Pedirle permiso a ${plan.familyName}». Nunca intente saltarse la regla.`,
+      },
+      { kind: 'purchase', quoteId: quote.id },
+    );
+  }
+  return reply(
+    {
+      ...common,
+      sePuedeComprar: true,
+      resumenParaLeer: `${spokenName(quote.product)} en ${quote.storeName}. Precio ${priceInWords(quote.price)}, más ${priceInWords(quote.shipping)} de despacho a su casa. Total: ${priceInWords(quote.total)}. Lo paga ${plan.familyName} con su permiso de compras.`,
+      siguiente:
+        'Lea el resumen y pregunte: «¿Lo compro?». Use confirmPurchase con este quoteId solo si la persona dice que sí de forma clara. Si duda o dice que no, no compre.',
+      vigencia: 'La propuesta vale 5 minutos.',
+    },
+    { kind: 'purchase', quoteId: quote.id },
+  );
+}
+
+export function confirmPurchaseTool(_catalog: Catalog, params: Record<string, unknown>, store: FamilyStore): ToolOutcome {
+  const result = store.confirm(text(params.quoteId));
+  if (!result.ok) {
+    const { plan } = store.getState();
+    const motivo =
+      result.error === 'no-existe'
+        ? 'No existe esa propuesta. Use proposePurchase primero.'
+        : result.error === 'usada'
+          ? 'Esa compra ya se hizo. No la repita.'
+          : result.error === 'vencida'
+            ? 'La propuesta venció: pasaron más de 5 minutos. Use proposePurchase de nuevo y vuelva a preguntar.'
+            : result.check
+              ? refusalSpoken(result.check.refusal!, plan, result.check)
+              : 'No se pudo comprar.';
+    return reply({ comprado: false, motivo, nota: 'No se hizo ningún cargo. No diga que la compra está hecha.' });
+  }
+  const { order } = result;
+  const { plan } = store.getState();
+  return reply(
+    {
+      comprado: true,
+      pedido: order.id,
+      pedidoParaDecir: order.id.replace('DC-', 'D C ').split('').join(' ').replace(/\s+/g, ' '),
+      producto: spokenName(order.product),
+      tienda: order.storeName,
+      totalEnPalabras: priceInWords(order.total),
+      llega: DELIVERY_TEXT,
+      pagadoCon: `Tarjeta de prueba ${TEST_CARD.brand} terminada en ${TEST_CARD.last4}, de ${plan?.familyName ?? 'su familia'}.`,
+      familia: plan ? `${plan.familyName} ve la compra en su pantalla de Compras en familia.` : '',
+      nota: 'Es una compra de prueba: no se cobró dinero real ni se hizo el pedido en la tienda. Dígalo si la persona pregunta.',
+      siguiente: 'Diga que quedó comprado, cuándo llega y que su familia lo puede ver. Después dé un consejo corto.',
+    },
+    { kind: 'order', orderId: order.id },
+  );
+}
+
+export const TOOL_NAMES = [
+  'searchProducts',
+  'compareProducts',
+  'getProductDetails',
+  'getCostSummary',
+  'navigateTo',
+  'proposePurchase',
+  'confirmPurchase',
+] as const;
 export type ToolName = (typeof TOOL_NAMES)[number];
 
-export function runTool(name: ToolName, catalog: Catalog, params: unknown): ToolOutcome {
+export function runTool(name: ToolName, catalog: Catalog, params: unknown, store: FamilyStore = familyStore): ToolOutcome {
   const safe = params && typeof params === 'object' ? (params as Record<string, unknown>) : {};
   switch (name) {
     case 'searchProducts':
@@ -239,5 +338,9 @@ export function runTool(name: ToolName, catalog: Catalog, params: unknown): Tool
       return getCostSummaryTool(catalog, safe);
     case 'navigateTo':
       return navigateToTool(catalog, safe);
+    case 'proposePurchase':
+      return proposePurchaseTool(catalog, safe, store);
+    case 'confirmPurchase':
+      return confirmPurchaseTool(catalog, safe, store);
   }
 }

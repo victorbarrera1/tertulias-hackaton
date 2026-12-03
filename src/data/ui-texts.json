@@ -23,7 +23,10 @@
     "guia": "Esta guía le da un paso a la vez. Abra la tienda, haga el paso y vuelva a esta pestaña. Usted nos cuenta dónde va.",
     "tienda-prueba": "Esta es una tienda de prueba, para ensayar una compra completa. No se cobra dinero y no se pide ningún dato.",
     "privacidad": "Aquí se explica, en pasos cortos, qué datos usa esta página. Al final puede borrar lo que guardó este aparato.",
-    "prueba": "Esta hoja es para el equipo. Sirve para anotar cuánto se demora cada persona y cuántas veces pide ayuda."
+    "prueba": "Esta hoja es para el equipo. Sirve para anotar cuánto se demora cada persona y cuántas veces pide ayuda.",
+    "familia": "Aquí la familia pone las reglas: cuánto se puede gastar en el mes, el máximo por compra y en qué tiendas. También ve las compras y puede pausarlas.",
+    "compra": "Aquí ve el total de la compra y quién la paga. Si está de acuerdo, diga «sí» o toque Sí, comprar. Si no, toque No, volver.",
+    "pedido": "La compra quedó hecha. Aquí ve el número de pedido y cuándo llega. Su familia también la ve."
   },
   "ai": "Javiera es una agente de inteligencia artificial: su voz y sus respuestas las genera un programa. Los precios no se inventan: vienen de una revisión guardada de las tiendas."
 }

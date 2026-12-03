@@ -2266,3 +2266,36 @@ div.mic-ring {
     display: none;
   }
 }
+
+/* Celulares angostos: los enlaces de la portada caben en dos líneas, sin deslizar. */
+@media (max-width: 21.5rem) {
+  .quiet-row .link-quiet {
+    padding: 0 0.3rem;
+  }
+}
+
+/* Teléfonos de 320 × 568: la fecha del precio la dice el botón Escuchar y Javiera; los textos se
+   aprietan un poco para que la pantalla quepa entera, sin deslizar. */
+@media (max-height: 37rem) {
+  .screen .bar-hide {
+    display: none;
+  }
+
+  .screen .lead,
+  .screen .elder-hint {
+    line-height: 1.3;
+  }
+
+  .big-price {
+    font-size: 2.3rem;
+  }
+
+  .screen,
+  .screen-body {
+    gap: 0.3rem;
+  }
+
+  .screen .pick {
+    padding-block: 0.25rem;
+  }
+}

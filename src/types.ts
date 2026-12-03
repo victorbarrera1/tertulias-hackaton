@@ -1,4 +1,14 @@
-export type Screen = 'inicio' | 'comparacion' | 'tienda' | 'guia' | 'tienda-prueba' | 'privacidad' | 'prueba';
+export type Screen =
+  | 'inicio'
+  | 'comparacion'
+  | 'tienda'
+  | 'guia'
+  | 'tienda-prueba'
+  | 'privacidad'
+  | 'prueba'
+  | 'familia'
+  | 'compra'
+  | 'pedido';
 
 /** Tienda conocida. Solo se enlaza a tiendas de esta lista. */
 export interface StoreInfo {
@@ -64,9 +74,9 @@ export interface Attempt {
   helpUsed: number;
   /** Veces que le pidió ayuda a otra persona. Lo anota quien acompaña. */
   humanHelp: number;
-  /** Llegó hasta «Ir a la tienda». */
+  /** Llegó hasta «Ir a la tienda», o compró aquí mismo con el permiso de la familia. */
   completed: boolean;
-  /** Abrió el enlace de una opción de menor precio. Con empate, todas las empatadas cuentan. */
+  /** Eligió una opción de menor precio. Con empate, todas las empatadas cuentan. */
   choseCheapest: boolean;
   mode: AttemptMode;
 }

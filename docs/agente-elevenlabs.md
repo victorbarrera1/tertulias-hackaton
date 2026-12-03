@@ -3,6 +3,28 @@
 Escrito el 2 de diciembre de 2026. Los nombres de las herramientas y sus parámetros deben ser
 **idénticos** en el panel de ElevenLabs y en el código (`useConversation`, `clientTools`).
 
+## Agente de «Compra en familia» (3 de diciembre, 01:30)
+
+Es una copia de Javiera con dos herramientas más. La versión anterior sigue igual y atiende al sitio
+publicado hasta que se cambie `ELEVENLABS_AGENT_ID`.
+
+- **Nombre:** «Javiera - Compra en familia (hola mundo, Tertulias 2026)».
+- **Identificador:** `agent_4401m8x2f7fmeb18ta2tpvcphm4n`. Para usarlo, ponga este valor en
+  `ELEVENLABS_AGENT_ID` (en `.env` y en Vercel, «Production»).
+- **Prompt:** `docs/prompt-javiera-compra-en-familia.md`, copiado tal cual en el panel.
+- **Saludo:** «Hola, soy Javiera. Dígame qué necesita y le muestro dónde conviene. Si le gusta, lo
+  compro por usted. ¿Qué busca hoy?»
+- **Herramientas:** las 5 de abajo, más estas dos, del tipo «Client», con «Esperar respuesta»:
+
+| Nombre | Parámetros | Devuelve |
+|---|---|---|
+| `proposePurchase` | `offerId` (texto, obligatorio). | Revisa el permiso de compras de la familia (pausa, tienda, máximo por compra y presupuesto del mes) y deja una propuesta que vale 5 minutos: `quoteId`, resumen para leer, quién paga, `sePuedeComprar` y, si no se puede, el motivo. No compra. |
+| `confirmPurchase` | `quoteId` (texto, obligatorio). | Solo después de un «sí» claro. Revisa las reglas otra vez, compra una sola vez y devuelve el número de pedido y cuándo llega. Una propuesta vencida, usada o inventada no compra. |
+
+- Probado el 3 de diciembre a las 01:30 en modo escrito, en local: buscó el tostador, propuso
+  Paris por $23.980 con el despacho del servicio, compró después de «Sí, cómprelo» y quedó el
+  pedido. Con la estufa ($33.980) dijo que pasa del máximo de Camila y ofreció pedir permiso.
+
 ## Agente ya creado (2 de diciembre, 18:40; saludo, instrucciones y pantallas de `navigateTo` actualizados el 3 de diciembre, 00:40)
 
 El agente existe en la cuenta Creator del equipo y está listo para conectarse.

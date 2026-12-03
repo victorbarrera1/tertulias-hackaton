@@ -32,6 +32,9 @@ interface HomeProps {
   onHelp: () => void;
   onPrivacy: () => void;
   onTeam: () => void;
+  /** Quién puso el permiso de compras, si hay uno en este aparato. */
+  familyName: string | null;
+  onFamily: () => void;
 }
 
 /**
@@ -60,6 +63,8 @@ export function Home({
   onHelp,
   onPrivacy,
   onTeam,
+  familyName,
+  onFamily,
 }: HomeProps) {
   const [query, setQuery] = useState('');
   /** La persona quiere escribirle a la agente: primero se le explica adónde viaja el mensaje. */
@@ -95,11 +100,18 @@ export function Home({
             {uiTexts.home.tap}
           </p>
           <p className="elder-sub">{uiTexts.home.ask}</p>
-          <p className="elder-hint">{uiTexts.mic.short}</p>
+          {familyName ? (
+            <p className="elder-hint">Puede comprar aquí mismo, con el permiso de {familyName}.</p>
+          ) : (
+            <p className="elder-hint">{uiTexts.mic.short}</p>
+          )}
         </div>
         <div className="quiet-row">
           <button type="button" className="link-quiet" onClick={onWrite}>
             Prefiero escribir
+          </button>
+          <button type="button" className="link-quiet" onClick={onFamily}>
+            Familia
           </button>
           <button type="button" className="link-quiet" onClick={onHelp}>
             Ayuda

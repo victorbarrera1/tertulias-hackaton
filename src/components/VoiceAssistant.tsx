@@ -101,7 +101,8 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
     });
   };
 
-  // Las 5 herramientas. Todas responden con datos de la revisión guardada. Ninguna paga.
+  // Las 7 herramientas. Responden con datos de la revisión guardada. Solo confirmPurchase compra,
+  // y únicamente una propuesta vigente que cumpla el permiso de compras de la familia.
   const tool = (name: ToolName) => (params: Record<string, unknown>) => {
     try {
       const outcome = runTool(name, catalog, params);
@@ -116,6 +117,8 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
   useConversationClientTool('getProductDetails', tool('getProductDetails'));
   useConversationClientTool('getCostSummary', tool('getCostSummary'));
   useConversationClientTool('navigateTo', tool('navigateTo'));
+  useConversationClientTool('proposePurchase', tool('proposePurchase'));
+  useConversationClientTool('confirmPurchase', tool('confirmPurchase'));
 
   const open = async (transport: Transport) => {
     session.current.transport = transport;
@@ -359,7 +362,7 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
 
       {writeRow}
       {!textOnly && !problem && !ended && (
-        <p className="elder-hint optional">Su voz no se graba. Javiera no paga ni compra: usted decide.</p>
+        <p className="elder-hint optional">Su voz no se graba. Javiera solo compra si usted dice que sí.</p>
       )}
     </section>
   );

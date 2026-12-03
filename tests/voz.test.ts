@@ -15,9 +15,18 @@ function call(name: (typeof TOOL_NAMES)[number], params: unknown) {
 }
 
 describe('herramientas de la asistente', () => {
-  it('son 5, con los nombres configurados en el agente, y ninguna es de pago', () => {
-    expect([...TOOL_NAMES]).toEqual(['searchProducts', 'compareProducts', 'getProductDetails', 'getCostSummary', 'navigateTo']);
-    for (const name of TOOL_NAMES) expect(name).not.toMatch(/pay|pago|buy|compr|checkout|cart|carro/i);
+  it('son 7, con los nombres configurados en el agente; solo dos tocan una compra, y con el permiso de la familia', () => {
+    expect([...TOOL_NAMES]).toEqual([
+      'searchProducts',
+      'compareProducts',
+      'getProductDetails',
+      'getCostSummary',
+      'navigateTo',
+      'proposePurchase',
+      'confirmPurchase',
+    ]);
+    const buying = TOOL_NAMES.filter((name) => /pay|pago|buy|compr|purchase|checkout|cart|carro/i.test(name));
+    expect(buying).toEqual(['proposePurchase', 'confirmPurchase']);
   });
 
   it('el documento del agente nombra las mismas herramientas', () => {
