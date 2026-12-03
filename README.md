@@ -275,6 +275,8 @@ mostrar el total y a ordenar por él.
 
 WCAG 2.2 es la referencia. No es una certificación.
 
+- La fuente (Inter, licencia OFL) va incluida en la página: cada celular ve lo mismo que se probó, y
+  no se pide a ningún servidor externo.
 - Texto base de 20 px, interlineado de 1,5 y títulos de 28 px o más. Una prueba impide letras más chicas.
   En los teléfonos más bajos (568 px de alto), dos textos usan interlineado de 1,3 para que la pantalla
   quepa entera.
