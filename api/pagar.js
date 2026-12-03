@@ -1,6 +1,6 @@
 // Función de servidor: el pago de prueba en la cadena (Solana devnet), desde el permiso de demostración.
 //
-// POR DEFECTO ESTA FUNCIÓN NO FIRMA NADA. Responde «firma-deshabilitada» y la página sigue como una
+// POR DEFECTO ESTA FUNCIÓN NO FIRMA NADA. Al cotizar responde «firma: deshabilitada», sin cotización, y la página sigue como una
 // simulación en el aparato, y así lo rotula. La razón: el permiso de la familia (presupuesto, máximo
 // por compra, tiendas, pausa) vive hoy en el navegador, y este servidor no lo puede comprobar. Tampoco
 // tiene una base de datos para garantizar, entre varias copias del servidor, que una misma operación
@@ -178,7 +178,8 @@ export async function handlePay(request, env = process.env, deps = {}, config = 
   if (!['cotizar', 'pagar', 'estado'].includes(action)) return json(400, { error: 'accion-desconocida' });
 
   // Sin la firma encendida no se emite ni se paga nada: la página sigue como simulación local.
-  if (!signingEnabled(env)) return json(503, { error: 'firma-deshabilitada' });
+  // Al cotizar se responde 200 sin cotización: es el modo normal de la demostración, no una falla.
+  if (!signingEnabled(env)) return action === 'cotizar' ? json(200, { firma: 'deshabilitada' }) : json(503, { error: 'firma-deshabilitada' });
   const secret = env.AGENTE_SOLANA_CLAVE?.trim();
   if (!secret || !config.policy) return json(503, { error: 'sin-configurar' });
   if (tooManyFrom(clientOf(request), now())) return json(429, { error: 'demasiados-pedidos' });

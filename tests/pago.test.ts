@@ -76,7 +76,8 @@ describe('la firma está deshabilitada por defecto', () => {
     expect(signingEnabled(off)).toBe(false);
     expect(signingEnabled({ ...off, PAGO_DEVNET: 'no' })).toBe(false);
     const quote = await post({ accion: 'cotizar', productId: 'tostador', offerId: 'tostador-paris', sesion: SESSION }, chain.deps, off);
-    expect(quote).toEqual({ status: 503, body: { error: 'firma-deshabilitada' } });
+    // Responde sin cotización: sin ella no hay nada que pagar.
+    expect(quote).toEqual({ status: 200, body: { firma: 'deshabilitada' } });
     const pay = await post({ accion: 'pagar', operacion: 'x.y', sesion: SESSION, confirmado: true }, chain.deps, off);
     expect(pay.status).toBe(503);
     expect(chain.pays).toBe(0);

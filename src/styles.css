@@ -2715,6 +2715,7 @@ div.mic-ring {
 
 /* La alternativa discreta de la portada: «Escribir». Discreta, pero igual de fácil de tocar. */
 .cover__write {
+  justify-content: center;
   min-width: 9rem;
   font-size: 1.15rem;
 }
