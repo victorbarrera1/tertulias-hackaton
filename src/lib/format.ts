@@ -20,3 +20,21 @@ export function shippingText(days: number): string {
 export function countText(count: number, singular: string, plural: string): string {
   return count === 1 ? `1 ${singular}` : `${count} ${plural}`;
 }
+
+/** Nombre corto de un producto: «Tostador de pan de 2 rebanadas» se dice «Tostador». */
+export function shortName(name: string): string {
+  return name.split(/ de | \(/)[0].trim();
+}
+
+/**
+ * Los productos del catálogo, en una frase para decirla: «tostador, hervidor eléctrico y frazada».
+ * Javiera la usa en su saludo, así que si el catálogo cambia, el saludo cambia solo.
+ */
+export function catalogPhrase(names: string[]): string {
+  const items = names.map((name) => {
+    const short = shortName(name);
+    return short.charAt(0).toLowerCase() + short.slice(1);
+  });
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} y ${items[items.length - 1]}`;
+}

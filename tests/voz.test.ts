@@ -170,3 +170,20 @@ describe('datos personales en la conversación', () => {
     expect(spokenName('Estufa eléctrica (termoventilador)')).toBe('Estufa eléctrica termoventilador');
   });
 });
+
+describe('saludo de Javiera con los productos del catálogo', () => {
+  it('nombra los productos de la revisión guardada, cortos y en minúscula', async () => {
+    const { catalogPhrase } = await import('../src/lib/format.ts');
+    const { products } = await import('../src/data/index.ts');
+    expect(catalogPhrase(products.map((product) => product.name))).toBe(
+      'tostador, hervidor eléctrico, estufa eléctrica, frazada y audífonos inalámbricos',
+    );
+  });
+
+  it('une bien uno, dos o ningún producto', async () => {
+    const { catalogPhrase } = await import('../src/lib/format.ts');
+    expect(catalogPhrase(['Tostador de pan'])).toBe('tostador');
+    expect(catalogPhrase(['Tostador de pan', 'Frazada de 2 plazas'])).toBe('tostador y frazada');
+    expect(catalogPhrase([])).toBe('');
+  });
+});
