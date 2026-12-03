@@ -101,6 +101,7 @@ export const textPairs: ColorPair[] = [
 /** Pares de bordes y foco. Mínimo 3:1. */
 export const uiPairs: ColorPair[] = [
   { use: 'Borde de campos sobre blanco', fg: 'c-border', bg: 'c-surface' },
+  { use: 'Barra del gasto del mes', fg: 'c-brand', bg: 'c-bubble-bg' },
   { use: 'Borde de tarjetas sobre el fondo', fg: 'c-border', bg: 'c-bg' },
   { use: 'Borde del botón sobre el fondo', fg: 'c-brand', bg: 'c-bg' },
   { use: 'Botón de ayuda sobre la franja', fg: 'c-brand', bg: 'c-strip-bg' },
