@@ -2784,3 +2784,85 @@ div.mic-ring {
 .elder-top {
   flex-wrap: wrap;
 }
+
+/* El detalle de un precio: modelo, dónde se publicó, dirección, condiciones y fecha. */
+.details {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0 0 1rem;
+  text-align: left;
+}
+
+.details dt {
+  font-weight: 800;
+}
+
+.details dd {
+  margin: 0;
+}
+
+.details__url {
+  overflow-wrap: anywhere;
+}
+
+/* En el teléfono más bajo, el enlace al detalle no agrega una línea a la tarjeta. */
+@media (max-height: 37rem) {
+  .link-inline--tight {
+    min-height: 1.5rem;
+  }
+}
+
+/* Con la barra de Javiera, el enlace al detalle sigue a mano aunque se oculte la fecha. */
+.elder-bar ~ .screen-body .link-inline--tight {
+  min-height: 1.5rem;
+}
+
+/* Letra del navegador muy grande (al doble o más, en un celular): las filas de botones se acomodan
+   en varias líneas y los textos largos se cortan, en vez de salirse hacia el lado. Las consultas en
+   «em» siguen la letra del navegador: con la letra normal esto solo aplica bajo 256 px de ancho. */
+@media (max-width: 16em) {
+  .screen-top,
+  .screen-top__right,
+  .btn-row,
+  .elder-bar__row,
+  .elder-top {
+    flex-wrap: wrap;
+  }
+
+  .yes,
+  .no,
+  .btn,
+  .quiet-btn,
+  .link-quiet,
+  .tile,
+  .tile__label {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* El precio grande y la tarjeta se achican para caber en el ancho. */
+  .big-card,
+  .big-card > * {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .big-price {
+    font-size: 1.7rem;
+  }
+
+  /* Las filas de la familia pasan a una columna. */
+  .family__orders li,
+  .family__request {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .family__orders li > *,
+  .family * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

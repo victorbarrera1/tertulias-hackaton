@@ -1,5 +1,5 @@
 import type { CatalogProduct, RankedOffer, Screen, StoreInfo } from '../types.ts';
-import { basisOf, cheapestIds, costSummary, explain, formatDay, rankOffers, spokenDomain, spokenSummary, TIP } from './compare.ts';
+import { basisOf, cheapestIds, costSummary, explain, formatDay, rankOffers, sameModel, SIMILAR_NOTE, spokenDomain, spokenSummary, TIP } from './compare.ts';
 import type { GuideStep } from './guide.ts';
 import { priceInWords } from './priceWords.ts';
 import { isCatalogQuestion, searchCatalog } from './search.ts';
@@ -43,7 +43,8 @@ export interface ToolOutcome {
 
 const NO_EFFECT: ToolEffect = { kind: 'none' };
 const SCREENS: Screen[] = ['inicio', 'comparacion', 'privacidad', 'productos'];
-const SHIPPING_UNKNOWN = 'No se conoce. Lo calcula la tienda según la comuna y se suma al final.';
+const SHIPPING_UNKNOWN =
+  'La tienda no lo publica: falta confirmarlo. En la compra de prueba se usa un despacho de prueba de tres mil novecientos noventa pesos, que no es la tarifa de la tienda.';
 
 function reply(data: unknown, effect: ToolEffect = NO_EFFECT): ToolOutcome {
   return { result: JSON.stringify(data), effect };
@@ -88,7 +89,7 @@ function offerData(offer: RankedOffer, option: number) {
     precioEnPalabras: priceInWords(offer.price),
     despacho: offer.shipping === null ? SHIPPING_UNKNOWN : offer.shipping === 0 ? 'Gratis' : priceInWords(offer.shipping),
     total: offer.total,
-    totalEnPalabras: offer.total !== null ? priceInWords(offer.total) : 'No se conoce: falta el despacho.',
+    totalEnPalabras: offer.total !== null ? priceInWords(offer.total) : 'No se conoce: falta confirmar el despacho.',
     revisadoEl: formatDay(offer.capturedAt),
   };
 }
@@ -139,10 +140,11 @@ export function compareProductsTool(catalog: Catalog, params: Record<string, unk
       criterioDeOrden:
         basisOf(offers) === 'total'
           ? 'Total: precio más despacho.'
-          : 'Precio del producto. Falta el despacho, así que no se conoce el total ni se puede asegurar que alcance con un presupuesto.',
+          : 'Precio publicado por cada tienda. Falta confirmar el despacho, así que no se puede asegurar el total ni que alcance con un presupuesto.',
       hayEmpate: cheapestIds(offers).length > 1,
       porQueConviene: explain(offers),
-      nota: 'Son productos parecidos, no idénticos. Los precios son de una revisión guardada, no en vivo.',
+      mismoModelo: sameModel(offers),
+      nota: `${sameModel(offers) ? 'Es el mismo modelo en las tiendas.' : SIMILAR_NOTE} Los precios son de una revisión guardada, no en vivo. Nunca diga «el mejor precio del mercado»: diga «el menor precio publicado entre las opciones que tengo».`,
     },
     { kind: 'product', productId: product.id },
   );
@@ -154,7 +156,7 @@ export function getProductDetailsTool(catalog: Catalog, params: Record<string, u
   return reply({
     producto: spokenName(match.product.name),
     ...offerData(match.offer, match.option),
-    nota: 'No tenemos más detalles del producto. Están en la página de la tienda.',
+    nota: 'No tenemos más detalles del producto que el modelo, la tienda, el precio y la fecha de la revisión.',
   });
 }
 
@@ -171,7 +173,7 @@ export function getCostSummaryTool(catalog: Catalog, params: Record<string, unkn
       paginaDeLaTiendaEnPalabras: spokenDomain(summary.domain),
       precioEnPalabras: priceInWords(summary.price),
       despacho: summary.shipping === null ? SHIPPING_UNKNOWN : summary.shipping === 0 ? 'Gratis' : priceInWords(summary.shipping),
-      totalEnPalabras: summary.total !== null ? priceInWords(summary.total) : 'No se conoce: falta el despacho.',
+      totalEnPalabras: summary.total !== null ? priceInWords(summary.total) : 'No se conoce: falta confirmar el despacho.',
       resumenParaLeer: spokenName(spokenSummary(summary)),
       consejo: TIP,
       siguiente: 'Si la persona la quiere, use proposePurchase con este offerId: así compra aquí mismo, con el permiso de su familia.',

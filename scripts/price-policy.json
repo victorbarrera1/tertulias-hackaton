@@ -1,0 +1,40 @@
+{
+  "note": "Reglas de la captura de precios, por tienda. Las aplica scripts/lib/captura.mjs. Un robots.txt que permite leer no es una licencia para usar los datos: ver docs/fuentes-de-precios.md.",
+  "agents": ["FirecrawlAgent", "firecrawl"],
+  "stores": {
+    "falabella": {
+      "name": "Falabella",
+      "domain": "falabella.com",
+      "hosts": ["www.falabella.com"],
+      "paused": false,
+      "productPaths": ["^/falabella-cl/product/\\d+/"],
+      "maxPagesPerRun": 8,
+      "minIntervalMs": 7000,
+      "robotsReviewed": "2026-12-02",
+      "basis": "Precio y nombre publicados en la ficha del producto. Sin acuerdo ni afiliación: uso de prueba, no comercial."
+    },
+    "paris": {
+      "name": "Paris",
+      "domain": "paris.cl",
+      "hosts": ["www.paris.cl"],
+      "paused": false,
+      "productPaths": ["^/[^/]+\\.html$"],
+      "maxPagesPerRun": 8,
+      "minIntervalMs": 7000,
+      "robotsReviewed": "2026-12-02",
+      "basis": "Precio y nombre publicados en la ficha del producto. Sus términos de uso no se revisaron. Sin acuerdo ni afiliación: uso de prueba, no comercial."
+    },
+    "sodimac": {
+      "name": "Sodimac",
+      "domain": "sodimac.cl",
+      "hosts": ["www.sodimac.cl"],
+      "paused": true,
+      "pausedReason": "sus reglas de robots.txt no se han podido verificar. No se captura hasta verificarlas y anotar aquí la fecha.",
+      "productPaths": ["^/sodimac-cl/articulo/\\d+/"],
+      "maxPagesPerRun": 8,
+      "minIntervalMs": 7000,
+      "robotsReviewed": null,
+      "basis": "Pendiente. Los precios de Sodimac guardados son de la captura del 2 de diciembre de 2026, anterior a la pausa."
+    }
+  }
+}

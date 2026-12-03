@@ -63,7 +63,7 @@ describe('herramientas de la asistente', () => {
 
   it('compareProducts dice con qué criterio ordena y si hay empate', () => {
     const { data } = call('compareProducts', { productId: first.id });
-    expect(String(data.criterioDeOrden)).toMatch(/Precio del producto|Total/);
+    expect(String(data.criterioDeOrden)).toMatch(/Precio publicado|Total/);
     expect(typeof data.hayEmpate).toBe('boolean');
   });
 

@@ -10,14 +10,13 @@ import {
   isStoreUrl,
   MAX_OPTIONS,
   rankOffers,
-  shareMessage,
+  sameModel,
   shippingText,
   shortReason,
   spokenDomain,
   spokenOptions,
   spokenSummary,
 } from '../src/lib/compare.ts';
-import { formatPrice } from '../src/lib/format.ts';
 import { numberToWords, priceInWords } from '../src/lib/priceWords.ts';
 import { editDistance, isCatalogQuestion, normalize, parseBudget, searchCatalog, searchTokens } from '../src/lib/search.ts';
 import type { CatalogProduct, StoreInfo } from '../src/types.ts';
@@ -177,9 +176,9 @@ describe('comparación', () => {
     expect(basisOf(ranked)).toBe('precio');
     expect(ranked[0].shippingKnown).toBe(false);
     expect(allShippingKnown(ranked)).toBe(false);
-    expect(shippingText(ranked[0])).toBe('Lo calcula la tienda según su comuna');
+    expect(shippingText(ranked[0])).toBe('La tienda no lo publica: falta confirmarlo');
     expect(explain(ranked)).toBe(
-      'La opción de Tienda Dos cuesta $3.000 menos que la segunda. Falta sumar el despacho. El despacho se suma en la tienda: revise el total antes de pagar.',
+      'La opción de Tienda Dos tiene el menor precio publicado entre las opciones que tengo: $3.000 menos que la segunda. Falta confirmar el despacho.',
     );
   });
 
@@ -193,7 +192,7 @@ describe('comparación', () => {
     const ranked = rankOffers(product([offer('uno', 20000, 9000), offer('dos', 22000), offer('tres', 25000, 0)]), stores);
     expect(basisOf(ranked)).toBe('precio');
     expect(ranked.map((item) => item.store)).toEqual(['uno', 'dos', 'tres']);
-    expect(explain(ranked)).toContain('cuesta $2.000 menos');
+    expect(explain(ranked)).toContain('el menor precio publicado entre las opciones que tengo: $2.000 menos');
     expect(explain(ranked)).not.toContain('-$');
     expect(ranked.map((item) => item.total)).toEqual([29000, null, 25000]);
   });
@@ -210,7 +209,7 @@ describe('comparación', () => {
 
   it('da una razón corta para cada opción', () => {
     const ranked = rankOffers(product([offer('uno', 21990), offer('dos', 18990), offer('tres', 28990)]), stores);
-    expect(shortReason(ranked, 'p-dos')).toBe('La de menor precio: $3.000 menos que la siguiente.');
+    expect(shortReason(ranked, 'p-dos')).toBe('El menor precio publicado entre estas opciones.');
     expect(shortReason(ranked, 'p-uno')).toBe('Cuesta $3.000 más que la de menor precio.');
     const tie = rankOffers(product([offer('uno', 19990), offer('dos', 19990), offer('tres', 33990)]), stores);
     expect(shortReason(tie, 'p-uno')).toBe('Mismo precio que Tienda Dos.');
@@ -267,7 +266,7 @@ describe('comparación', () => {
     const item = product([offer('uno', 19990)]);
     const [ranked] = rankOffers(item, stores);
     const spoken = spokenSummary(costSummary(item, ranked));
-    expect(spoken).toContain('El despacho lo calcula la tienda');
+    expect(spoken).toContain('La tienda no publica el despacho: falta confirmarlo.');
     expect(spoken).not.toContain('El total es');
   });
 
@@ -284,12 +283,17 @@ describe('comparación', () => {
     expect(spokenDomain('falabella.com')).toBe('falabella punto com');
   });
 
-  it('el mensaje para alguien de confianza no lleva datos personales', () => {
-    const item = product([offer('uno', 19990)]);
-    const [ranked] = rankOffers(item, stores);
-    const message = shareMessage(costSummary(item, ranked), ranked.url);
-    expect(message).toContain(formatPrice(19990));
-    expect(message).toContain('https://www.uno.cl/producto');
-    expect(message).not.toMatch(/rut|clave|tarjeta/i);
+  it('nunca promete el mejor precio: dice «el menor precio publicado entre las opciones que tengo»', () => {
+    const ranked = rankOffers(product([offer('uno', 22990), offer('dos', 19990)]), stores);
+    const said = `${explain(ranked)} ${shortReason(ranked, 'p-dos')}`;
+    expect(said).toContain('el menor precio publicado entre las opciones que tengo');
+    expect(said).toContain('Falta confirmar el despacho');
+    expect(said).not.toMatch(/mejor precio|más barato de Chile|del mercado/i);
+  });
+
+  it('distingue el mismo producto de un modelo parecido', () => {
+    expect(sameModel([{ title: 'Tostador Thomas TH-117' }, { title: 'tostador  THOMAS th-117' }])).toBe(true);
+    expect(sameModel([{ title: 'Tostador Thomas TH-117' }, { title: 'Tostador de pan TMB8052' }])).toBe(false);
+    expect(sameModel([{ title: 'Uno solo' }])).toBe(true);
   });
 });

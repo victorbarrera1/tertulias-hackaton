@@ -75,11 +75,12 @@ export function cheapestIds(offers: RankedOffer[]): string[] {
 }
 
 export function shippingText(offer: Pick<RankedOffer, 'shipping'>): string {
-  if (offer.shipping === null) return 'Lo calcula la tienda según su comuna';
+  if (offer.shipping === null) return 'La tienda no lo publica: falta confirmarlo';
   return offer.shipping === 0 ? 'Gratis' : formatPrice(offer.shipping);
 }
 
-const SHIPPING_NOTE = 'El despacho se suma en la tienda: revise el total antes de pagar.';
+/** La tienda no publica el despacho: se dice, y nunca se promete «el mejor precio». */
+const SHIPPING_NOTE = 'Falta confirmar el despacho.';
 
 /**
  * La frase que enseña: por qué conviene la primera opción.
@@ -109,9 +110,9 @@ export function explain(offers: RankedOffer[]): string {
   if (tied.length > 1) {
     const names = tied.map((offer) => offer.storeName);
     const list = `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
-    return `${list} tienen el mismo precio. Todavía no se sabe cuál sale más barata: falta el despacho. ${SHIPPING_NOTE}`;
+    return `${list} tienen el mismo precio publicado. Todavía no se sabe cuál sale más barata: falta el despacho. ${SHIPPING_NOTE}`;
   }
-  return `La opción de ${best.storeName} cuesta ${formatPrice(difference)} menos que la segunda. Falta sumar el despacho. ${SHIPPING_NOTE}`;
+  return `La opción de ${best.storeName} tiene el menor precio publicado entre las opciones que tengo: ${formatPrice(difference)} menos que la segunda. ${SHIPPING_NOTE}`;
 }
 
 /**
@@ -130,7 +131,9 @@ export function shortReason(offers: RankedOffer[], offerId: string): string {
     if (others.length > 0) return `Mismo ${what} que ${others.join(' y ')}.`;
     const second = offers.find((item) => !cheapest.includes(item.id));
     const difference = second ? comparedAmount(second, basis) - lowest : 0;
-    return `La de menor ${what}: ${formatPrice(difference)} menos que la siguiente.`;
+    return basis === 'total'
+      ? `La de menor total: ${formatPrice(difference)} menos que la siguiente.`
+      : 'El menor precio publicado entre estas opciones.';
   }
   return `Cuesta ${formatPrice(comparedAmount(offer, basis) - lowest)} más que la de menor ${what}.`;
 }
@@ -209,7 +212,7 @@ export function costSummary(product: CatalogProduct, offer: RankedOffer): CostSu
 
 /** El resumen, escrito para ser leído en voz alta. Los precios van en palabras. */
 export function spokenSummary(summary: CostSummary): string {
-  let shipping = 'El despacho lo calcula la tienda según su comuna. Se suma al final.';
+  let shipping = 'La tienda no publica el despacho: falta confirmarlo.';
   if (summary.shipping !== null && summary.total !== null) {
     shipping =
       summary.shipping === 0
@@ -234,19 +237,19 @@ export function spokenDomain(domain: string): string {
   return domain.replace(/\./g, ' punto ');
 }
 
-/** Mensaje para enviar el resumen a alguien de confianza. Sin datos personales. */
-export function shareMessage(summary: CostSummary, url: string): string {
-  const total =
-    summary.total !== null
-      ? `Total con despacho: ${formatPrice(summary.total)}.`
-      : `Precio: ${formatPrice(summary.price)}, más el despacho que calcula la tienda.`;
-  return `Hola. Quiero comprar esto por internet: ${summary.title}, en ${summary.store}. ${total} ¿Me ayudas a revisarlo? ${url}`;
+/**
+ * ¿Las opciones son el mismo modelo en todas las tiendas, o modelos parecidos? Se compara el
+ * nombre que publica cada tienda. Con una sola opción no hay con qué comparar.
+ */
+export function sameModel(offers: Pick<RankedOffer, 'title'>[]): boolean {
+  if (offers.length < 2) return true;
+  const normal = (title: string) => title.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, ' ').trim();
+  const first = normal(offers[0].title);
+  return offers.every((offer) => normal(offer.title) === first);
 }
 
-/** Enlace sin número de teléfono: WhatsApp pregunta a quién enviar el mensaje. */
-export function shareLink(summary: CostSummary, url: string): string {
-  return `https://wa.me/?text=${encodeURIComponent(shareMessage(summary, url))}`;
-}
+/** Lo que se dice cuando los modelos no son el mismo. */
+export const SIMILAR_NOTE = 'Son modelos parecidos, no el mismo producto: cada tienda publica el suyo.';
 
 export function findOffer(product: CatalogProduct | undefined, offerId: string | null): Offer | undefined {
   return product?.offers.find((offer) => offer.id === offerId);

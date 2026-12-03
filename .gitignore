@@ -34,3 +34,5 @@ npm-debug.log*
 
 # Local Netlify folder
 .netlify
+# Candado de la captura de precios
+scripts/.captura.lock

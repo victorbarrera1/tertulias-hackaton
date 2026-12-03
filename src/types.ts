@@ -24,6 +24,8 @@ export interface Offer {
   store: string;
   /** Nombre del producto tal como lo publica la tienda. */
   title: string;
+  /** Vendedor, si la página lo publica. La tienda también vende productos de otros comercios. */
+  seller?: string;
   /** Precio para cualquier medio de pago, en pesos chilenos. */
   price: number;
   /** Costo de despacho. null si la tienda lo calcula según la comuna. */

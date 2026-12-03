@@ -9,6 +9,13 @@
 //   3. Guarda un resumen en research/sources.json: título, URL, institución,
 //      fecha si aparece y 2 o 3 frases de lo que dice la página.
 //
+// Límites (para cuidar el gasto y no guardar páginas ajenas más de lo necesario):
+//   - Gasto: como máximo RESEARCH_MAX_CREDITS créditos de Firecrawl por corrida (por defecto 40) y
+//     RESEARCH_MAX_QUERIES consultas (por defecto 12). Al llegar al tope, el script se detiene.
+//   - Páginas completas: research/raw/ guarda cada página a lo más 7 días. Al empezar, el script
+//     borra las más antiguas. «npm run research -- --purge» borra todas, sin buscar nada.
+//     En research/sources.json quedan solo el título, la dirección y 2 o 3 frases.
+//
 // La clave FIRECRAWL_API_KEY vive solo en .env. Este script corre en su computador:
 // la clave nunca llega al navegador ni al repositorio.
 //
@@ -16,7 +23,7 @@
 // Una persona del equipo debe abrir cada fuente antes de marcar un momento como verificado.
 
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -24,6 +31,11 @@ const API = 'https://api.firecrawl.dev';
 const ENDPOINTS = ['/v1/search', '/v2/search'];
 const RESULTS_PER_QUERY = 5;
 const REQUEST_TIMEOUT_MS = 120_000;
+/** Tope de gasto por corrida. Se puede bajar o subir con una variable de entorno. */
+const MAX_CREDITS = Number(process.env.RESEARCH_MAX_CREDITS ?? 40);
+const MAX_QUERIES = Number(process.env.RESEARCH_MAX_QUERIES ?? 12);
+/** Cuánto se guarda una página completa en research/raw/. */
+const RAW_KEEP_DAYS = 7;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW_DIR = path.join(ROOT, 'research', 'raw');
@@ -297,7 +309,32 @@ async function search(query) {
   );
 }
 
+/** Borra las páginas completas guardadas hace más de `days` días. Con 0, las borra todas. */
+async function purgeRaw(days) {
+  let removed = 0;
+  let names = [];
+  try {
+    names = await readdir(RAW_DIR);
+  } catch {
+    return 0;
+  }
+  const limit = Date.now() - days * 24 * 60 * 60 * 1000;
+  for (const name of names) {
+    const file = path.join(RAW_DIR, name);
+    const info = await stat(file).catch(() => null);
+    if (info?.isFile() && (days === 0 || info.mtimeMs < limit)) {
+      await unlink(file).catch(() => {});
+      removed += 1;
+    }
+  }
+  return removed;
+}
+
 async function main() {
+  if (process.argv.includes('--purge')) {
+    console.log(`Páginas completas borradas de research/raw/: ${await purgeRaw(0)}.`);
+    return;
+  }
   if (!KEY) {
     console.error('Falta FIRECRAWL_API_KEY.');
     console.error('Cree el archivo .env (puede copiar .env.example), escriba su clave y vuelva a correr: npm run research');
@@ -305,15 +342,23 @@ async function main() {
   }
 
   await mkdir(RAW_DIR, { recursive: true });
+  const old = await purgeRaw(RAW_KEEP_DAYS);
+  if (old > 0) console.log(`Se borraron ${old} páginas completas guardadas hace más de ${RAW_KEEP_DAYS} días.`);
 
   const byUrl = new Map();
+  let stopped = null;
   const failures = [];
   let queries = 0;
   let credits = 0;
 
   for (const topic of TOPICS) {
+    if (stopped) break;
     console.log(`\nTema: ${topic.label}`);
     for (const query of topic.queries) {
+      // Tope de gasto: al llegar, no se hacen más consultas.
+      if (queries >= MAX_QUERIES) stopped = `se llegó al máximo de ${MAX_QUERIES} consultas por corrida`;
+      else if (credits >= MAX_CREDITS) stopped = `se llegó al máximo de ${MAX_CREDITS} créditos por corrida`;
+      if (stopped) break;
       queries += 1;
       console.log(`  Busco: ${query}`);
       let result;
@@ -379,7 +424,8 @@ async function main() {
   console.log('\n--------------------------------------------');
   console.log(`Consultas hechas: ${queries}. Consultas con error: ${failures.length}.`);
   console.log(`Fuentes encontradas: ${fresh.length} (${fresh.filter((source) => source.official).length} oficiales).`);
-  if (credits > 0) console.log(`Créditos de Firecrawl usados: ${credits}.`);
+  if (credits > 0) console.log(`Créditos de Firecrawl usados: ${credits} (tope: ${MAX_CREDITS}).`);
+  if (stopped) console.log(`Se detuvo antes de terminar: ${stopped}.`);
 
   if (fresh.length === 0) {
     console.error('No se encontró ninguna fuente. No se cambió research/sources.json.');
@@ -419,7 +465,7 @@ async function main() {
   );
 
   console.log('Resumen guardado en research/sources.json');
-  console.log('Contenido completo guardado en research/raw/ (no va a git)');
+  console.log(`Contenido completo guardado en research/raw/ (no va a git; se borra a los ${RAW_KEEP_DAYS} días, o ya con: npm run research -- --purge)`);
   if (failures.length > 0) {
     console.log('\nConsultas que fallaron:');
     for (const failure of failures) console.log(`  - ${failure.query}: ${failure.error}`);

@@ -132,8 +132,8 @@ test('muestra una opción por pantalla, con la tienda, el precio y por qué mira
   const card = page.getByRole('region', { name: 'Opción 1 de 3' })
   await expect(card).toContainText('Falabella')
   await expect(card).toContainText('$18.990')
-  await expect(card).toContainText('La de menor precio: $3.000 menos que la siguiente.')
-  await expect(card).toContainText('Más el despacho. Precio del 2 de diciembre.')
+  await expect(card).toContainText('El menor precio publicado entre estas opciones.')
+  await expect(card).toContainText('Falta el despacho. Precio del 2 de diciembre.')
   await expect(page.getByRole('table')).toHaveCount(0)
   await expect(page.getByRole('list')).toHaveCount(0)
 
@@ -148,6 +148,29 @@ test('muestra una opción por pantalla, con la tienda, el precio y por qué mira
   // Ningún enlace lleva a la página de la tienda: se compra aquí.
   await expect(page.locator('a[href*="falabella.com"]')).toHaveCount(0)
   expect(context.pages()).toHaveLength(1)
+})
+
+test('el detalle de un precio dice el modelo, dónde se publicó, las condiciones y la fecha, sin sacar a nadie de la página', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/')
+  await write(page, 'hervidor')
+  await expect(page.getByRole('heading', { level: 1, name: '¿Le sirve esta?' })).toBeFocused()
+  await page.getByRole('button', { name: 'Ver detalle de este precio' }).focus()
+  await page.keyboard.press('Enter')
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('heading', { name: 'De dónde sale este precio' })).toBeFocused()
+  for (const label of ['Modelo', 'Publicado en', 'Dirección de la página', 'Precio', 'Condiciones', 'Fecha de la revisión', 'Comparación']) {
+    await expect(dialog.getByText(label, { exact: true })).toBeVisible()
+  }
+  await expect(dialog).toContainText('falabella.com')
+  await expect(dialog).toContainText('despacho de prueba de $3.990, que no es la tarifa de la tienda')
+  await expect(dialog).toContainText('No es un precio en vivo')
+  await expect(dialog).toContainText('modelos parecidos, no el mismo producto')
+  await expect(dialog).toContainText('no el del mercado')
+  // La dirección se muestra como texto: no hay enlaces hacia la tienda.
+  await expect(dialog.locator('a')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await expect(dialog).toHaveCount(0)
 })
 
 test('con un presupuesto, no afirma que alcanza si falta el despacho', async ({ page }) => {

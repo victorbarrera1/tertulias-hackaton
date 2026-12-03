@@ -9,54 +9,68 @@
 //   2. Visita cada página UNA vez, de a una y con pausa entre visitas.
 //   3. Guarda en src/data/precios.json solo: nombre, precio, enlace y hora de captura.
 //
-// Reglas (docs/investigacion-viabilidad.md):
-//   - Solo tiendas cuyo robots.txt permite leer páginas de producto: Falabella, Paris y Sodimac.
-//   - Nunca se saltan bloqueos, captchas ni límites: se usa el modo básico de Firecrawl.
-//     Si una página no responde, no tiene stock o no trae precio, se informa y queda fuera.
-//     No se inventa nada.
+// Reglas (scripts/lib/captura.mjs, scripts/price-policy.json y docs/fuentes-de-precios.md):
+//   - Antes de visitar una tienda se lee su robots.txt. Si sus reglas no se pueden verificar, o no
+//     permiten leer la ruta, esa tienda queda suspendida en esta corrida.
+//   - Hay un máximo de páginas y una pausa mínima por tienda. No corren dos capturas a la vez.
+//   - Si la tienda niega el acceso o muestra un captcha, esa tienda queda suspendida: no se prueba
+//     otra dirección, otra ruta ni otro proxy. Siempre se usa el modo básico de Firecrawl.
+//   - Ante un 429 se respeta Retry-After y se reintenta una sola vez.
+//   - Sodimac está en pausa hasta verificar sus reglas: no se visita.
 //   - Se guarda el precio para cualquier medio de pago. El precio que exige la tarjeta
 //     de la tienda no se usa.
-//   - No se copian fotos, descripciones ni reseñas.
+//   - No se copian fotos, descripciones ni reseñas. Si una página no responde, no tiene stock o no
+//     trae precio, se informa y queda fuera. No se inventa nada.
+//
+// Este script solo corre cuando una persona del equipo lo ejecuta. Una pregunta de quien usa la
+// página nunca dispara una captura: la página y Javiera leen src/data/precios.json.
 //
 // La clave FIRECRAWL_API_KEY vive solo en .env. Este script corre en su computador.
 
 import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { acquireLock, createCapture, releaseLock } from './lib/captura.mjs';
 
 const API = 'https://api.firecrawl.dev';
 const ENDPOINTS = ['/v2/scrape', '/v1/scrape'];
-// El plan gratis de Firecrawl acepta 10 visitas por minuto. Con esta pausa no se pasa del límite.
-const PAUSE_MS = 7000;
 const REQUEST_TIMEOUT_MS = 90_000;
+const ROBOTS_TIMEOUT_MS = 20_000;
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCES_FILE = path.join(ROOT, 'scripts', 'price-sources.json');
+const POLICY_FILE = path.join(ROOT, 'scripts', 'price-policy.json');
 const OUTPUT_FILE = path.join(ROOT, 'src', 'data', 'precios.json');
+/** Candado: evita que corran dos capturas a la vez. No va a git. */
+const LOCK_FILE = path.join(ROOT, 'scripts', '.captura.lock');
 
 const KEY = process.env.FIRECRAWL_API_KEY?.trim();
 const DEBUG = process.argv.includes('--debug');
 const ONLY = process.argv.find((arg) => arg.startsWith('--only='))?.slice(7) ?? null;
 const ONLY_STORE = process.argv.find((arg) => arg.startsWith('--store='))?.slice(8) ?? null;
 
-/** Tiendas permitidas. Una dirección de otra tienda se rechaza. */
-const STORES = {
-  falabella: { name: 'Falabella', domain: 'falabella.com', hosts: ['www.falabella.com'] },
-  paris: { name: 'Paris', domain: 'paris.cl', hosts: ['www.paris.cl'] },
-  sodimac: { name: 'Sodimac', domain: 'sodimac.cl', hosts: ['www.sodimac.cl'] },
-};
-
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-function allowed(store, url) {
+/** Lee el robots.txt de la tienda. Es el único pedido directo a la tienda, y es para conocer sus reglas. */
+async function loadRobots(host) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ROBOTS_TIMEOUT_MS);
   try {
-    const parsed = new URL(url);
-    return parsed.protocol === 'https:' && Boolean(STORES[store]?.hosts.includes(parsed.hostname));
-  } catch {
-    return false;
+    const response = await fetch(`https://${host}/robots.txt`, {
+      headers: { 'User-Agent': 'NietoApp-capturador/0.1 (proyecto estudiantil de prueba)', Accept: 'text/plain' },
+      redirect: 'follow',
+      signal: controller.signal,
+    });
+    return { status: response.status, text: await response.text() };
+  } finally {
+    clearTimeout(timer);
   }
 }
 
+/**
+ * Visita una página con Firecrawl, en modo básico: sin evasión de bloqueos. Devuelve el código con
+ * que respondió la tienda (o Firecrawl), el Retry-After si lo hubo y el HTML.
+ */
 async function scrape(url) {
   let lastError = 'sin respuesta';
   for (const endpoint of ENDPOINTS) {
@@ -66,7 +80,7 @@ async function scrape(url) {
       const response = await fetch(`${API}${endpoint}`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
-        // proxy "basic": sin evasión de bloqueos. Si la tienda bloquea, la página queda fuera.
+        // proxy "basic": sin evasión de bloqueos. Si la tienda bloquea, la tienda queda suspendida.
         body: JSON.stringify({ url, formats: ['rawHtml'], onlyMainContent: false, proxy: 'basic' }),
         signal: controller.signal,
       });
@@ -74,22 +88,25 @@ async function scrape(url) {
         lastError = `${endpoint} respondió 404`;
         continue;
       }
+      // Firecrawl pide bajar el ritmo: se respeta su Retry-After.
+      if (response.status === 429) return { status: 429, retryAfter: response.headers.get('retry-after'), html: '' };
       const body = await response.json().catch(() => null);
+      const data = body?.data ?? {};
+      const status = data.metadata?.statusCode ?? null;
+      // La tienda respondió con un código propio (403, 429, 404…): lo decide la compuerta.
+      if (status && status >= 400) return { status, retryAfter: null, html: data.rawHtml ?? data.html ?? '' };
       if (!response.ok || !body?.success) {
         lastError = `${endpoint} respondió ${response.status}: ${body?.error ?? 'error'}`;
         continue;
       }
-      const data = body.data ?? {};
-      const status = data.metadata?.statusCode;
-      if (status && status >= 400) return { error: `la tienda respondió ${status}` };
-      return { html: data.rawHtml ?? data.html ?? '' };
+      return { status: status ?? 200, retryAfter: null, html: data.rawHtml ?? data.html ?? '' };
     } catch (error) {
       lastError = error instanceof Error ? error.message : 'error de red';
     } finally {
       clearTimeout(timer);
     }
   }
-  return { error: lastError };
+  return { status: null, error: lastError, html: '' };
 }
 
 /** Todos los bloques JSON-LD de la página, ya leídos. */
@@ -151,6 +168,15 @@ function outOfStock(product) {
     offers.length > 0 &&
     offers.every((offer) => /OutOfStock|SoldOut|Discontinued/i.test(String(offer?.availability ?? '')))
   );
+}
+
+/** Nombre del vendedor, solo si la página lo publica en sus datos estructurados. */
+function sellerOf(product) {
+  for (const offer of offersOf(product)) {
+    const name = offer?.seller?.name;
+    if (typeof name === 'string' && name.trim() !== '') return clean(name).slice(0, 60);
+  }
+  return null;
 }
 
 /** Costo de despacho, solo si la página lo publica en sus datos estructurados. */
@@ -219,31 +245,46 @@ async function main() {
     process.exitCode = 1;
     return;
   }
+  if (!(await acquireLock(LOCK_FILE))) {
+    console.error('Ya hay una captura en curso (scripts/.captura.lock). No se inició otra.');
+    process.exitCode = 1;
+    return;
+  }
+  try {
+    await capture();
+  } finally {
+    await releaseLock(LOCK_FILE);
+  }
+}
 
+async function capture() {
   const sources = JSON.parse(await readFile(SOURCES_FILE, 'utf8'));
+  const policy = JSON.parse(await readFile(POLICY_FILE, 'utf8'));
+  const gate = createCapture({ policy, loadRobots, scrape, sleep, log: (line) => console.log(line) });
   const products = [];
   const problems = [];
-  let visits = 0;
+
+  for (const [storeId, store] of Object.entries(policy.stores)) {
+    if (store.paused) console.log(`⏸ ${store.name}: en pausa, no se visita. Motivo: ${store.pausedReason}`);
+    else if (ONLY_STORE && ONLY_STORE !== storeId) continue;
+  }
 
   for (const product of sources.products) {
     if (ONLY && product.id !== ONLY) continue;
     const offers = [];
     for (const source of product.sources) {
       if (ONLY_STORE && source.store !== ONLY_STORE) continue;
-      // Se usa la primera dirección que sirve. Las alternativas son productos parecidos.
+      if (gate.isSuspended(source.store)) continue;
+      // Se usa la primera dirección que sirve. Las alternativas son productos parecidos, para cuando
+      // el primero no tiene stock. Si la tienda bloquea, no se prueba ninguna alternativa.
       const candidates = [source.url, ...(source.alternatives ?? [])];
       let saved = false;
       for (const url of candidates) {
-        if (!allowed(source.store, url)) {
-          problems.push(`${product.id} · ${source.store}: dirección no permitida, se omite.`);
-          continue;
-        }
-        if (visits > 0) await sleep(PAUSE_MS);
-        visits += 1;
         const capturedAt = new Date().toISOString();
-        const result = await scrape(url);
-        if (result.error) {
-          problems.push(`${product.id} · ${source.store}: ${result.error}.`);
+        const result = await gate.visit(source.store, url);
+        if (!result.ok) {
+          problems.push(`${product.id} · ${source.store}: ${result.reason}.`);
+          if (result.suspended) break;
           continue;
         }
         const found = findProducts(jsonLdBlocks(result.html));
@@ -270,10 +311,12 @@ async function main() {
           problems.push(`${product.id} · ${source.store}: no se pudo distinguir el precio sin tarjeta.`);
           continue;
         }
+        const seller = sellerOf(item);
         offers.push({
           id: `${product.id}-${source.store}`,
           store: source.store,
           title: clean(item.name),
+          ...(seller ? { seller } : {}),
           price,
           shipping: shippingOf(item),
           url,
@@ -290,19 +333,36 @@ async function main() {
     }
   }
 
+  const report = gate.report();
+  const visits = Object.values(report).reduce((sum, entry) => sum + entry.visits, 0);
+  console.log('\nPor tienda:');
+  for (const [storeId, entry] of Object.entries(report)) {
+    console.log(`  - ${storeId}: ${entry.visits} visitas${entry.suspended ? ` · suspendida: ${entry.suspended}` : ''}`);
+  }
+
   if (ONLY || ONLY_STORE) {
     console.log('\nModo de prueba: no se escribió src/data/precios.json.');
     for (const problem of problems) console.log(`  - ${problem}`);
     return;
   }
 
+  // Solo las tiendas que quedaron con precios en esta corrida.
+  const used = new Set(products.flatMap((product) => product.offers.map((offer) => offer.store)));
   const stores = Object.fromEntries(
-    Object.entries(STORES).map(([id, store]) => [id, { name: store.name, domain: store.domain }]),
+    Object.entries(policy.stores)
+      .filter(([id]) => used.has(id))
+      .map(([id, store]) => [id, { name: store.name, domain: store.domain }]),
   );
+  if (products.length === 0) {
+    console.error('\nNo quedó ningún precio. No se escribió src/data/precios.json: se conserva la revisión anterior.');
+    for (const problem of problems) console.log(`  - ${problem}`);
+    process.exitCode = 1;
+    return;
+  }
   const output = {
     capturedAt: new Date().toISOString(),
     method:
-      'Una visita a cada página de producto, con Firecrawl en modo básico. Se guarda solo nombre, precio, enlace y hora.',
+      'Una visita a cada página de producto, con Firecrawl en modo básico, después de leer el robots.txt de la tienda. Se guarda solo nombre, vendedor si se publica, precio, enlace y hora.',
     stores,
     products,
   };
