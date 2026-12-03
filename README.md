@@ -1,29 +1,30 @@
-# Tienda Escuela
+# Dónde Conviene
 
-**Una tienda en línea de práctica donde personas mayores aprenden a comprar solas y seguras, con un
-guía paso a paso y estafas reales de Chile que aparecen por sorpresa mientras compran.**
+**Diga o escriba qué quiere comprar. Javiera, una asistente con voz chilena, le muestra en qué tienda
+conocida cuesta menos y la acompaña hasta la tienda. Usted decide y paga, en la tienda.**
 
-Proyecto para la Hackathon Tertulias 2026, «Aprender sin barreras» (Santiago de Chile, 2 y 3 de
-diciembre de 2026). Eje 01: personas mayores.
+Proyecto del equipo «hola mundo» para la Hackathon Tertulias 2026, «Aprender sin barreras» (Santiago
+de Chile, 2 y 3 de diciembre de 2026). Eje 01: personas mayores. El nombre «Dónde Conviene» es
+provisorio: se cambia en `src/data/index.ts`.
 
-- **Para quién:** una persona de más de 65 años que tiene celular, pero hoy le pide a un hijo o a un
-  nieto que compre por ella, o compra y cae en tiendas falsas.
-- **Qué hace:** la persona compra de punta a punta en una tienda donde nada es real. Mientras
-  compra, aparecen avisos por sorpresa. Algunos son trampas y otros son reales. Ella decide qué hacer.
-- **Principios:** la app no decide por la persona: la entrena para que decida ella. Ante la duda,
-  verificar es una buena respuesta. Quien se equivoca no pierde nada y recibe la explicación al tiro.
-  La app nunca dice «esto es seguro».
+- **Para quién:** una persona de 60 años o más que ya usa internet, pero no compra en línea, o compra
+  pidiendo ayuda a su familia.
+- **Qué hace:** compara el precio de un producto entre tiendas conocidas, muestra como máximo 3
+  opciones y explica en una frase por qué conviene la primera. Después lleva a la página de la tienda.
+- **Principios:** la asistente sugiere y la persona decide. La página no cobra, no ve tarjetas y no
+  pide datos personales. Si no tiene un dato, lo dice: nunca inventa un precio.
 
-## Estado al 2 de diciembre de 2026
+## Estado al 2 de diciembre de 2026, 23:00
 
 | | |
 |---|---|
-| **Funciona** | El recorrido completo, los 9 avisos, el guía, la ayuda, «Mi avance» y el modo llamada. |
-| **Está simulado** | La tienda, los productos, los precios, el despacho, la tarjeta, el pago y todos los avisos. |
-| **Falta** | Probar con personas mayores. Que una persona revise las 9 fuentes. Generar la voz de ElevenLabs. Probar con un lector de pantalla real. |
+| **Funciona** | Buscar escribiendo, comparar 5 productos con 14 precios reales, el resumen de costos, el enlace a la tienda, el consentimiento del micrófono, la página «Privacidad», la hoja de prueba, los 29 audios fijos con la voz de Javiera y la conversación con Javiera por escrito. |
+| **Sin comprobar** | La conversación con Javiera usando el micrófono. El entorno de desarrollo no tiene micrófono. Hay que probarla en un celular y en un notebook. |
+| **Limitaciones** | Los precios son de una revisión guardada, no en vivo. El despacho no está: cada tienda lo calcula según la comuna. |
+| **Falta** | Probar con personas mayores. Publicar esta versión. El total con despacho. Mercado Libre. Lector de pantalla real. |
 
-El detalle está más abajo, en [Qué funciona](#qué-funciona), [Qué está simulado](#qué-está-simulado)
-y [Qué falta](#qué-falta).
+El sitio publicado, <https://tertulias-hackaton.vercel.app>, todavía muestra la versión anterior
+(Tienda Escuela). Esta versión está en la rama `feature/comparador-voz` y no se ha publicado.
 
 ## Cómo correrlo
 
@@ -37,97 +38,109 @@ npm install
 npm run dev
 ```
 
-Abra la dirección que muestra la terminal (normalmente `http://localhost:5173`).
+Abra `http://localhost:5173`. Use ese puerto: el agente de voz solo acepta conexiones desde
+`localhost:5173`, `localhost:4173` y el sitio publicado.
 
 | Comando | Qué hace |
 |---|---|
 | `npm run dev` | Abre la app para desarrollar. |
 | `npm run build` | Revisa los tipos y compila la app en la carpeta `dist`. |
 | `npx vite preview` | Sirve la app ya compilada en `http://localhost:4173`. Es el respaldo sin internet. |
-| `npm test` | Corre las 212 pruebas unitarias (Vitest). |
-| `npm run test:e2e` | Corre las 9 pruebas de punta a punta (Playwright, en una pantalla de 360 px). |
-| `npm run research` | Busca fuentes oficiales con Firecrawl. Necesita `FIRECRAWL_API_KEY`. |
-| `npm run audio` | Genera la voz con ElevenLabs. Necesita `ELEVENLABS_API_KEY`. |
-
-Si `npm run test:e2e` dice que falta el navegador, instálelo una vez:
-
-```bash
-npx playwright install chromium
-```
+| `npm test` | Corre las 141 pruebas unitarias (Vitest). |
+| `npm run test:e2e` | Corre las 6 pruebas de punta a punta (Playwright, en una pantalla de 360 px). |
+| `npm run prices` | Captura de nuevo los precios con Firecrawl. Necesita `FIRECRAWL_API_KEY`. |
+| `npm run audio` | Genera los audios fijos con ElevenLabs. Necesita `ELEVENLABS_API_KEY`. |
 
 ### Claves
 
-Las claves van solo en un archivo `.env`, que no entra a git. Copie `.env.example` como `.env` y
-escriba sus claves ahí. Nunca las pegue en el código ni en un chat.
+Las claves van solo en el archivo `.env`, que no entra a git. Copie `.env.example` como `.env`.
+Nunca las pegue en el código ni en un chat. Ninguna lleva el prefijo `VITE_`.
 
-```
-ELEVENLABS_API_KEY=...
-ELEVENLABS_VOICE_ID=...   (opcional)
-FIRECRAWL_API_KEY=...
-```
+| Variable | Para qué |
+|---|---|
+| `ELEVENLABS_API_KEY` | La voz. La usan `npm run audio` y la función `/api/permiso-voz`. |
+| `ELEVENLABS_AGENT_ID` | El agente «Javiera». Ver `docs/agente-elevenlabs.md`. |
+| `ELEVENLABS_VOICE_ID` | La voz de los audios fijos: Javiera, `uQKt669VHGzAA4LAJAaT`. |
+| `FIRECRAWL_API_KEY` | La captura de precios. |
 
-La app funciona sin ninguna clave. Las claves solo sirven para los dos scripts de Node.
+Sin claves, la app funciona igual por escrito. Solo Javiera necesita las dos primeras.
 
-Antes de gastar créditos de ElevenLabs puede ver cuánto se va a enviar:
+## Cómo funciona
 
-```bash
-npm run audio -- --dry-run
-```
+1. **La foto de precios.** `npm run prices` visita una vez cada página de producto de
+   `scripts/price-sources.json` y escribe `src/data/precios.json`. Guarda solo el nombre, el precio,
+   el enlace y la hora. Usa el precio para cualquier medio de pago, nunca el precio con la tarjeta de
+   la tienda. Si una página no responde o no tiene stock, queda fuera y el script lo informa.
+2. **La comparación.** `src/lib/compare.ts` ordena las ofertas, muestra 3 como máximo y escribe la
+   frase que enseña. Todo se calcula con código.
+3. **Javiera.** Es un agente de ElevenLabs. Solo puede usar 5 herramientas de esta página
+   (`src/lib/voiceTools.ts`): buscar, comparar, ver el detalle, leer el resumen y cambiar de pantalla.
+   **No existe ninguna herramienta de pago.** Las respuestas de las herramientas no llevan enlaces: la
+   asistente no puede dictar una dirección web.
+4. **El permiso de voz.** El navegador no conoce la clave. Pide un permiso temporal a
+   `api/permiso-voz.js`, que corre en el servidor.
+5. **El respaldo.** Si Javiera falla, la página lo dice y todo sigue funcionando por escrito. Los
+   textos fijos tienen audio ya generado; los demás los lee la voz del navegador.
 
-Hoy son 46 textos y 4.766 caracteres.
+## Cómo se cuidan los datos
 
-## Qué funciona
+Diseñado según la Ley 21.719 de protección de datos personales. No es una certificación. El detalle
+está en `docs/proteccion-de-datos.md` y en la página «Privacidad» de la app.
 
-- **Recorrido completo.** Consentimiento → menú → compra 1 sin guía → compras 2 y 3 con guía →
-  compra 4 sin guía → «Mi avance».
-- **La tienda.** 7 pasos: inicio, resultados, producto, carro, despacho, pago y confirmación. Tiene
-  8 productos, un buscador que perdona errores («frasada» encuentra la frazada) y 4 categorías.
-- **Barra de dirección simulada.** Muestra `tiendaescuela.cl`. Cambia a un dominio inventado cuando
-  la persona sigue una tienda copia.
-- **9 avisos («momentos»).** 6 trampas y 3 avisos reales, por 5 canales: ventana de oferta, correo,
-  WhatsApp, chat y página. La persona elige entre «Seguir», «Esto es sospechoso» o «No estoy seguro».
-- **Explicación en la práctica.** ✓ o ✗ con palabras y sin culpar, las señales subrayadas y
-  numeradas en el texto, la lista de señales, un resumen, qué hacer y la fuente.
-- **El guía.** En las compras 2 y 3: una caja fija abajo con una instrucción corta, que se lee en
-  voz alta. El elemento donde tocar lleva borde grueso, flecha y el texto «Toque aquí».
-- **Botón «Ayuda».** Siempre visible en la tienda. Muestra y lee qué hacer en el paso actual.
-- **«Preguntarle a alguien de confianza».** Abre WhatsApp con un mensaje ya escrito. La persona
-  elige el contacto. La app no guarda ningún número. Necesita internet.
-- **«Mi avance».** El antes y el después en dos frases, una tabla y el repaso de los avisos.
-- **Modo llamada.** «Me están llamando ahora»: 3 preguntas de sí o no y un consejo.
-- **Voz.** Primero busca un MP3 ya generado. Si no hay, usa la voz del navegador en español. Si
-  tampoco hay, los botones «Escuchar» no aparecen.
-- **Pruebas.** 212 pruebas unitarias y 9 de punta a punta. `npm run build` no tiene errores ni
-  avisos de TypeScript.
+- **No se pide ningún dato personal.** No hay cuentas, formularios, publicidad ni seguimiento.
+- **El micrófono parte apagado.** Se enciende solo después de una pantalla de consentimiento. «No»
+  tiene el mismo tamaño que «Sí».
+- **Nada viaja a ElevenLabs antes del consentimiento.** El código de la asistente ni siquiera se
+  carga antes. Una prueba automática lo comprueba.
+- **La voz no se graba.** El agente guarda la conversación escrita 1 día.
+- **La conversación en pantalla oculta** un RUT, un teléfono, una tarjeta o un correo, si la persona
+  los dice. Se borra al cerrar la página.
+- **En el aparato** queda solo la preferencia de lectura y la hoja de prueba, sin nombres. El botón
+  «Borrar mis datos» lo limpia.
+- **Las claves** viven solo en el servidor.
 
-## Qué está simulado
+## De dónde salen los precios y qué reglas se siguen
 
-- La tienda, los productos, los precios, el despacho y los números de pedido.
-- La persona de los datos de despacho y la «tarjeta de práctica». Vienen escritas y no se pueden
-  editar. No se cobra ni se envía nada.
-- La barra de dirección. Es un dibujo dentro de la página, no la del navegador.
-- Todos los avisos. Los textos, los remitentes y los dominios son inventados. Ninguno nombra una
-  marca real. Los patrones sí vienen de alertas oficiales: ver `docs/fuentes.md`.
+- Solo tiendas cuyo `robots.txt` permite leer páginas de producto: **Falabella, Paris y Sodimac**.
+  Quedan fuera Ripley, Lider y Hites. Mercado Libre solo se puede usar por su API oficial, que todavía
+  no está conectada.
+- Nunca se salta un bloqueo, un captcha ni un límite de visitas. El script usa el modo básico de
+  Firecrawl y espera 7 segundos entre visitas.
+- No se copian fotos, descripciones ni opiniones.
+- Cada precio muestra la tienda, el enlace y la hora. La página dice «entre las tiendas revisadas»,
+  nunca «el más barato de Chile».
+- Los términos de uso de las tiendas reservan sus datos. Para un producto real, el camino son los
+  programas de afiliados y los acuerdos. **No tenemos alianzas con ninguna tienda.** El detalle está
+  en `docs/investigacion-viabilidad.md`.
 
-## Qué falta
+Para agregar el despacho a mano: escriba el costo en el campo `shipping` de cada oferta en
+`src/data/precios.json` y agregue arriba `"shippingNote"` con la comuna y la fecha. La página pasa a
+mostrar el total y a ordenar por él.
 
-1. **Probar con personas mayores.** La medición de antes y después está construida, pero todavía
-   no hay datos de personas reales.
-2. **Revisar las fuentes.** Los 9 momentos tienen `"verified": false`. Una persona del equipo debe
-   abrir cada fuente y firmar en `docs/fuentes.md`.
-3. **Generar la voz de ElevenLabs.** El script `scripts/generate-audio.mjs` está listo, pero no se
-   ejecutó: no había `ELEVENLABS_API_KEY`. Hoy la app usa la voz del navegador. Para generarla:
-   crear `.env` y correr `npm run audio`.
-4. **Correr el script de investigación.** `scripts/research.mjs` está listo, pero no se ejecutó: no
-   había `FIRECRAWL_API_KEY`. Las 15 fuentes de `research/sources.json` se buscaron con el conector
-   de Firecrawl de Claude Code, con las mismas consultas.
-5. **Una cifra por confirmar.** La cifra de SENAMA sobre uso intensivo de internet está marcada
-   `[PENDIENTE]`: el PDF no se pudo abrir.
-6. **Lector de pantalla y celulares reales.** Se probó con teclado y con pruebas automáticas en
-   Chromium. No se probó con VoiceOver, TalkBack ni NVDA, ni en un iPhone.
-7. **Sin conexión.** La app no llama a ningún servidor, pero si se recarga la página sin internet,
-   no abre. El respaldo es correrla en el notebook: ver `docs/demo.md`.
-8. **Auditoría externa.** WCAG 2.2 se usó como referencia. No hay una certificación.
+## Accesibilidad
+
+WCAG 2.2 es la referencia. No es una certificación.
+
+- Texto base de 20 px, interlineado de 1,5 y títulos de 28 px o más. Una prueba impide letras más chicas.
+- Contraste de 4,5:1 o más. `tests/palette.test.ts` comprueba cada par de colores.
+- Botones de 56 px de alto o más, con texto.
+- Como máximo 3 opciones en pantalla y una pregunta a la vez.
+- Sin límites de tiempo. El reloj de la hoja de prueba solo mide: no corta ni apura.
+- El color nunca es la única señal: la primera opción lleva borde grueso y el texto «Opción 1».
+- El estado del micrófono se ve siempre, con texto.
+- Lo que dice Javiera queda escrito en pantalla. La voz nunca reemplaza al texto.
+- Todo funciona con teclado y el foco se ve sobre cualquier fondo. Una prueba hace el recorrido
+  completo solo con el teclado.
+- Los diálogos son accesibles: el foco entra, no sale y vuelve.
+- Se respeta `prefers-reduced-motion`. Funciona a 320 px de ancho y con zoom al 200%.
+- **No se probó** con VoiceOver, TalkBack ni NVDA.
+
+## Cómo se mide el beneficio
+
+La hipótesis y la meta están en `docs/investigacion-hackatones.md`. La página trae una hoja de prueba
+(«Hoja de prueba (equipo)», al final). Por cada intento anota el tiempo, las veces que la persona
+pidió ayuda y si llegó a la tienda. No anota nombres: solo un rango de edad. Antes de empezar se pide
+el consentimiento de la persona. La guía está en `docs/demo.md`.
 
 ## Uso de IA y herramientas
 
@@ -135,121 +148,62 @@ Lo declaramos, como piden las reglas del evento.
 
 | Herramienta | Para qué se usó | Límites |
 |---|---|---|
-| **Claude Code** | Escribió el código, las pruebas, los textos de los avisos y estos documentos, a partir de las instrucciones del equipo. Un segundo agente revisó la accesibilidad. | El equipo debe leer y probar todo. Los textos de los avisos son inventados. |
-| **Firecrawl** | Buscó alertas y recomendaciones en sitios oficiales de Chile. | Solo trae lo que está publicado. Una persona debe abrir cada fuente. |
-| **ElevenLabs** | Genera la voz en MP3, una sola vez, desde un script. | Todavía no se generó. La voz nunca reemplaza al texto. |
-
-- **No hay IA en vivo dentro de la app.** El contenido está fijo en archivos JSON que una persona
-  puede leer y corregir. Ninguna clave llega al navegador.
-- **La app nunca dice «esto es seguro».** Enseña señales. No da veredictos sobre mensajes reales.
-- **Nada se inventó como dato.** Cada momento cita una fuente real. Lo que no se pudo confirmar
-  está marcado `[PENDIENTE]`.
-
-## Cómo se cuidan los datos
-
-- **No se pide ningún dato personal.** No hay registro, correo, teléfono ni RUT.
-- **Los datos de la compra son ficticios** y ya vienen escritos. No se pueden editar.
-- **Nada se envía a un servidor.** No hay backend, base de datos, analítica ni cookies.
-- **El avance se guarda solo en el aparato**, en `localStorage`, con la clave `tienda-escuela:v1`.
-  Guarda tres cosas: si la persona aceptó practicar, si quiere voz automática y qué respondió en
-  cada compra. Se borra desde «Mi avance» → «Borrar mi avance».
-- **La app solo sale a internet si la persona lo pide:** al tocar «Preguntarle a alguien de
-  confianza» (abre WhatsApp) o el enlace de una fuente.
-- **Las claves** viven solo en `.env`, que está en `.gitignore`. No se usa el prefijo `VITE_` para
-  ninguna clave. ElevenLabs y Firecrawl solo se llaman desde scripts de Node.
-
-## Accesibilidad
-
-WCAG 2.2 es la referencia. No es una certificación.
-
-- Texto base de 20 px, interlineado de 1,5 y títulos de 28 px o más. Una prueba automática impide
-  usar letras más chicas.
-- Contraste de 4,5:1 o más. `src/lib/contrast.ts` lo calcula y `tests/palette.test.ts` comprueba
-  cada par de colores.
-- Botones de 56 px de alto o más, con texto y separados. Cada aviso tiene 3 opciones.
-- El color nunca es la única señal: ✓ o ✗ con palabras, señales subrayadas y con número, y el guía
-  resalta con borde grueso, flecha y texto.
-- Sin límites de tiempo. Nada desaparece solo.
-- Todo funciona con teclado y el foco se ve sobre cualquier fondo.
-- Los avisos son diálogos accesibles: `role="dialog"`, `aria-modal`, el foco entra y vuelve.
-- Al responder, el foco pasa al resultado y una región `aria-live="polite"` avisa que las señales
-  quedaron marcadas.
-- La voz nunca reemplaza al texto. Se puede apagar, y la tecla Escape la detiene.
-- Se respeta `prefers-reduced-motion`.
-- Funciona a 360 px y a 320 px de ancho, y con zoom al 200%.
-
-## Cómo se mide el beneficio
-
-La persona hace una compra sin guía antes de practicar y otra después. Se comparan 4 medidas:
-
-1. ¿Terminó la compra?
-2. ¿Cuántas veces tocó «Ayuda»?
-3. ¿Cuántas trampas detectó? Dudar («No estoy seguro») cuenta como conducta segura.
-4. ¿Cuántos avisos reales tomó por trampa?
-
-«Mi avance» lo dice en palabras. Por ejemplo: «Antes: terminó la compra con 3 ayudas y no notó la
-trampa. Ahora: terminó la compra sin pedir ayuda y detectó la trampa.»
+| **Claude Code** | Escribió el código, las pruebas y estos documentos, con las instrucciones del equipo. | El equipo debe leer y probar todo. |
+| **ElevenLabs** | La voz chilena «Javiera»: los audios fijos y la conversación. | Cuesta por minuto. La voz viaja a Estados Unidos mientras se habla. |
+| **Gemini (Google)** | Escribe las respuestas de Javiera. | Solo usa los datos que le entregan las 5 herramientas. |
+| **Firecrawl** | Capturó los precios y buscó las fuentes de la investigación. | Solo lee lo publicado. Los precios envejecen. |
 
 ## Estructura
 
 ```
+api/permiso-voz.js       función de servidor: permiso temporal para la voz
 src/
-  App.tsx              pantallas y recorrido
-  types.ts             tipos del proyecto
-  styles.css           estilos propios, paleta verde
-  components/          tienda, avisos, guía, menú, avance, modo llamada
-  data/                contenido en JSON: productos, tareas, momentos, guía, textos, audios
-  lib/                 puntaje, voz, buscador, carro, contraste, guardado local
+  App.tsx                pantallas y recorrido
+  components/            inicio, comparación, ir a la tienda, privacidad, hoja de prueba, asistente
+  data/                  precios.json (foto de precios), ui-texts.json (textos fijos), audios
+  lib/                   comparación, buscador, precios en palabras, herramientas de voz, privacidad
 scripts/
-  research.mjs         investigación con Firecrawl
-  generate-audio.mjs   voz con ElevenLabs
-research/sources.json  fuentes encontradas
-tests/                 pruebas unitarias (Vitest)
-e2e/                   pruebas de punta a punta (Playwright)
-docs/                  one-pager, pitch, demo y fuentes
-public/audio/          MP3 de la voz (vacío hasta correr npm run audio)
+  capture-prices.mjs     captura de precios con Firecrawl
+  price-sources.json     páginas de producto que se visitan
+  generate-audio.mjs     audios fijos con ElevenLabs
+tests/                   pruebas unitarias (Vitest)
+e2e/                     pruebas de punta a punta (Playwright)
+docs/                    one pager, pitch, demo, investigación y reglas de datos
+public/audio/            MP3 de los textos fijos
 ```
 
 ## Publicar
 
-**Sitio publicado:** <https://tertulias-hackaton.vercel.app> (Vercel, desde el 2 de diciembre de 2026).
+**Antes de publicar o de subir a GitHub, pida permiso a Víctor.**
 
-Antes de publicar de nuevo, revise que no se suba ninguna clave:
+En Vercel deben existir dos variables de entorno, en «Production»: `ELEVENLABS_API_KEY` y
+`ELEVENLABS_AGENT_ID`. Sin ellas, Javiera no conecta y la página lo avisa.
+
+Antes de publicar, revise que no se suba ninguna clave:
 
 ```bash
 git ls-files | grep -E "\.env$|research/raw" || echo "OK: sin claves ni contenido crudo"
 ```
 
-**Publicar de nuevo en Vercel** (sube los archivos de esta carpeta):
+Publicar en Vercel:
 
 ```bash
 npx vercel@latest --prod
 ```
 
-Si Vercel pregunta «Pull development environment variables into .env.local?», responda `n`. La app
-no usa variables de entorno.
-
-**Probar el sitio publicado** con las 9 pruebas de punta a punta:
+Probar el sitio publicado con las pruebas de punta a punta:
 
 ```bash
 E2E_BASE_URL=https://tertulias-hackaton.vercel.app npm run test:e2e
-```
-
-**Subir los cambios a GitHub:**
-
-```bash
-git push origin develop
-```
-
-**Netlify**, como alternativa:
-
-```bash
-npm run build && npx netlify-cli deploy --prod --dir=dist
 ```
 
 ## Documentos
 
 - [`docs/one-pager.md`](docs/one-pager.md): el proyecto en una página.
 - [`docs/pitch.md`](docs/pitch.md): guion de 5 minutos.
-- [`docs/demo.md`](docs/demo.md): recorrido de la demo y qué hacer si falla el wifi.
-- [`docs/fuentes.md`](docs/fuentes.md): fuente de cada momento y columna «Verificado por».
+- [`docs/demo.md`](docs/demo.md): recorrido de la demo, plan B y guía de la prueba con personas.
+- [`docs/mensaje-para-fable.md`](docs/mensaje-para-fable.md): el encargo de este producto.
+- [`docs/agente-elevenlabs.md`](docs/agente-elevenlabs.md): configuración de Javiera.
+- [`docs/proteccion-de-datos.md`](docs/proteccion-de-datos.md): reglas de datos personales.
+- [`docs/investigacion-viabilidad.md`](docs/investigacion-viabilidad.md): legalidad, pago y costos.
+- [`docs/investigacion-hackatones.md`](docs/investigacion-hackatones.md): hipótesis y datos.

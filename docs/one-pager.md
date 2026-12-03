@@ -1,47 +1,54 @@
-# Tienda Escuela
+# Dónde Conviene
 
-**Una tienda en línea de práctica donde personas mayores aprenden a comprar solas y seguras.**
-Hackathon Tertulias 2026 · «Aprender sin barreras» · Eje 01: personas mayores
+**Diga o escriba qué quiere comprar. Javiera, una asistente con voz chilena, le muestra en qué tienda
+conocida cuesta menos y la acompaña hasta la tienda. Usted decide y paga, en la tienda.**
+Equipo «hola mundo» · Hackathon Tertulias 2026 · «Aprender sin barreras» · Eje 01: personas mayores
 
-**Problema y usuario.** Personas de más de 65 años que tienen celular, pero no compran solas por
-internet: se lo piden a un hijo o a un nieto, o compran y caen en tiendas falsas. El riesgo es real.
-En 2020, los reclamos por fraudes en comercio electrónico ante el SERNAC subieron 246%: de 355 a
-1.230 casos (Gobierno de Chile, campaña «No hagas click», noviembre de 2020). `[PENDIENTE]` SENAMA
-informa que solo un 7,5% de los mayores de 60 años hace un uso intensivo de internet; falta abrir
-el documento para confirmar la cifra.
+**1. Problema y usuario.** En Chile viven 3.665.028 personas de 60 años o más (Censo 2024). El 88% de
+sus hogares tiene internet (Observatorio del Envejecimiento UC). Pero comprar en línea sigue siendo
+cosa de jóvenes: lo hace el 80,1% de quienes tienen entre 16 y 29 años y usan internet, y solo el
+39,9% de quienes tienen 60 años o más (SUBTEL, 2025). El freno no es la conexión: es comparar y
+comprar. Nuestra usuaria ya usa internet, pero no compra en línea, o compra pidiendo ayuda a su
+familia.
 
-**Solución.** La persona compra de punta a punta en una tienda donde nada es real, con un guía que
-le dice dónde tocar y se lo lee en voz alta. Mientras compra, aparecen por sorpresa 9 avisos: 6
-trampas y 3 avisos reales, basados en alertas de SERNAC, ANCI, Correos de Chile, ChileAtiende y el
-Gobierno de Chile. Ella elige entre «Seguir», «Esto es sospechoso» o «No estoy seguro». Si se
-equivoca, no pierde nada y ve la explicación al tiro. La app no decide por ella y nunca dice «esto
-es seguro».
+**Hipótesis.** Las personas mayores que ya usan internet, pero no compran en línea o compran pidiendo
+ayuda, pueden comprar solas al mejor precio si un asistente de voz chileno les compara el total real
+(precio más despacho) en tiendas conocidas, les explica en una frase por qué conviene y las deja en
+la página de la tienda.
 
-**Beneficio y cómo se mide.** Una compra sin guía antes de practicar y otra después. Se comparan 4
-medidas: si terminó la compra, cuántas veces pidió ayuda, cuántas trampas detectó y cuántos avisos
-reales tomó por trampa. «Mi avance» lo muestra en dos frases. Todavía no hay datos de personas
-reales.
+**2. Solución.** La persona dice «ando buscando un hervidor barato». Ve como máximo 3 opciones, la de
+menor precio primero, con una frase que enseña por qué conviene. Elige, escucha el resumen de costos
+y toca «Ir a la tienda». Todo se puede hacer también escribiendo, sin voz y sin mouse.
 
-**Accesibilidad.** Texto de 20 px o más y botones de 56 px o más. Contraste de 4,5:1, comprobado
-con pruebas automáticas. Todo funciona con teclado y el foco se ve siempre. Los avisos son diálogos
-accesibles. El color nunca es la única señal: ✓ o ✗ con palabras, y señales subrayadas y con número.
-Sin límites de tiempo. La voz nunca reemplaza al texto. Funciona a 320 px de ancho y con zoom al
-200%. WCAG 2.2 como referencia, no como certificación.
+**3. Beneficio y cómo se mide.** Autonomía: comprar sin pedirle ayuda a la familia. Meta: de 3
+personas de 60 años o más, al menos 2 encuentran la opción más barata y llegan a la tienda sin pedir
+ayuda, en menos de 5 minutos; y en el segundo intento piden menos ayuda que en el primero. La página
+trae una hoja de prueba que mide tiempo, ayudas y si la persona llegó, sin anotar nombres.
+**Resultado de nuestra prueba:** `[PENDIENTE: pegar aquí el texto de «Copiar el resultado». Si la meta
+no se cumple, se informa tal cual.]`
 
-**Tecnología y por qué.** Vite, React y TypeScript, sin servidor ni base de datos. Es una página
-estática: barata, rápida y fácil de alojar. El contenido está en archivos JSON que una persona
-puede leer y corregir. Tiene 212 pruebas unitarias y 9 de punta a punta.
+**4. Accesibilidad.** Texto de 20 px o más y botones de 56 px o más. Contraste de 4,5:1, comprobado
+con pruebas automáticas. Máximo 3 opciones y una pregunta a la vez. Sin límites de tiempo. El estado
+del micrófono se ve siempre, con texto. Todo lo que dice Javiera queda escrito en pantalla. Funciona
+con teclado, a 320 px de ancho y con zoom al 200%. WCAG 2.2 como referencia, no como certificación.
 
-**Uso de IA.** Claude Code escribió el código y redactó el contenido. Firecrawl buscó las fuentes
-oficiales. ElevenLabs genera la voz, una sola vez. Límites: no hay IA en vivo dentro de la app, cada
-aviso cita una fuente oficial y una persona debe revisarla antes de darla por verificada.
+**5. Tecnología y uso de IA.** React y TypeScript, publicado en Vercel. Voz y conversación: agente de
+ElevenLabs con la voz chilena «Javiera» y el modelo Gemini de Google. La IA no inventa precios: usa
+5 herramientas que leen una revisión guardada de precios reales, capturada con Firecrawl. No existe
+ninguna herramienta de pago. Si no tiene un dato, dice «no tengo ese precio». Claude Code escribió el
+código y estos documentos, con las instrucciones y la revisión del equipo.
 
-**Viabilidad.** Costo casi cero: alojamiento estático gratuito y voz generada una sola vez. No pide
-datos personales y el avance queda solo en el aparato. Sirve para municipios, centros de personas
-mayores y cajas de compensación. Cualquier tienda podría sumarla como un «modo asistido» para sus
-clientes mayores.
+**6. Viabilidad.** *Datos:* no pedimos ningún dato personal, la voz no se graba y el micrófono parte
+apagado; diseñado según la Ley 21.719. *Legalidad:* solo leemos páginas de producto de tiendas cuyo
+`robots.txt` lo permite (Falabella, Paris y Sodimac), sin saltar bloqueos, y guardamos solo nombre,
+precio, enlace y hora. *Pago:* la página nunca cobra ni ve una tarjeta. *Costos:* la voz cuesta
+US$0,08 por minuto; buscar por texto no cuesta nada. *Quién paga:* cajas de compensación, municipios
+o programas para personas mayores, más la comisión de afiliado de las tiendas.
 
-**Pendientes.** *Funciona:* el recorrido completo, los 9 avisos, el guía, «Mi avance» y el modo
-llamada. *Simulado:* la tienda, los productos, el pago y todos los avisos. *Falta:* probar con
-personas mayores, que una persona revise las 9 fuentes, generar la voz de ElevenLabs (hoy se usa la
-voz del navegador) y probar con un lector de pantalla real.
+**7. Pendientes.** *Funciona:* comparar 5 productos con 14 precios reales, la búsqueda por texto, el
+resumen, el enlace a la tienda, el consentimiento, la página de privacidad y la conversación con
+Javiera `[PENDIENTE: confirmar la voz con micrófono en un celular; por escrito ya está comprobada]`.
+*Limitaciones:* los precios son de una revisión guardada, no en vivo; el despacho lo calcula
+cada tienda según la comuna, así que hoy comparamos precios y avisamos que falta sumar el despacho.
+*Falta:* el total con despacho, más tiendas y productos, Mercado Libre por su API oficial, probar con
+lector de pantalla y con más personas. No tenemos alianzas con las tiendas.
