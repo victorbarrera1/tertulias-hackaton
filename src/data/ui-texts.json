@@ -6,7 +6,7 @@
     "ask": "Pregunte qué productos hay."
   },
   "mic": {
-    "short": "Su voz no se graba. Viaja a ElevenLabs, en Estados Unidos.",
+    "short": "Su voz no se graba. Nuestra agente la transcribe para poder ayudarle.",
     "writeNote": "Javiera es una agente de inteligencia artificial. Si le escribe, su mensaje viaja a ElevenLabs, en Estados Unidos, y se guarda un día.",
     "allow": "Su teléfono le pregunta si puede usar el micrófono. Toque Permitir."
   },

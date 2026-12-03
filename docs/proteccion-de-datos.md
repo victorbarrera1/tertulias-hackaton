@@ -44,8 +44,9 @@ un aviso con varios pasos o con desplazamiento hace que la persona se pierda.
 
 El consentimiento se resuelve en la misma pantalla:
 
-1. **La información está escrita junto al micrófono, antes de tocar:** «Su voz no se graba. Viaja a
-   ElevenLabs, en Estados Unidos.» El pie de la página lleva a «Privacidad».
+1. **La información está escrita junto al micrófono, antes de tocar:** «Su voz no se graba. Nuestra agente la transcribe para poder ayudarle.»
+   Víctor pidió quitar de esa línea la mención a ElevenLabs y a Estados Unidos. Ese dato sigue en
+   «Privacidad», en la pantalla «A quién llega», a un toque desde la portada.
 2. **El toque en el micrófono es el acto afirmativo.** Antes de ese toque no se carga la agente ni
    se contacta al proveedor. Una prueba automática lo comprueba.
 3. **El navegador pide su propio permiso** para el micrófono. Mientras lo pide, la página dice

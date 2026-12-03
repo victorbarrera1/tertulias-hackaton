@@ -204,7 +204,7 @@ test('nada viaja antes de tocar el micrófono; sin permiso, se sigue escribiendo
   })
   await page.goto('/')
   // El aviso sobre la voz está escrito junto al micrófono, antes de tocar.
-  await expect(page.getByText('Su voz no se graba. Viaja a ElevenLabs, en Estados Unidos.')).toBeVisible()
+  await expect(page.getByText('Su voz no se graba. Nuestra agente la transcribe para poder ayudarle.')).toBeVisible()
   expect(provider, 'antes de tocar el micrófono no se contacta al proveedor').toEqual([])
 
   await page.getByRole('button', { name: TALK }).click()
