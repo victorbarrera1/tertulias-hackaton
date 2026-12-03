@@ -90,7 +90,7 @@ Mientras se hace, decir:
 > Mastercard con los pagos con agentes, pero contado para una familia chilena.
 >
 > **Uso de IA.** Javiera conversa con un modelo de lenguaje; el código y la blockchain deciden si se
-> puede pagar. Claude Code nos ayudó a programar. Todo es código abierto, con 222 pruebas
+> puede pagar. Claude Code nos ayudó a programar. Todo es código abierto, con 224 pruebas
 > automáticas y 6 más del agente de voz.»
 
 ## 4:30 a 5:00 · Cierre

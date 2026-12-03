@@ -125,7 +125,7 @@ Code sí está declarado en el README y en el one pager, como piden las reglas.
 
 ## Cómo se probó
 
-- 205 pruebas unitarias (`npm test`) y 17 de punta a punta (`npm run test:e2e`, incluida la revisión
+- 207 pruebas unitarias (`npm test`) y 17 de punta a punta (`npm run test:e2e`, incluida la revisión
   de accesibilidad con axe: 0 fallas en 11 pantallas), también contra el
   sitio publicado. El CI de GitHub corre todo en cada cambio a `develop`.
 - **La compra por voz** se probó en el sitio publicado con un micrófono simulado: «Busco un tostador»,

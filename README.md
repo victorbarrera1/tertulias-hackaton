@@ -201,7 +201,7 @@ Abra `http://localhost:5173`. Use ese puerto: el agente de voz solo acepta conex
 | `npm run dev` | Abre la app para desarrollar. |
 | `npm run build` | Revisa los tipos y compila la app en la carpeta `dist`. |
 | `npx vite preview` | Sirve la app ya compilada en `http://localhost:4173`. Es el respaldo sin internet. |
-| `npm test` | Corre las 205 pruebas unitarias (Vitest). |
+| `npm test` | Corre las 207 pruebas unitarias (Vitest). |
 | `npm run test:e2e` | Corre las 17 pruebas de punta a punta (Playwright, en vertical y horizontal, desde 320 px), entre ellas la auditoría de accesibilidad con axe. |
 | `bash scripts/check-secrets.sh` | Revisa que ninguna clave haya entrado al repositorio. |
 | `npm run prices` | Captura de nuevo los precios con Firecrawl. Necesita `FIRECRAWL_API_KEY`. |
@@ -245,7 +245,7 @@ Cada afirmación de este README se puede revisar sin creernos.
 | El contraste cumple 4,5:1 | `tests/palette.test.ts` y `tests/contrast.test.ts` |
 | Ninguna pantalla falla las reglas automáticas de WCAG 2.2 A y AA | `e2e/accesibilidad.spec.ts`: axe-core revisa las 11 pantallas del recorrido y espera cero fallas |
 | No hay claves en el repositorio | `bash scripts/check-secrets.sh`, trabajo `claves` del CI |
-| Todo lo anterior corre solo | `.github/workflows/ci.yml`: claves, tipos y compilación, 205 pruebas unitarias y 17 de punta a punta |
+| Todo lo anterior corre solo | `.github/workflows/ci.yml`: claves, tipos y compilación, 207 pruebas unitarias y 17 de punta a punta |
 
 ### Dónde está cada criterio del jurado
 
