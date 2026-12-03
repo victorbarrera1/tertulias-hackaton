@@ -28,6 +28,12 @@ export const palette = {
   'c-mail-text': '#1c2730',
   'c-bubble-bg': '#e9eef0',
   'c-wa-bg': '#e6f4d7',
+  'c-tile-blue': '#1d4ed8',
+  'c-tile-red': '#b42318',
+  'c-tile-purple': '#6d28d9',
+  'c-tile-teal': '#0f766e',
+  'c-tile-orange': '#b93d0b',
+  'c-tile-pink': '#be185d',
 } as const;
 
 export type ColorName = keyof typeof palette;
@@ -78,6 +84,12 @@ export const textPairs: ColorPair[] = [
   { use: 'Micrófono apagado', fg: 'c-text', bg: 'c-bubble-bg' },
   { use: 'Micrófono encendido', fg: 'c-strip-text', bg: 'c-strip-bg' },
   { use: 'Aviso «Listo» sobre el fondo', fg: 'c-ok-text', bg: 'c-bg' },
+  { use: 'Cuadro azul del menú de productos', fg: 'c-on-brand', bg: 'c-tile-blue' },
+  { use: 'Cuadro rojo del menú de productos', fg: 'c-on-brand', bg: 'c-tile-red' },
+  { use: 'Cuadro morado del menú de productos', fg: 'c-on-brand', bg: 'c-tile-purple' },
+  { use: 'Cuadro verde azulado del menú de productos', fg: 'c-on-brand', bg: 'c-tile-teal' },
+  { use: 'Cuadro naranjo del menú de productos', fg: 'c-on-brand', bg: 'c-tile-orange' },
+  { use: 'Cuadro rosado del menú de productos', fg: 'c-on-brand', bg: 'c-tile-pink' },
   { use: 'Aviso «Listo» sobre tarjetas', fg: 'c-ok-text', bg: 'c-surface' },
   { use: 'Lo que dijo la persona, en la conversación', fg: 'c-text', bg: 'c-wa-bg' },
   { use: 'Micrófono blanco sobre el círculo verde', fg: 'c-on-brand', bg: 'c-brand' },
@@ -98,4 +110,10 @@ export const uiPairs: ColorPair[] = [
   { use: 'Foco (anillo amarillo) sobre verde', fg: 'c-focus-outer', bg: 'c-brand' },
   { use: 'Foco (anillo amarillo) sobre verde oscuro', fg: 'c-focus-outer', bg: 'c-brand-dark' },
   { use: 'Borde del resaltado del guía sobre blanco', fg: 'c-brand-dark', bg: 'c-surface' },
+  { use: 'Cuadro azul sobre el fondo', fg: 'c-tile-blue', bg: 'c-bg' },
+  { use: 'Cuadro rojo sobre el fondo', fg: 'c-tile-red', bg: 'c-bg' },
+  { use: 'Cuadro morado sobre el fondo', fg: 'c-tile-purple', bg: 'c-bg' },
+  { use: 'Cuadro verde azulado sobre el fondo', fg: 'c-tile-teal', bg: 'c-bg' },
+  { use: 'Cuadro naranjo sobre el fondo', fg: 'c-tile-orange', bg: 'c-bg' },
+  { use: 'Cuadro rosado sobre el fondo', fg: 'c-tile-pink', bg: 'c-bg' },
 ];

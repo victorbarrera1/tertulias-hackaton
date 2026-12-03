@@ -86,7 +86,7 @@ describe('textos fijos (src/data/ui-texts.json)', () => {
   });
 
   it('tiene ayuda para cada pantalla', () => {
-    expect(Object.keys(uiTexts.help).sort()).toEqual(['comparacion', 'compra', 'familia', 'guia', 'inicio', 'pedido', 'privacidad', 'prueba', 'tienda', 'tienda-prueba']);
+    expect(Object.keys(uiTexts.help).sort()).toEqual(['comparacion', 'compra', 'familia', 'guia', 'inicio', 'pedido', 'privacidad', 'productos', 'prueba', 'tienda', 'tienda-prueba']);
   });
 });
 

@@ -26,7 +26,8 @@
     "prueba": "Esta hoja es para el equipo. Sirve para anotar cuánto se demora cada persona y cuántas veces pide ayuda.",
     "familia": "Aquí la familia pone las reglas: cuánto se puede gastar en el mes, el máximo por compra y en qué tiendas. También ve las compras y puede pausarlas.",
     "compra": "Aquí ve el total de la compra y quién la paga. Si está de acuerdo, diga «sí» o toque Sí, comprar. Si no, toque No, volver.",
-    "pedido": "La compra quedó hecha. Aquí ve el número de pedido y cuándo llega. Su familia también la ve."
+    "pedido": "La compra quedó hecha. Aquí ve el número de pedido y cuándo llega. Su familia también la ve.",
+    "productos": "Cada cuadro es un producto. Toque el que necesita y le mostramos dónde conviene comprarlo. También puede preguntarle a Javiera."
   },
   "ai": "Javiera es una agente de inteligencia artificial: su voz y sus respuestas las genera un programa. Los precios no se inventan: vienen de una revisión guardada de las tiendas."
 }

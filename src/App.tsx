@@ -6,10 +6,12 @@ import { Home } from './components/Home.tsx';
 import { MicIcon } from './components/MicIcon.tsx';
 import { OfferScreen } from './components/OfferScreen.tsx';
 import { Privacy } from './components/Privacy.tsx';
+import { ProductTiles, shortName } from './components/ProductTiles.tsx';
 import { PurchaseGuide } from './components/PurchaseGuide.tsx';
 import { OrderDone, PurchaseScreen } from './components/PurchaseScreen.tsx';
 import { TestSheet, type TestStart } from './components/TestSheet.tsx';
 import { TestStore, type TestStoreStep } from './components/TestStore.tsx';
+import { ViewTitle } from './components/ViewTitle.tsx';
 import { VoiceBoundary } from './components/VoiceBoundary.tsx';
 import { findProduct, products, snapshot, stores } from './data/index.ts';
 import { durationText } from './lib/attempts.ts';
@@ -397,6 +399,10 @@ export default function App() {
   // Lo que hay en pantalla, para que la asistente lo sepa. Sin datos personales.
   let voiceContext = '';
   if (shown === 'guia' && guide) voiceContext = guideContext(guide);
+  else if (shown === 'productos')
+    voiceContext = `En pantalla: el menú de productos, un cuadro por producto: ${products.map((item) => shortName(item.name)).join(', ')}. La persona puede tocar uno o decirlo.`;
+  else if (shown === 'comparacion' && product)
+    voiceContext = `En pantalla: una opción de ${product.name} (productId ${product.id}), offerId ${offerId ?? offers[0]?.id ?? ''}. Botones: La quiero y Ver otra opción.`;
   else if (shown === 'compra' && quote)
     voiceContext = `En pantalla: ¿Lo compro? ${quote.product} en ${quote.storeName}, total ${quote.total} pesos. quoteId: ${quote.id}.`;
   else if (shown === 'pedido' && order)
@@ -528,6 +534,7 @@ export default function App() {
             onTeam={() => go('prueba')}
             familyName={family.plan && !family.plan.paused ? family.plan.familyName : null}
             onFamily={() => go('familia')}
+            onProducts={() => go('productos')}
           />
         )}
 
@@ -603,6 +610,17 @@ export default function App() {
               go(guide ? 'guia' : 'inicio');
             }}
           />
+        )}
+
+        {shown === 'productos' && (
+          <>
+            <div className="screen-body">
+              <ViewTitle docTitle="Productos" className="q">
+                ¿Qué necesita?
+              </ViewTitle>
+              <ProductTiles products={products} onPick={(id) => openProduct(id)} onTalk={voice === null ? askToTalk : undefined} />
+            </div>
+          </>
         )}
 
         {shown === 'compra' && quote && family.plan && (

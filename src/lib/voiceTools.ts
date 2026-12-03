@@ -101,8 +101,8 @@ export function searchProductsTool(catalog: Catalog, params: Record<string, unkn
       categorias: listCatalog(catalog),
       tiendasRevisadas: Object.values(catalog.stores).map((store) => store.name),
       revisadoEl: formatDay(catalog.capturedAt),
-      mensaje: 'Estas son todas las categorías que se pueden comparar. Dígalas y pregunte cuál le interesa.',
-    });
+      mensaje: 'Estas son todas las categorías que se pueden comparar. En pantalla está el menú de cuadros, uno por producto. Dígalas y pregunte cuál le interesa.',
+    }, { kind: 'screen', screen: 'productos' });
   }
   if (found.length === 0) {
     return reply({

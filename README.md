@@ -156,8 +156,8 @@ Abra `http://localhost:5173`. Use ese puerto: el agente de voz solo acepta conex
 | `npm run dev` | Abre la app para desarrollar. |
 | `npm run build` | Revisa los tipos y compila la app en la carpeta `dist`. |
 | `npx vite preview` | Sirve la app ya compilada en `http://localhost:4173`. Es el respaldo sin internet. |
-| `npm test` | Corre las 180 pruebas unitarias (Vitest). |
-| `npm run test:e2e` | Corre las 16 pruebas de punta a punta (Playwright, en vertical y horizontal, desde 320 px). |
+| `npm test` | Corre las 192 pruebas unitarias (Vitest). |
+| `npm run test:e2e` | Corre las 17 pruebas de punta a punta (Playwright, en vertical y horizontal, desde 320 px). |
 | `bash scripts/check-secrets.sh` | Revisa que ninguna clave haya entrado al repositorio. |
 | `npm run prices` | Captura de nuevo los precios con Firecrawl. Necesita `FIRECRAWL_API_KEY`. |
 | `npm run audio` | Genera los audios fijos con ElevenLabs. Necesita `ELEVENLABS_API_KEY`. |
@@ -192,7 +192,7 @@ Cada afirmación de este README se puede revisar sin creernos.
 | Ninguna pantalla se desliza en un celular | `e2e/comparar-y-llegar-a-la-tienda.spec.ts`, en 320 × 568, 360 × 640 y 390 × 844 |
 | El contraste cumple 4,5:1 | `tests/palette.test.ts` y `tests/contrast.test.ts` |
 | No hay claves en el repositorio | `bash scripts/check-secrets.sh`, trabajo `claves` del CI |
-| Todo lo anterior corre solo | `.github/workflows/ci.yml`: claves, tipos y compilación, 180 pruebas unitarias y 16 de punta a punta |
+| Todo lo anterior corre solo | `.github/workflows/ci.yml`: claves, tipos y compilación, 192 pruebas unitarias y 17 de punta a punta |
 
 ### Dónde está cada criterio del jurado
 
@@ -201,7 +201,7 @@ Cada afirmación de este README se puede revisar sin creernos.
 | Impacto en la comunidad (30%) | [Qué es](#qué-es): usuario, barrera y beneficio. [Cómo se mide el beneficio](#cómo-se-mide-el-beneficio): la hoja de prueba anota tiempo, ayudas, si completó la compra y si eligió la opción más barata |
 | Accesibilidad y usabilidad (25%) | [Accesibilidad](#accesibilidad): una sola cosa por pantalla, sin deslizar, voz y texto, WCAG 2.2 como referencia |
 | Viabilidad (20%) | [Estado](#estado-al-3-de-diciembre-de-2026-0200) (qué funciona, qué está simulado, qué falta), [Cómo se cuidan los datos](#cómo-se-cuidan-los-datos) y `docs/investigacion-viabilidad.md` (pago, legalidad y costos) |
-| Innovación (15%) | [Las reglas de la familia](#las-reglas-de-la-familia): un agente de voz que compra solo dentro de reglas que pone la familia, aplicadas por código |
+| Innovación (15%) | [Las reglas de la familia](#las-reglas-de-la-familia): un agente de voz que compra solo dentro de reglas que pone la familia, aplicadas por código. Frente a lo que existe: App Mayor (Conecta Mayor UC) simplifica el celular; nosotros resolvemos una tarea que hoy las personas mayores les piden a sus hijos, comparar y comprar |
 | Calidad de la presentación (10%) | Este README, el diagrama, `docs/one-pager.md` y `docs/pitch.md` |
 
 ## Sin permiso de compras: la guía para comprar en la tienda
@@ -285,8 +285,11 @@ WCAG 2.2 es la referencia. No es una certificación.
 - **Ninguna pantalla se desliza.** Cada vista cabe entera en un celular, desde 320 × 568. Una prueba
   recorre todo el camino en tres tamaños y lo comprueba. Con zoom o letra grande sí se puede
   deslizar, para no perder contenido. La única excepción es la hoja de prueba del equipo.
+- **Menú de cuadros** («Ver productos»): un cuadro grande por producto, con ícono, texto y color
+  propio, como los menús de App Mayor. Se toca un cuadro y se ve dónde conviene. Cada color pasa el
+  contraste de 4,5:1 con texto blanco (`tests/palette.test.ts`).
 - Una sola cosa por pantalla: una pregunta grande, una tarjeta y uno o dos botones grandes. Las
-  opciones de precio se ven de a una. No hay cabecera, menú, listas de productos ni tablas.
+  opciones de precio se ven de a una. No hay cabecera, menú desplegable, listas largas ni tablas.
 - Sin límites de tiempo. El reloj de la hoja de prueba solo mide: no corta ni apura.
 - El color nunca es la única señal: la primera opción lleva borde grueso y el texto «Opción 1».
 - El estado del micrófono se ve siempre, con texto.
@@ -366,6 +369,7 @@ E2E_BASE_URL=https://tertulias-hackaton.vercel.app npm run test:e2e
 
 ## Documentos
 
+- [`docs/estado-y-siguientes-pasos.md`](docs/estado-y-siguientes-pasos.md): estado, decisiones y pendientes, para retomar el trabajo.
 - [`docs/one-pager.md`](docs/one-pager.md): el proyecto en una página.
 - [`docs/pitch.md`](docs/pitch.md): guion de 5 minutos.
 - [`docs/demo.md`](docs/demo.md): recorrido de la demo, plan B y guía de la prueba con personas.

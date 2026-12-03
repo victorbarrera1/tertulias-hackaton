@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { APP_NAME, uiTexts } from '../data/index.ts';
 import type { CatalogProduct } from '../types.ts';
 import { MicIcon } from './MicIcon.tsx';
+import { ProductTiles } from './ProductTiles.tsx';
 import { ViewTitle } from './ViewTitle.tsx';
 
 interface HomeProps {
@@ -35,6 +36,8 @@ interface HomeProps {
   /** Quién puso el permiso de compras, si hay uno en este aparato. */
   familyName: string | null;
   onFamily: () => void;
+  /** Ver el menú de cuadros con los productos. */
+  onProducts: () => void;
 }
 
 /**
@@ -65,6 +68,7 @@ export function Home({
   onTeam,
   familyName,
   onFamily,
+  onProducts,
 }: HomeProps) {
   const [query, setQuery] = useState('');
   /** La persona quiere escribirle a la agente: primero se le explica adónde viaja el mensaje. */
@@ -106,10 +110,21 @@ export function Home({
             <p className="elder-hint">{uiTexts.mic.short}</p>
           )}
         </div>
-        <div className="quiet-row">
-          <button type="button" className="link-quiet" onClick={onWrite}>
-            Prefiero escribir
+        <div className="tiles tiles--home">
+          <button type="button" className="tile tile--purple" onClick={onWrite}>
+            <span className="tile__icon" aria-hidden="true">
+              ✍️
+            </span>
+            <span className="tile__label">Prefiero escribir</span>
           </button>
+          <button type="button" className="tile tile--blue" onClick={onProducts}>
+            <span className="tile__icon" aria-hidden="true">
+              🛍️
+            </span>
+            <span className="tile__label">Ver productos</span>
+          </button>
+        </div>
+        <div className="quiet-row">
           <button type="button" className="link-quiet" onClick={onFamily}>
             Familia
           </button>
@@ -158,13 +173,7 @@ export function Home({
           <ViewTitle key="lista" docTitle="Productos" className="q">
             {several ? '¿Cuál de estos busca?' : '¿Cuál busca?'}
           </ViewTitle>
-          <div className="screen-actions">
-            {list.map((product) => (
-              <button key={product.id} type="button" className="pick" onClick={() => onPick(product.id)}>
-                {product.name}
-              </button>
-            ))}
-          </div>
+          <ProductTiles products={list} onPick={onPick} />
         </div>
         <button type="button" className="link-quiet" onClick={onHideCatalog}>
           Volver a escribir

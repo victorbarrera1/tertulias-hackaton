@@ -93,3 +93,19 @@ test('sin permiso de compras, «La quiero» sigue llevando a la guía para compr
   await page.getByRole('button', { name: 'La quiero' }).click()
   await expect(page.getByRole('heading', { level: 1, name: /Vamos a/ })).toBeVisible()
 })
+
+test('el menú de cuadros lleva de un toque a dónde conviene, y cabe sin deslizar', async ({ page }) => {
+  for (const size of [{ width: 320, height: 568 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(size)
+    await fresh(page)
+    await fits(page, `portada ${size.width}`)
+    await page.getByRole('button', { name: 'Ver productos' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: '¿Qué necesita?' })).toBeFocused()
+    // Un cuadro por producto, con texto visible, más el de Javiera.
+    await expect(page.locator('.tile')).toHaveCount(6)
+    await expect(page.getByRole('button', { name: 'Hervidor eléctrico de 1,7 litros' })).toContainText('Hervidor eléctrico')
+    await fits(page, `productos ${size.width}`)
+    await page.getByRole('button', { name: /Hervidor/ }).click()
+    await expect(page.getByRole('heading', { level: 1, name: '¿Le sirve esta?' })).toBeVisible()
+  }
+})

@@ -41,13 +41,13 @@ describe('herramientas de la asistente', () => {
     expect(effect.kind).toBe('none');
   });
 
-  it('searchProducts responde «¿qué tienen?» con las categorías vigentes, sin cambiar la pantalla', () => {
+  it('searchProducts responde «¿qué tienen?» con las categorías vigentes y muestra el menú de cuadros', () => {
     for (const query of ['¿Qué tienen?', '¿Qué puedo comparar?', 'catálogo', '']) {
       const { data, effect } = call('searchProducts', { query });
       expect(data.encontrado, query).toBe(true);
       expect(data.tipo, query).toBe('catalogo');
       expect(data.categorias, query).toEqual(listCatalog(catalog));
-      expect(effect.kind, query).toBe('none');
+      expect(effect, query).toEqual({ kind: 'screen', screen: 'productos' });
     }
     expect(listCatalog(catalog).map((item) => item.productId)).toEqual(products.map((product) => product.id));
   });

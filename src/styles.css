@@ -30,6 +30,12 @@
   --c-mail-text: #1c2730;
   --c-bubble-bg: #e9eef0;
   --c-wa-bg: #e6f4d7;
+  --c-tile-blue: #1d4ed8;
+  --c-tile-red: #b42318;
+  --c-tile-purple: #6d28d9;
+  --c-tile-teal: #0f766e;
+  --c-tile-orange: #b93d0b;
+  --c-tile-pink: #be185d;
 
   /* Medidas */
   --tap: 56px; /* alto mínimo de botones y campos */
@@ -2267,10 +2273,15 @@ div.mic-ring {
   }
 }
 
-/* Celulares angostos: los enlaces de la portada caben en dos líneas, sin deslizar. */
+/* Celulares angostos: los enlaces de la portada caben en dos líneas, sin deslizar, y los dos
+   cuadros de la portada muestran solo el texto. */
 @media (max-width: 21.5rem) {
   .quiet-row .link-quiet {
     padding: 0 0.3rem;
+  }
+
+  .tiles--home .tile__icon {
+    display: none;
   }
 }
 
@@ -2297,5 +2308,103 @@ div.mic-ring {
 
   .screen .pick {
     padding-block: 0.25rem;
+  }
+}
+
+/* ==========================================================================
+   Menú de cuadros: un producto por cuadro, con ícono grande, texto y color propio.
+   Inspirado en los menús de botones grandes para personas mayores (como App Mayor).
+   ========================================================================== */
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.4rem, 1.4vh, 0.7rem);
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: clamp(5.2rem, 15vh, 7rem);
+  padding: 0.5rem;
+  font: inherit;
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--c-on-brand);
+  text-align: center;
+  border: 0;
+  border-radius: 1.2rem;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 22%);
+  cursor: pointer;
+}
+
+.tile:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 22%);
+}
+
+.tile__icon {
+  display: block;
+  font-size: 2.2rem;
+  line-height: 1;
+}
+
+.tile--blue {
+  background: var(--c-tile-blue);
+}
+
+.tile--red {
+  background: var(--c-tile-red);
+}
+
+.tile--purple {
+  background: var(--c-tile-purple);
+}
+
+.tile--teal {
+  background: var(--c-tile-teal);
+}
+
+.tile--orange {
+  background: var(--c-tile-orange);
+}
+
+.tile--pink {
+  background: var(--c-tile-pink);
+}
+
+.tile--talk {
+  background: var(--c-brand);
+}
+
+/* En la portada, dos cuadros más bajos debajo del micrófono. */
+.tiles--home .tile {
+  min-height: var(--tap);
+  flex-direction: row;
+  gap: 0.4rem;
+  padding: 0.4rem 0.6rem;
+}
+
+.tiles--home .tile__icon {
+  font-size: 1.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile:active {
+    transform: none;
+  }
+}
+
+/* Portada en teléfonos bajos (568 px): el micrófono se achica un poco para que quepan los cuadros. */
+@media (max-height: 37rem) {
+  .screen--cover .mic-ring {
+    width: min(7rem, 20vh);
+  }
+
+  .screen--cover .elder-center {
+    gap: 0.35rem;
   }
 }

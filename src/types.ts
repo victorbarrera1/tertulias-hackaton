@@ -8,7 +8,8 @@ export type Screen =
   | 'prueba'
   | 'familia'
   | 'compra'
-  | 'pedido';
+  | 'pedido'
+  | 'productos';
 
 /** Tienda conocida. Solo se enlaza a tiendas de esta lista. */
 export interface StoreInfo {

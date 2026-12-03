@@ -18,7 +18,7 @@ explica en una frase por qué conviene. Rosa elige y Javiera le lee el total con
 «¿Lo compro?». Con un «sí», la compra queda hecha en la misma pantalla y anotada en la pantalla de la familia. **La
 familia acompaña, no decide:** pone las reglas una vez (cuánto al mes, máximo por compra, en qué tiendas)
 y puede pausar todo. Si algo pasa de las reglas, Javiera no lo puede pagar: lo explica y ofrece pedir
-permiso por WhatsApp. Todo funciona también escribiendo y con botones, sin voz.
+permiso por WhatsApp. Quien no quiere hablar toca un menú de cuadros grandes de colores, o escribe.
 
 **3. Beneficio y cómo se mide.** Autonomía con resguardo: comprar sin depender de otra persona y aprender a
 comparar, sin riesgo de gastar de más. Meta: de 3 personas de 60 años o más, al menos 2 completan la compra
@@ -36,7 +36,7 @@ y el modelo Gemini. Precios reales de Falabella, Paris y Sodimac, capturados con
 pero no decide el pago:** solo puede proponer una compra y confirmarla después de un «sí»; las reglas de la
 familia las revisa el código, dos veces, y una propuesta vence a los 5 minutos y se usa una sola vez. Aunque
 alguien engañe a Javiera, no paga fuera del permiso. Si alguien apura a Rosa para comprar, Javiera no compra
-y le sugiere hablarlo con su familia. 180 pruebas unitarias y 16 de punta a punta. Claude Code escribió el
+y le sugiere hablarlo con su familia. 192 pruebas unitarias y 17 de punta a punta. Claude Code escribió el
 código con las instrucciones y la revisión del equipo.
 
 **6. Viabilidad.** *Pago:* en la versión real, la familia inscribe su tarjeta una vez en Webpay Oneclick
