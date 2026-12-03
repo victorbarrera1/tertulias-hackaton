@@ -1,8 +1,7 @@
-import { formatPrice } from '../lib/format.ts';
+import { useState } from 'react';
 import {
   DECLARED_ADVICE,
   GLOSSARY,
-  GUIDE_REVIEWED,
   nextStep,
   STEP_TEXT,
   type Declared,
@@ -28,172 +27,202 @@ interface PurchaseGuideProps {
 
 /**
  * Guía para comprar: la compra continúa después del enlace.
- * Esta página no ve la pantalla de la tienda. Por eso da un paso a la vez y la persona cuenta dónde va.
+ * Un paso por pantalla, sin deslizar. Esta página no ve la tienda: la persona cuenta dónde va.
  */
 export function PurchaseGuide({ guide, onStep, onLeave, onDeclare, onPractice, onCompare, onFinish }: PurchaseGuideProps) {
   const { step } = guide;
-  const storeLink = (label: string) => (
-    <a className="btn btn--wide btn--big" href={guide.url} target="_blank" rel="noopener noreferrer" onClick={onLeave}>
-      {label}: {guide.domain}
+  /** null: la guía. 'lista': las dudas. Un número: la respuesta a una duda. */
+  const [doubt, setDoubt] = useState<null | 'lista' | number>(null);
+
+  if (doubt === 'lista') {
+    return (
+      <>
+        <div className="screen-body">
+          <ViewTitle key="dudas" docTitle="Dudas" className="q">
+            ¿Qué duda tiene?
+          </ViewTitle>
+          <div className="screen-actions">
+            {GLOSSARY.map((item, index) => (
+              <button key={item.question} type="button" className="pick" onClick={() => setDoubt(index)}>
+                {item.question}
+              </button>
+            ))}
+          </div>
+        </div>
+        <button type="button" className="link-quiet" onClick={() => setDoubt(null)}>
+          Volver a la guía
+        </button>
+      </>
+    );
+  }
+
+  if (typeof doubt === 'number') {
+    const item = GLOSSARY[doubt];
+    return (
+      <>
+        <div className="screen-body">
+          <ViewTitle key={`duda-${doubt}`} docTitle={`Duda ${doubt + 1}`} className="q">
+            {item.question}
+          </ViewTitle>
+          <p className="lead">{item.answer}</p>
+          <ListenButton id="duda" texts={[item.answer]} label="Escuchar" className="link-quiet" />
+        </div>
+        <div className="screen-actions">
+          <button type="button" className="yes" onClick={() => setDoubt(null)}>
+            Entendí
+          </button>
+          <button type="button" className="link-quiet" onClick={() => setDoubt('lista')}>
+            Tengo otra duda
+          </button>
+        </div>
+      </>
+    );
+  }
+
+  const storeLink = (label: string, className: string) => (
+    <a className={className} href={guide.url} target="_blank" rel="noopener noreferrer" onClick={onLeave}>
+      {label} {guide.domain}
       <span className="sr-only"> (se abre en una pestaña nueva)</span>
     </a>
   );
-
-  let body = null;
+  const doubtLink = (
+    <button type="button" className="link-quiet" onClick={() => setDoubt('lista')}>
+      Dudas
+    </button>
+  );
 
   if (step === 'antes' || step === 'carro' || step === 'despacho' || step === 'pago') {
     const text = STEP_TEXT[step];
     const spoken = [text.instruction, ...(text.detail ? [text.detail] : [])];
-    body = (
+    return (
       <>
-        <section className="card where" aria-labelledby="paso-titulo">
-          <h2 id="paso-titulo" tabIndex={-1} data-step-title>
-            {text.title}
-          </h2>
-          <p className="lead">{text.instruction}</p>
-          {text.detail && <p>{text.detail}</p>}
+        <div className="screen-body">
+          <ViewTitle docTitle="Guía para comprar" className="q">
+            {step === 'antes' ? `Vamos a ${guide.store}` : text.title}
+          </ViewTitle>
+          <p className="lead" data-step-title>
+            {text.instruction}{' '}
+            <ListenButton id={`guia-${step}`} texts={spoken} label="Escuchar" stopLabel="Detener" className="link-inline" />
+          </p>
+          {step === 'antes' && <p className="elder-hint optional">Modelo: {guide.title}</p>}
+          {text.detail && <p className={step === 'antes' ? 'elder-hint' : 'elder-hint optional'}>{text.detail}</p>}
           {step === 'pago' && (
-            <p className="mic-state mic-state--off">
-              <span aria-hidden="true">🔇</span>
-              El micrófono está apagado mientras usted paga.
+            <p className="elder-hint">
+              <strong>Micrófono apagado.</strong> Si el total es mucho, puede{' '}
+              <button type="button" className="link-inline" onClick={onCompare}>
+                comparar de nuevo
+              </button>
+              .
             </p>
           )}
-          <ListenButton id={`guia-${step}`} texts={spoken} label="Escuchar este paso" className="btn btn--secondary btn--wide" />
-        </section>
+        </div>
 
-        <div className="btn-stack">
+        <div className="screen-actions">
           {step === 'antes' ? (
             <>
-              {storeLink('Abrir la tienda')}
-              <button type="button" className="btn btn--secondary btn--wide" onClick={onPractice}>
-                Practicar primero en la tienda de prueba
+              {storeLink('Abrir', 'yes')}
+              <button type="button" className="no" onClick={onPractice}>
+                Practicar primero
               </button>
             </>
           ) : (
             <>
-              <button type="button" className="btn btn--wide btn--big" onClick={() => onStep(nextStep(step))}>
+              <button type="button" className="yes" onClick={() => onStep(nextStep(step))}>
                 {step === 'pago' ? 'Ya pasé por el pago' : 'Listo, ¿qué sigue?'}
               </button>
-              <button type="button" className="btn btn--secondary btn--wide" onClick={() => onStep('volver')}>
-                Estoy en otra parte
-              </button>
-              {step === 'pago' && (
-                <button type="button" className="btn btn--secondary btn--wide" onClick={onCompare}>
-                  El total es mucho: volver a comparar
-                </button>
-              )}
+              {step !== 'pago' && storeLink('Volver a', 'no')}
             </>
           )}
+          <div className="quiet-row">
+            {doubtLink}
+            {step !== 'antes' && (
+              <button type="button" className="link-quiet" onClick={() => onStep('volver')}>
+                Otro paso
+              </button>
+            )}
+          </div>
         </div>
       </>
     );
-  } else if (step === 'volver') {
-    body = (
-      <section aria-labelledby="paso-titulo" className="stack">
-        <h2 id="paso-titulo" tabIndex={-1} data-step-title>
-          ¿En qué parte quedó?
-        </h2>
-        <p>Cuéntenos dónde va en la tienda. Le damos un paso a la vez.</p>
-        <div className="btn-stack">
-          <button type="button" className="btn btn--wide" onClick={() => onStep('carro')}>
-            En el carro
-          </button>
-          <button type="button" className="btn btn--wide" onClick={() => onStep('despacho')}>
-            En el despacho
-          </button>
-          <button type="button" className="btn btn--wide" onClick={() => onStep('pago')}>
-            En el pago
-          </button>
-          <button type="button" className="btn btn--secondary btn--wide" onClick={() => onStep('despues')}>
-            Ya pasé por el pago
-          </button>
-          <button type="button" className="btn btn--secondary btn--wide" onClick={() => onStep('antes')}>
+  }
+
+  if (step === 'volver') {
+    return (
+      <>
+        <div className="screen-body">
+          <ViewTitle docTitle="Guía para comprar" className="q">
+            ¿En qué parte quedó?
+          </ViewTitle>
+          <div className="screen-actions">
+            <button type="button" className="pick" onClick={() => onStep('carro')}>
+              En el carro
+            </button>
+            <button type="button" className="pick" onClick={() => onStep('despacho')}>
+              En el despacho
+            </button>
+            <button type="button" className="pick" onClick={() => onStep('pago')}>
+              En el pago
+            </button>
+            <button type="button" className="pick" onClick={() => onStep('despues')}>
+              Ya pasé por el pago
+            </button>
+          </div>
+        </div>
+        <div className="quiet-row">
+          <button type="button" className="link-quiet" onClick={() => onStep('antes')}>
             Todavía no abro la tienda
           </button>
-          <button type="button" className="btn btn--secondary btn--wide" onClick={() => onDeclare('dejo-la-compra')}>
+          <button type="button" className="link-quiet" onClick={() => onDeclare('dejo-la-compra')}>
             Dejé la compra
           </button>
         </div>
-      </section>
-    );
-  } else if (step === 'despues') {
-    body = (
-      <section aria-labelledby="paso-titulo" className="stack">
-        <h2 id="paso-titulo" tabIndex={-1} data-step-title>
-          ¿Cómo le fue con el pago?
-        </h2>
-        <div className="btn-stack">
-          <button type="button" className="btn btn--wide btn--big" onClick={() => onDeclare('vio-confirmacion')}>
-            Vi la confirmación
-          </button>
-          <button type="button" className="btn btn--secondary btn--wide btn--big" onClick={() => onDeclare('pendiente')}>
-            Quedó pendiente
-          </button>
-          <button type="button" className="btn btn--secondary btn--wide btn--big" onClick={() => onDeclare('necesita-ayuda')}>
-            Necesito ayuda
-          </button>
-        </div>
-      </section>
-    );
-  } else {
-    const advice = guide.declared ? DECLARED_ADVICE[guide.declared] : '';
-    body = (
-      <section aria-labelledby="paso-titulo" className="stack">
-        <h2 id="paso-titulo" tabIndex={-1} data-step-title>
-          {guide.declared === 'vio-confirmacion' ? 'Usted nos informó que la compra quedó hecha' : 'Qué hacer ahora'}
-        </h2>
-        <p className="notice">{advice}</p>
-        <p className="soft">
-          Esta página no ve la tienda: anotamos lo que usted nos cuenta. La confirmación real es la que le da la
-          tienda.
-        </p>
-        <div className="btn-stack">
-          {guide.declared !== 'vio-confirmacion' && guide.declared !== 'dejo-la-compra' && (
-            <button type="button" className="btn btn--secondary btn--wide" onClick={() => onStep('volver')}>
-              Seguir con la guía
-            </button>
-          )}
-          <button type="button" className="btn btn--wide" onClick={onFinish}>
-            Terminar y buscar otro producto
-          </button>
-        </div>
-      </section>
+      </>
     );
   }
 
+  if (step === 'despues') {
+    return (
+      <>
+        <div className="screen-body">
+          <ViewTitle docTitle="Guía para comprar" className="q">
+            ¿Cómo le fue con el pago?
+          </ViewTitle>
+        </div>
+        <div className="screen-actions">
+          <button type="button" className="yes" onClick={() => onDeclare('vio-confirmacion')}>
+            Vi la confirmación
+          </button>
+          <button type="button" className="no" onClick={() => onDeclare('pendiente')}>
+            Quedó pendiente
+          </button>
+          <button type="button" className="no" onClick={() => onDeclare('necesita-ayuda')}>
+            Necesito ayuda
+          </button>
+        </div>
+      </>
+    );
+  }
+
+  const advice = guide.declared ? DECLARED_ADVICE[guide.declared] : '';
   return (
     <>
-      <ViewTitle docTitle="Guía para comprar">Guía para comprar</ViewTitle>
-      <p>
-        <strong>{guide.title}</strong>, en {guide.store}. Precio revisado: {formatPrice(guide.price)}, más el despacho.
-      </p>
-
-      {body}
-
-      {step !== 'antes' && step !== 'fin' && (
-        <a className="btn btn--secondary btn--wide" href={guide.url} target="_blank" rel="noopener noreferrer" onClick={onLeave}>
-          Volver a la tienda: {guide.domain}
-          <span className="sr-only"> (se abre en una pestaña nueva)</span>
-        </a>
-      )}
-
-      <section aria-labelledby="dudas-titulo" className="section">
-        <h2 id="dudas-titulo">Dudas frecuentes</h2>
-        {GLOSSARY.map((item) => (
-          <details key={item.question} className="assistant__more">
-            <summary>{item.question}</summary>
-            <p>{item.answer}</p>
-          </details>
-        ))}
-      </section>
-
-      <p className="soft">
-        Usted paga en la tienda, con un medio que ya tenga. Esta página no cobra, no guarda tarjetas y no ve la
-        pantalla de la tienda. Guía general, revisada el {GUIDE_REVIEWED}: no es la guía de una tienda en particular.
-      </p>
-      <button type="button" className="btn btn--secondary btn--wide" onClick={onFinish} data-focus-fallback>
-        Cerrar la guía
-      </button>
+      <div className="screen-body">
+        <ViewTitle docTitle="Guía para comprar" className="q">
+          {guide.declared === 'vio-confirmacion' ? 'Listo' : 'Qué hacer ahora'}
+        </ViewTitle>
+        <p className="lead">{advice}</p>
+        <p className="elder-hint optional">Anotamos lo que usted nos cuenta. La confirmación real es la que le da la tienda.</p>
+      </div>
+      <div className="screen-actions">
+        <button type="button" className="yes" onClick={onFinish}>
+          Buscar otro producto
+        </button>
+        {guide.declared !== 'vio-confirmacion' && guide.declared !== 'dejo-la-compra' && (
+          <button type="button" className="no" onClick={() => onStep('volver')}>
+            Seguir con la guía
+          </button>
+        )}
+      </div>
     </>
   );
 }

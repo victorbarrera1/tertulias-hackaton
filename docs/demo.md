@@ -18,16 +18,15 @@ desarrollo no tiene micrófono. **Pruébela antes que nada.**
 
 | Paso | Qué tocar o decir | Qué se ve |
 |---|---|---|
-| 1 | Abrir la página. | Un círculo grande con un micrófono, «Toque para hablar», y el enlace «Prefiero escribir». |
-| 2 | Tocar **el micrófono**. | «Permita el micrófono» y después «Conectando…». No hay aviso intermedio. |
-| 3 | Tocar **«Permitir»** en el aviso del navegador (solo la primera vez). | Arriba: «Escuchando. El micrófono está encendido.» Javiera saluda: «¿Qué le gustaría buscar?». |
-| 3b | Preguntar: **«¿Qué tienen?»**. | Javiera nombra las 5 categorías. La pantalla no cambia. |
-| 4 | Decir: **«Ando buscando un hervidor barato»**. | La pantalla cambia sola a las 3 opciones. Javiera dice la más barata y por qué conviene. |
-| 5 | Decir: **«La primera, y guíeme para pagar»**. | Javiera lee el resumen y abre la guía para comprar, con el primer paso. |
-| 5b | Tocar **«Practicar primero en la tienda de prueba»**. | La tienda de prueba del equipo: carro, despacho, total y un pago de prueba. En el pago, el micrófono se apaga. |
-| 5c | Tocar **«Confirmar el pago de prueba»** y después **«Terminar la práctica»**. | El comprobante de prueba. Vuelve a la guía. |
-| 6 | Mostrar el botón **«Abrir la tienda»** y tocarlo. | Se abre la página real de la tienda en otra pestaña. La conversación termina sola y el micrófono se apaga. |
-| 7 | Volver, tocar **«Inicio»**, **«Prefiero escribir»**, escribir **«hervidor»** y tocar **«Buscar»**. | La misma comparación, sin voz y sin enviar nada fuera del aparato. |
+| 1 | Abrir la página. | Un círculo grande con un micrófono y «Toque para hablar». Nada más: no hay que deslizar. |
+| 2 | Tocar **el micrófono** y, la primera vez, **«Permitir»**. | «Permita el micrófono», «Conectando…» y Javiera saluda. |
+| 3 | Preguntar: **«¿Qué tienen?»**. | Javiera nombra las 5 categorías. La pantalla no cambia. |
+| 4 | Decir: **«Un tostador. Tengo veinte lucas»**. | Una sola opción en pantalla: la tienda, el precio grande y por qué mirarla. Javiera dice que hay un empate y que falta el despacho. |
+| 5 | Decir: **«La de Falabella, y guíeme para pagar»**. | La guía: «Vamos a Falabella», un paso y el botón «Abrir falabella.com». |
+| 6 | Tocar **«Practicar primero»**. | La tienda de prueba, un paso por pantalla: carro, despacho, pago. En el pago, el micrófono se apaga. |
+| 7 | Tocar **«Confirmar el pago de prueba»** y **«Terminar la práctica»**. | El comprobante de prueba. Vuelve a la guía. |
+| 8 | Tocar **«Abrir falabella.com»**. | Se abre la tienda real en otra pestaña. La conversación termina sola. Al volver: «¿En qué parte quedó?». |
+| 9 | Sin voz: **«Inicio»**, **«Prefiero escribir»**, escribir **«hervidor»** y **«Buscar»**. | El mismo recorrido, tocando, sin enviar nada fuera del aparato. |
 
 Frases que también sirven: «¿Cuánto cuesta una estufa?», «Busco audífonos», «Tengo 20 lucas para un
 hervidor». Si se le dice un RUT, Javiera responde «No necesito ese dato».

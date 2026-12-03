@@ -1926,3 +1926,343 @@ div.mic-ring {
     text-align: left;
   }
 }
+
+/* ==========================================================================
+   Una pantalla, una cosa: cada vista cabe entera, sin deslizar.
+   Arriba, dos botones discretos. Al centro, la pregunta. Abajo, los botones grandes.
+   Con zoom o letra grande la página sí se puede deslizar: no se fija overflow.
+   ========================================================================== */
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.4rem, 1.6vh, 0.9rem);
+  width: 100%;
+  max-width: 30rem;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: max(0.7rem, env(safe-area-inset-top)) max(0.8rem, env(safe-area-inset-right))
+    max(0.7rem, env(safe-area-inset-bottom)) max(0.8rem, env(safe-area-inset-left));
+}
+
+.screen--cover {
+  text-align: center;
+}
+
+/* La hoja del equipo es un formulario largo: se desliza. No es para la persona mayor. */
+.screen--long {
+  max-width: var(--content);
+}
+
+.screen-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.screen-top__right {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.quiet-btn--mic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--tap);
+  padding: 0;
+  color: var(--c-on-brand);
+  background: var(--c-brand);
+  border-color: var(--c-brand);
+}
+
+.screen-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.6vh, 0.9rem);
+  min-height: 0;
+}
+
+.screen-actions {
+  display: grid;
+  flex: none;
+  gap: clamp(0.4rem, 1.4vh, 0.7rem);
+}
+
+.q {
+  margin: 0;
+  font-size: clamp(1.5rem, 7.5vw, 2rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.brand {
+  margin: 0;
+  font-size: 1.4rem;
+  text-align: center;
+}
+
+.screen .lead,
+.screen p {
+  margin: 0;
+}
+
+/* Tarjeta de una opción: la tienda y el precio, bien grandes. */
+.big-card {
+  display: grid;
+  gap: 0.2rem;
+  padding: clamp(0.7rem, 2.4vh, 1.2rem) 1rem;
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  border-radius: 1.6rem;
+}
+
+.big-card__what {
+  overflow: hidden;
+  color: var(--c-text-soft);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.big-card__store {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.big-price {
+  font-size: clamp(2.4rem, 14vw, 3.4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.big-card__note {
+  color: var(--c-text-soft);
+}
+
+.chip {
+  justify-self: start;
+  align-self: flex-start;
+  padding: 0.3rem 0.8rem;
+  font-weight: 700;
+  color: var(--c-ok-text);
+  background: var(--c-ok-bg);
+  border-radius: 1rem;
+}
+
+.chip--warn {
+  color: var(--c-strip-text);
+  background: var(--c-strip-bg);
+}
+
+/* Botón de una lista corta de elecciones. */
+.pick {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 0.4rem 1rem;
+  font: inherit;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--c-text);
+  text-align: left;
+  background: var(--c-surface);
+  border: 2px solid var(--c-border);
+  border-radius: 1.2rem;
+  cursor: pointer;
+}
+
+.quiet-row {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 0.4rem;
+}
+
+.quiet-row .link-quiet {
+  padding: 0 0.6rem;
+}
+
+.link-inline {
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--c-brand);
+  text-decoration: underline;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.input--big {
+  min-height: 4rem;
+  font-size: 1.2rem;
+  border-radius: 1.2rem;
+}
+
+.total-line {
+  font-size: 1.2rem;
+}
+
+.screen .yes {
+  min-height: clamp(3.6rem, 11vh, 5rem);
+  font-size: clamp(1.25rem, 6vw, 1.6rem);
+}
+
+.screen .no {
+  min-height: clamp(3.4rem, 9vh, 4.2rem);
+  font-size: clamp(1.1rem, 5.2vw, 1.3rem);
+}
+
+.screen .choice {
+  padding: 0.5rem 0.8rem;
+}
+
+.elder-bar__write {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.elder-bar__write .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.elder-bar__said {
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.elder-bar {
+  position: static;
+  flex: none;
+}
+
+.yes__small {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+/* En teléfonos bajos se omite el detalle secundario y todo se aprieta: lo esencial sigue a la vista.
+   Ojo: en una media query, 1rem son 16 px. */
+@media (max-height: 44rem) {
+  .optional {
+    display: none;
+  }
+
+  .screen .lead {
+    font-size: 1rem;
+  }
+
+  .screen .yes {
+    min-height: 3.2rem;
+  }
+
+  .screen .no {
+    min-height: var(--tap);
+  }
+}
+
+/* En los teléfonos más bajos (cerca de 570 px de alto) se omite una línea más. */
+@media (max-height: 37rem) {
+  .optional-xs {
+    display: none;
+  }
+}
+
+/* Por escrito, la barra lleva además el recuadro para escribir: la frase de Javiera va en una línea. */
+.elder-bar__said--one {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.elder-bar {
+  padding: 0.4rem 0.6rem;
+}
+
+.elder .search {
+  gap: 0.3rem;
+}
+
+.elder .field {
+  margin-bottom: 0;
+}
+
+/* ---- Con Javiera conversando ---- */
+
+.elder-top {
+  flex: none;
+  gap: 0.5rem;
+}
+
+/* Mientras conversa, el círculo es más chico: deja espacio a lo que Javiera dice. */
+.elder > .elder-center .mic-ring {
+  width: min(8rem, 40vw, 18vh);
+}
+
+.elder-said {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+}
+
+.elder-heard {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+/* Con la barra de Javiera arriba, la pantalla de abajo se aprieta: la frase de Javiera hace de
+   título (el título sigue ahí para el lector de pantalla) y se omite el detalle secundario. */
+.elder-bar ~ .screen-body .q {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.elder-bar ~ .screen-body .optional,
+.elder-bar ~ .screen-actions .optional-xs,
+.elder-bar ~ .screen-body .big-card__what {
+  display: none;
+}
+
+@media (max-height: 44rem) {
+  .elder-sub {
+    font-size: 1rem;
+  }
+}
+
+/* Con Javiera activa, ella dice el detalle: en pantalla queda lo esencial y los botones grandes. */
+.elder-bar ~ .screen-body .elder-hint,
+.elder-bar ~ .screen-body .bar-hide,
+.elder-bar ~ .screen-actions .quiet-row {
+  display: none;
+}
+
+.elder-bar ~ .screen-body .chip {
+  padding: 0.2rem 0.7rem;
+}
+
+/* En el teléfono más bajo, con Javiera activa, la razón de la opción la dice ella. */
+@media (max-height: 37rem) {
+  .elder-bar ~ .screen-body .chip {
+    display: none;
+  }
+}

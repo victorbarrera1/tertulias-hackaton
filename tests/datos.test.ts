@@ -74,7 +74,7 @@ describe('textos fijos (src/data/ui-texts.json)', () => {
   const texts = allStrings(uiTexts);
 
   it('no hay textos vacíos', () => {
-    expect(texts.length).toBeGreaterThan(20);
+    expect(texts.length).toBeGreaterThan(12);
     for (const text of texts) expect(text.trim().length).toBeGreaterThan(5);
   });
 

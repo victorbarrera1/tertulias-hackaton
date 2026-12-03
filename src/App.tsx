@@ -1,16 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { Comparison } from './components/Comparison.tsx';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
-import { GoToStore } from './components/GoToStore.tsx';
 import { HelpDialog } from './components/HelpDialog.tsx';
 import { Home } from './components/Home.tsx';
 import { MicIcon } from './components/MicIcon.tsx';
+import { OfferScreen } from './components/OfferScreen.tsx';
 import { Privacy } from './components/Privacy.tsx';
 import { PurchaseGuide } from './components/PurchaseGuide.tsx';
 import { TestSheet, type TestStart } from './components/TestSheet.tsx';
 import { TestStore, type TestStoreStep } from './components/TestStore.tsx';
 import { VoiceBoundary } from './components/VoiceBoundary.tsx';
-import { APP_NAME, findProduct, products, snapshot, stores, uiTexts } from './data/index.ts';
+import { findProduct, products, snapshot, stores } from './data/index.ts';
 import { durationText } from './lib/attempts.ts';
 import { cheapestIds, rankOffers } from './lib/compare.ts';
 import { guideContext, micMustBeOff, startGuide, toRecord, type GuideState, type PurchaseRecord } from './lib/guide.ts';
@@ -21,7 +20,7 @@ import { VoiceAutoContext } from './lib/useSpeech.ts';
 import type { ToolEffect } from './lib/voiceTools.ts';
 import type { Attempt, CatalogProduct, Screen } from './types.ts';
 
-// La asistente de voz se carga solo cuando la persona acepta usarla.
+// La asistente de voz se carga solo cuando la persona la pide.
 const VoiceAssistant = lazy(() => import('./components/VoiceAssistant.tsx'));
 
 /** «?equipo» muestra la entrada a la hoja de prueba. La portada de las personas no la trae. */
@@ -37,6 +36,16 @@ const catalog = { products, stores, capturedAt: snapshot.capturedAt };
 
 /** Tiempo para que la asistente termine de decir la instrucción del pago antes de apagar el micrófono. */
 const VOICE_END_DELAY_MS = 15_000;
+
+/** ¿La compra guiada es de una de las opciones de menor precio? Con empate, todas cuentan. */
+function guideIsCheapest(guide: GuideState): boolean {
+  for (const product of products) {
+    const ranked = rankOffers(product, stores);
+    const match = ranked.find((item) => item.url === guide.url);
+    if (match) return cheapestIds(ranked).includes(match.id);
+  }
+  return false;
+}
 
 /** Intento de la prueba que está en curso. */
 interface TestRun extends TestStart {
@@ -66,6 +75,7 @@ export default function App() {
   // Si había una compra guiada sin terminar, la página abre en la guía.
   const [screen, setScreen] = useState<Screen>(initial.guide && initial.guide.step !== 'fin' ? 'guia' : 'inicio');
   const [productId, setProductId] = useState<string | null>(null);
+  /** La opción que se muestra. Si no hay, la primera. */
   const [offerId, setOfferId] = useState<string | null>(null);
   const [writing, setWriting] = useState(false);
   const [matches, setMatches] = useState<CatalogProduct[]>([]);
@@ -76,12 +86,14 @@ export default function App() {
   const [budget, setBudget] = useState<number | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
-  /** La persona aceptó hablar o escribir con la asistente. Vale solo hasta que termina. */
+  /** La persona está hablando o escribiendo con la agente. Vale solo hasta que termina. */
   const [voice, setVoice] = useState<null | 'voz' | 'texto'>(null);
   const [run, setRun] = useState<TestRun | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const runRef = useRef<TestRun | null>(null);
   runRef.current = run;
+  /** Última guía abierta. Evita que otra herramienta de la asistente la tape en el mismo turno. */
+  const guideOpened = useRef<{ offerId: string; at: number } | null>(null);
 
   useEffect(() => {
     saveState({ voiceAuto, attempts, guide, purchases });
@@ -122,11 +134,9 @@ export default function App() {
 
   const product = findProduct(productId);
   const offers = product ? rankOffers(product, stores) : [];
-  const offer = offers.find((item) => item.id === offerId);
 
-  // Si falta el producto o la oferta, se muestra la pantalla anterior que sí tiene datos.
-  let shown: Screen = screen;
-  if (shown === 'tienda' && !offer) shown = 'comparacion';
+  // Si falta algún dato de una pantalla, se muestra la anterior que sí lo tiene.
+  let shown: Screen = screen === 'tienda' ? 'comparacion' : screen;
   if (shown === 'comparacion' && (!product || offers.length === 0)) shown = 'inicio';
   if (shown === 'prueba' && !teamEntry) shown = 'inicio';
   if (shown === 'tienda-prueba' && !practice) shown = guide ? 'guia' : 'inicio';
@@ -146,6 +156,7 @@ export default function App() {
   const goHome = () => {
     clearSearch();
     setPendingBudget(null);
+    setWriting(false);
     go('inicio');
   };
 
@@ -179,11 +190,6 @@ export default function App() {
     }
   };
 
-  const chooseOffer = (id: string) => {
-    setOfferId(id);
-    go('tienda');
-  };
-
   const finishRun = (completed: boolean, choseCheapest: boolean) => {
     const current = runRef.current;
     if (!current) return;
@@ -213,8 +219,35 @@ export default function App() {
     setElapsed(0);
     setProductId(null);
     setOfferId(null);
-    setWriting(false);
     setVoice(null);
+    setGuide(null);
+    goHome();
+  };
+
+  // ----- Guía para comprar -----
+  const openGuide = (forProduct: CatalogProduct, offerIdToGuide: string, step?: GuideState['step']) => {
+    const chosen = rankOffers(forProduct, stores).find((item) => item.id === offerIdToGuide);
+    if (!chosen) return;
+    guideOpened.current = { offerId: offerIdToGuide, at: Date.now() };
+    const fresh = startGuide(forProduct, chosen);
+    // Si la guía de esta misma compra ya estaba abierta, se conserva lo anotado.
+    const base = guide && guide.url === fresh.url ? guide : fresh;
+    setGuide({ ...base, step: step ?? base.step });
+    go('guia');
+  };
+
+  const openPractice = (item: string, price: number) => {
+    setPractice({ item, price });
+    setStoreStep('producto');
+    go('tienda-prueba');
+  };
+
+  const record = (entry: PurchaseRecord) => setPurchases((list) => [...list, entry]);
+
+  const closeGuide = () => {
+    // Si la persona salió a la tienda y no informó nada, igual queda anotado el clic.
+    if (guide && guide.declared === null && guide.clickedOut) record(toRecord(guide));
+    setGuide(null);
     goHome();
   };
 
@@ -223,13 +256,13 @@ export default function App() {
     if (effect.kind === 'product') {
       openProduct(effect.productId);
     } else if (effect.kind === 'offer') {
-      // Si la asistente acaba de abrir la guía de esta misma oferta, el resumen no la tapa.
+      // Si la asistente acaba de abrir la guía de esta misma oferta, la opción no la tapa.
       const opened = guideOpened.current;
       if (opened && opened.offerId === effect.offerId && Date.now() - opened.at < 20_000) return;
       setProductId(effect.productId);
       setOfferId(effect.offerId);
       clearSearch();
-      go('tienda');
+      go('comparacion');
     } else if (effect.kind === 'guide' || effect.kind === 'practice') {
       const target = findProduct(effect.productId);
       const chosen = target ? rankOffers(target, stores).find((item) => item.id === effect.offerId) : undefined;
@@ -257,40 +290,12 @@ export default function App() {
     setVoice('voz');
   };
 
-  // ----- Guía para comprar -----
-  /** Última guía abierta. Evita que otra herramienta de la asistente la tape en el mismo turno. */
-  const guideOpened = useRef<{ offerId: string; at: number } | null>(null);
-
-  const openGuide = (forProduct: CatalogProduct, offerIdToGuide: string, step?: GuideState['step']) => {
-    const chosen = rankOffers(forProduct, stores).find((item) => item.id === offerIdToGuide);
-    if (!chosen) return;
-    guideOpened.current = { offerId: offerIdToGuide, at: Date.now() };
-    const fresh = startGuide(forProduct, chosen);
-    // Si la guía de esta misma compra ya estaba abierta, se conserva lo anotado.
-    const base = guide && guide.url === fresh.url ? guide : fresh;
-    setGuide({ ...base, step: step ?? base.step });
-    go('guia');
-  };
-
-  const openPractice = (item: string, price: number) => {
-    setPractice({ item, price });
-    setStoreStep('producto');
-    go('tienda-prueba');
-  };
-
-  const record = (entry: PurchaseRecord) => setPurchases((list) => [...list, entry]);
-
-  const closeGuide = () => {
-    // Si la persona salió a la tienda y no informó nada, igual queda anotado el clic.
-    if (guide && guide.declared === null && guide.clickedOut) record(toRecord(guide));
-    setGuide(null);
-    goHome();
-  };
-
   /** Buscar escribiendo, sin Javiera. Funciona siempre, también si la voz falla. */
   const writeLocally = () => {
     setVoice(null);
+    clearSearch();
     setWriting(true);
+    setFocusSearch((value) => value + 1);
     go('inicio');
   };
 
@@ -310,7 +315,9 @@ export default function App() {
 
   // En el pago, el micrófono queda apagado: la persona escribe tarjeta, claves o códigos.
   const payingNow = (shown === 'guia' && guide !== null && micMustBeOff(guide.step)) || (shown === 'tienda-prueba' && storeStep === 'pago');
-  const cover = shown === 'inicio' && (!writing || voice !== null);
+  const cover = shown === 'inicio' && !writing;
+  /** Con la agente activa en el inicio, la conversación ocupa toda la pantalla. */
+  const voiceFull = voice !== null && shown === 'inicio';
 
   return (
     // Con la asistente activa, la página no lee sola: hablarían dos voces a la vez.
@@ -347,24 +354,13 @@ export default function App() {
         </div>
       )}
 
-      {shown !== 'inicio' && (
-        <header className="store-header">
-          <p className="store-logo">{APP_NAME}</p>
-          <div className="topbar__actions">
-            <button type="button" className="btn btn--on-dark" onClick={goHome}>
-              Inicio
-            </button>
-          </div>
-        </header>
-      )}
-
-      <main id="contenido" tabIndex={-1} className={cover ? 'page stack page--cover' : 'page stack'}>
+      {/* Cada pantalla cabe entera, sin deslizar. La hoja del equipo es la única excepción. */}
+      <main id="contenido" tabIndex={-1} className={shown === 'prueba' ? 'screen screen--long' : cover ? 'screen screen--cover' : 'screen'}>
         {voice !== null && (
           <VoiceBoundary onClose={() => setVoice(null)}>
             <Suspense
               fallback={
-                <p className="mic-state mic-state--off" role="status">
-                  <span aria-hidden="true">⏳</span>
+                <p className="chip chip--warn" role="status">
                   Cargando a Javiera… El micrófono está apagado.
                 </p>
               }
@@ -375,10 +371,11 @@ export default function App() {
                 textOnly={voice === 'texto'}
                 onEffect={applyEffect}
                 context={voiceContext}
-                compact={shown !== 'inicio'}
+                compact={!voiceFull}
                 onMicBlocked={() => {
                   setVoice(null);
                   setMicBlocked(true);
+                  clearSearch();
                   setWriting(true);
                   setFocusSearch((value) => value + 1);
                   go('inicio');
@@ -390,60 +387,64 @@ export default function App() {
           </VoiceBoundary>
         )}
 
-        {shown === 'inicio' && (
+        {voice === null && shown !== 'inicio' && shown !== 'prueba' && (
+          <div className="screen-top">
+            <button type="button" className="quiet-btn" onClick={goHome}>
+              Inicio
+            </button>
+            <div className="screen-top__right">
+              {!payingNow && (
+                <button type="button" className="quiet-btn quiet-btn--mic" onClick={askToTalk} aria-label="Hablar con Javiera">
+                  <MicIcon size={28} />
+                </button>
+              )}
+              <button type="button" className="quiet-btn" onClick={openHelp}>
+                Ayuda
+              </button>
+            </div>
+          </div>
+        )}
+
+        {shown === 'inicio' && !voiceFull && (
           <Home
             products={products}
-            capturedAt={snapshot.capturedAt}
             matches={matches}
             notFound={notFound}
             showCatalog={showCatalog}
             writing={writing}
-            voiceActive={voice !== null}
             micBlocked={micBlocked}
             focusSearch={focusSearch}
+            teamEntry={teamEntry}
             onTalk={askToTalk}
             onWrite={() => setWriting(true)}
+            onCover={goHome}
             onSearch={search}
             onShowCatalog={() => {
               clearSearch();
               setShowCatalog(true);
             }}
+            onHideCatalog={clearSearch}
             onPick={(id) => openProduct(id, pendingBudget)}
             onChat={() => {
               stopSpeaking();
               setVoice('texto');
             }}
+            onHelp={openHelp}
+            onPrivacy={() => go('privacidad')}
+            onTeam={() => go('prueba')}
           />
         )}
 
         {shown === 'comparacion' && product && (
-          <Comparison
-            key={product.id}
+          <OfferScreen
+            key={`${product.id}-${offerId ?? 'primera'}`}
             product={product}
             offers={offers}
+            offerId={offerId}
             capturedAt={snapshot.capturedAt}
-            shippingNote={snapshot.shippingNote}
             budget={budget}
-            onChoose={chooseOffer}
-            onBack={goHome}
-          />
-        )}
-
-        {shown === 'tienda' && product && offer && (
-          <GoToStore
-            key={offer.id}
-            product={product}
-            offer={offer}
-            onLeave={() => {
-              // Con empate, cualquiera de las opciones empatadas es «la de menor precio».
-              finishRun(true, cheapestIds(offers).includes(offer.id));
-              // Al salir a la tienda, la conversación termina y el micrófono se libera.
-              setVoice(null);
-            }}
-            onShare={() => setVoice(null)}
-            onGuide={() => openGuide(product, offer.id)}
-            onBack={() => go('comparacion')}
-            onHome={goHome}
+            onWant={(id) => openGuide(product, id)}
+            onShow={setOfferId}
           />
         )}
 
@@ -458,6 +459,8 @@ export default function App() {
               setGuide({ ...guide, step });
             }}
             onLeave={() => {
+              // Con empate, cualquiera de las opciones empatadas es «la de menor precio».
+              finishRun(true, guideIsCheapest(guide));
               // Al salir a la tienda, la conversación termina. Al volver, se pregunta dónde quedó.
               setVoice(null);
               setGuide({ ...guide, clickedOut: true, step: guide.step === 'antes' ? 'volver' : guide.step });
@@ -468,7 +471,10 @@ export default function App() {
               record(toRecord(updated));
             }}
             onPractice={() => openPractice(guide.product, guide.price)}
-            onCompare={() => go('comparacion')}
+            onCompare={() => {
+              setGuide(null);
+              go('comparacion');
+            }}
             onFinish={closeGuide}
           />
         )}
@@ -506,35 +512,15 @@ export default function App() {
         {shown === 'privacidad' && <Privacy onClear={clearAll} onBack={goHome} />}
 
         {shown === 'prueba' && (
-          <TestSheet attempts={attempts} purchases={purchases} onStart={startRun} onClear={() => setConfirmClear(true)} onBack={goHome} />
-        )}
-
-        {voice === null && !payingNow && (shown === 'comparacion' || shown === 'tienda' || shown === 'guia' || shown === 'tienda-prueba') && (
-          <button type="button" className="talk-btn" onClick={askToTalk}>
-            <MicIcon size={28} />
-            Hablar con Javiera
-          </button>
+          <TestSheet
+            attempts={attempts}
+            purchases={purchases}
+            onStart={startRun}
+            onClear={() => setConfirmClear(true)}
+            onBack={goHome}
+          />
         )}
       </main>
-
-      <footer className="site-footer">
-        <div className="btn-row">
-          <button type="button" className="btn btn--secondary" onClick={openHelp}>
-            Ayuda
-          </button>
-          <button type="button" className="btn btn--secondary" onClick={() => go('privacidad')}>
-            Privacidad
-          </button>
-          {teamEntry && (
-            <button type="button" className="btn btn--secondary" onClick={() => go('prueba')}>
-              Hoja de prueba (equipo)
-            </button>
-          )}
-        </div>
-        <p>{uiTexts.ai}</p>
-        <p>Usted decide y usted paga, en la tienda. Esta página no cobra ni pide sus datos.</p>
-        <p className="soft">Prototipo del equipo «hola mundo», Hackathon Tertulias 2026. No tiene alianzas con las tiendas.</p>
-      </footer>
 
       {helpOpen && <HelpDialog screen={shown} onClose={() => setHelpOpen(false)} />}
 

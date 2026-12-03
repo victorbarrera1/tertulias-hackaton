@@ -71,8 +71,7 @@ export const STEP_TEXT: Record<'antes' | 'carro' | 'despacho' | 'pago', StepText
   antes: {
     title: 'Antes de abrir la tienda',
     instruction: 'Al abrir la tienda, revise que sea el modelo que eligió. Después busque cómo agregarlo al carro.',
-    detail:
-      'La tienda se abre en otra pestaña. Para volver aquí, busque la pestaña que dice Dónde Conviene. Aquí queda guardado dónde va.',
+    detail: 'La tienda se abre en otra pestaña. Para volver aquí, busque la pestaña Dónde Conviene.',
   },
   carro: {
     title: 'En el carro',
@@ -129,11 +128,7 @@ export const DECLARED_ADVICE: Record<Declared, string> = {
 export const GLOSSARY: { question: string; answer: string }[] = [
   {
     question: '¿Qué es retiro en tienda?',
-    answer: 'Usted compra por internet y va a buscar el producto a una tienda. Suele ser gratis. Lleve su carné y el número de pedido.',
-  },
-  {
-    question: '¿Qué es despacho a domicilio?',
-    answer: 'La tienda le lleva el producto a su casa. Suele tener un costo, que cambia según la comuna.',
+    answer: 'Usted compra por internet y va a buscar el producto a una tienda. Suele ser gratis. Con despacho, en cambio, se lo llevan a su casa y suele tener un costo.',
   },
   {
     question: '¿Qué medios de pago puedo usar?',
@@ -144,11 +139,11 @@ export const GLOSSARY: { question: string; answer: string }[] = [
     answer: 'Es pagar con tarjeta de crédito en varios meses. Puede tener intereses. Revise el total final antes de aceptar.',
   },
   {
-    question: 'El banco me pide una clave o un código',
+    question: 'El banco me pide una clave',
     answer: 'Es normal al pagar. Escríbalo solo en la página del banco o de la tienda. Nunca se lo dicte a nadie, tampoco a Javiera.',
   },
   {
-    question: '¿Cómo sé que la compra quedó hecha?',
+    question: '¿Cómo sé que quedó hecha?',
     answer: 'La tienda muestra una página de confirmación con un número de pedido y le envía un comprobante. Si no la ve, revise Mis pedidos antes de pagar de nuevo.',
   },
 ];

@@ -99,7 +99,10 @@ describe('herramientas de la asistente', () => {
     expect(call('navigateTo', { screen: 'https://sitio-desconocido.shop' }).effect.kind).toBe('none');
     expect(call('navigateTo', { screen: 'prueba' }).effect.kind).toBe('none');
     expect(call('navigateTo', { screen: 'tienda' }).effect.kind).toBe('none');
-    expect(call('navigateTo', { screen: 'tienda', offerId: firstOffers[0].id }).effect.kind).toBe('offer');
+    // «tienda» abre el primer paso de la guía, que tiene el botón para abrir la tienda.
+    expect(call('navigateTo', { screen: 'tienda', offerId: firstOffers[0].id }).effect).toEqual({
+      kind: 'guide', productId: first.id, offerId: firstOffers[0].id, step: 'antes',
+    });
   });
 
   it('con identificadores inventados o parámetros dañados responde un error y no cambia la pantalla', () => {

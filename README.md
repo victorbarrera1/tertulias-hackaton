@@ -23,10 +23,9 @@ provisorio: se cambia en `src/data/index.ts`.
 | **Limitaciones** | Los precios son de una revisión guardada, no en vivo. El despacho no está: cada tienda lo calcula según la comuna. |
 | **Falta** | Probar con personas mayores. Publicar esta versión. El total con despacho. Mercado Libre. Lector de pantalla real. |
 
-**Sitio publicado:** <https://tertulias-hackaton.vercel.app> muestra esta versión desde el 3 de
-diciembre a las 01:35, con la portada del micrófono grande, la guía para comprar y la tienda de
-prueba. Las 12 pruebas de punta a punta pasan contra el sitio publicado. La voz con micrófono sigue
-sin comprobar en un teléfono.
+**Sitio publicado:** <https://tertulias-hackaton.vercel.app>. La versión publicada el 3 de diciembre a
+las 01:35 todavía tiene pantallas con listas y con desplazamiento. El rediseño de «una sola cosa por
+pantalla» está en la rama y falta publicarlo.
 
 ## Cómo correrlo
 
@@ -48,7 +47,7 @@ Abra `http://localhost:5173`. Use ese puerto: el agente de voz solo acepta conex
 | `npm run dev` | Abre la app para desarrollar. |
 | `npm run build` | Revisa los tipos y compila la app en la carpeta `dist`. |
 | `npx vite preview` | Sirve la app ya compilada en `http://localhost:4173`. Es el respaldo sin internet. |
-| `npm test` | Corre las 163 pruebas unitarias (Vitest). |
+| `npm test` | Corre las 164 pruebas unitarias (Vitest). |
 | `npm run test:e2e` | Corre las 12 pruebas de punta a punta (Playwright, en vertical y horizontal, desde 320 px). |
 | `npm run prices` | Captura de nuevo los precios con Firecrawl. Necesita `FIRECRAWL_API_KEY`. |
 | `npm run audio` | Genera los audios fijos con ElevenLabs. Necesita `ELEVENLABS_API_KEY`. |
@@ -153,7 +152,11 @@ WCAG 2.2 es la referencia. No es una certificación.
 - Texto base de 20 px, interlineado de 1,5 y títulos de 28 px o más. Una prueba impide letras más chicas.
 - Contraste de 4,5:1 o más. `tests/palette.test.ts` comprueba cada par de colores.
 - Botones de 56 px de alto o más, con texto.
-- Como máximo 3 opciones en pantalla y una pregunta a la vez.
+- **Ninguna pantalla se desliza.** Cada vista cabe entera en un celular, desde 320 × 568. Una prueba
+  recorre todo el camino en tres tamaños y lo comprueba. Con zoom o letra grande sí se puede
+  deslizar, para no perder contenido. La única excepción es la hoja de prueba del equipo.
+- Una sola cosa por pantalla: una pregunta grande, una tarjeta y uno o dos botones grandes. Las
+  opciones de precio se ven de a una. No hay cabecera, menú, listas de productos ni tablas.
 - Sin límites de tiempo. El reloj de la hoja de prueba solo mide: no corta ni apura.
 - El color nunca es la única señal: la primera opción lleva borde grueso y el texto «Opción 1».
 - El estado del micrófono se ve siempre, con texto.

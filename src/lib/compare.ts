@@ -115,6 +115,27 @@ export function explain(offers: RankedOffer[]): string {
 }
 
 /**
+ * Por qué mirar esta opción, en una frase corta. Va dentro de la tarjeta de la opción.
+ */
+export function shortReason(offers: RankedOffer[], offerId: string): string {
+  const offer = offers.find((item) => item.id === offerId);
+  if (!offer) return '';
+  if (offers.length === 1) return 'Es la única opción que tenemos.';
+  const basis = basisOf(offers);
+  const what = basis === 'total' ? 'total' : 'precio';
+  const cheapest = cheapestIds(offers);
+  const lowest = comparedAmount(offers[0], basis);
+  if (cheapest.includes(offer.id)) {
+    const others = offers.filter((item) => cheapest.includes(item.id) && item.id !== offer.id).map((item) => item.storeName);
+    if (others.length > 0) return `Mismo ${what} que ${others.join(' y ')}.`;
+    const second = offers.find((item) => !cheapest.includes(item.id));
+    const difference = second ? comparedAmount(second, basis) - lowest : 0;
+    return `La de menor ${what}: ${formatPrice(difference)} menos que la siguiente.`;
+  }
+  return `Cuesta ${formatPrice(comparedAmount(offer, basis) - lowest)} más que la de menor ${what}.`;
+}
+
+/**
  * Qué se puede decir de un presupuesto. Si falta el despacho, no se afirma que alcanza.
  */
 export function budgetText(offers: RankedOffer[], budget: number): string {
@@ -139,6 +160,13 @@ export function formatDay(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return 'fecha desconocida';
   return new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', year: 'numeric', timeZone: ZONE }).format(date);
+}
+
+/** «2 de diciembre», sin el año: para textos cortos. */
+export function shortDay(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return 'fecha desconocida';
+  return new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', timeZone: ZONE }).format(date);
 }
 
 /** «22:31». */

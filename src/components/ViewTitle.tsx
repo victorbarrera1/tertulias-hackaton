@@ -5,7 +5,7 @@ import { APP_NAME } from '../data/index.ts';
  * Título principal de cada pantalla. Al aparecer recibe el foco y la página
  * vuelve arriba, para que quien usa teclado o lector de pantalla sepa dónde está.
  */
-export function ViewTitle({ docTitle, children }: { docTitle: string; children: ReactNode }) {
+export function ViewTitle({ docTitle, className, children }: { docTitle: string; className?: string; children: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -15,7 +15,7 @@ export function ViewTitle({ docTitle, children }: { docTitle: string; children: 
   }, [docTitle]);
 
   return (
-    <h1 ref={ref} tabIndex={-1} data-view-title>
+    <h1 ref={ref} tabIndex={-1} data-view-title className={className}>
       {children}
     </h1>
   );

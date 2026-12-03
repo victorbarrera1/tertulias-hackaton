@@ -226,7 +226,7 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
   } else if (connecting || (!connected && !ended)) {
     big = 'Conectando…';
   } else if (connected && textOnly) {
-    big = 'Escríbale a Javiera';
+    big = compact ? 'Por escrito' : 'Escríbale a Javiera';
   } else if (connected && isMuted) {
     big = 'Micrófono apagado';
   } else if (connected && isSpeaking) {
@@ -260,55 +260,36 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
   const lastUser = [...lines].reverse().find((line) => line.who === 'user');
   const said = lastAgent?.text ?? (asking ? uiTexts.mic.allow : connected ? 'Puede preguntar: ¿Qué productos tienen?' : '');
 
-  const writeForm = (
-    <form className="search" onSubmit={send}>
-      <div className="field">
-        <label className="label" htmlFor="mensaje-javiera">
-          Escríbale a Javiera
-        </label>
-        <input
-          id="mensaje-javiera"
-          className="input"
-          type="text"
-          autoComplete="off"
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-        />
-      </div>
-      <button type="submit" className="btn btn--secondary btn--wide">
-        Enviar
-      </button>
-    </form>
-  );
-
   const stopButton = (
     <button type="button" className="quiet-btn" onClick={finish}>
       Terminar
     </button>
   );
 
-  const more = (
-    <details className="assistant__more">
-      <summary>Ver la conversación{connected && !textOnly ? ' o escribir' : ''}</summary>
-      {lines.length === 0 ? (
-        <p className="soft">Todavía no hay mensajes.</p>
-      ) : (
-        <ol className="transcript" aria-label="Conversación completa">
-          {lines.map((line) => (
-            <li key={line.id} className={line.who === 'user' ? 'transcript__line transcript__line--user' : 'transcript__line'}>
-              <span className="transcript__who">{line.who === 'user' ? 'Usted:' : 'Javiera:'}</span>
-              {line.text}
-            </li>
-          ))}
-        </ol>
-      )}
-      {connected && !textOnly && (
-        <button type="button" className="btn btn--secondary btn--wide" onClick={() => setMuted(!isMuted)}>
-          {isMuted ? 'Encender el micrófono' : 'Apagar el micrófono'}
-        </button>
-      )}
-      {connected && !textOnly && writeForm}
-    </details>
+  const muteButton = connected && !textOnly && (
+    <button type="button" className="quiet-btn" onClick={() => setMuted(!isMuted)}>
+      {isMuted ? 'Encender micrófono' : 'Apagar micrófono'}
+    </button>
+  );
+
+  const writeRow = connected && textOnly && (
+    <form className="elder-bar__write" onSubmit={send}>
+      <label className="sr-only" htmlFor="mensaje-javiera">
+        Escríbale a Javiera
+      </label>
+      <input
+        id="mensaje-javiera"
+        className="input"
+        type="text"
+        autoComplete="off"
+        placeholder="Escríbale a Javiera"
+        value={draft}
+        onChange={(event) => setDraft(event.target.value)}
+      />
+      <button type="submit" className="quiet-btn">
+        Enviar
+      </button>
+    </form>
   );
 
   // Con otra pantalla a la vista (opciones, resumen, guía), la conversación queda en una barra
@@ -327,26 +308,30 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
           {stopButton}
         </div>
         {said !== '' && (
-          <p className="elder-bar__said" aria-live={textOnly ? 'polite' : 'off'}>
-            <strong>Javiera:</strong> {said}
+          <p className={textOnly ? 'elder-bar__said elder-bar__said--one' : 'elder-bar__said'} aria-live={textOnly ? 'polite' : 'off'}>
+            {said}
           </p>
         )}
-        {connected && textOnly && writeForm}
-        {more}
+        {writeRow}
       </section>
     );
   }
 
   return (
     <section className="elder" aria-label="Conversación con Javiera">
-      <div className="elder-top">{!problem && !ended && stopButton}</div>
+      <div className="elder-top">
+        {muteButton}
+        {!problem && !ended && stopButton}
+      </div>
 
       <div className="elder-center">
-        <div className={problem || ended ? 'mic-ring mic-ring--warn' : on ? 'mic-ring mic-ring--on' : 'mic-ring'} aria-hidden="true">
-          <span className="mic">
-            <MicIcon size={72} />
-          </span>
-        </div>
+        {!textOnly && (
+          <div className={problem || ended ? 'mic-ring mic-ring--warn' : on ? 'mic-ring mic-ring--on' : 'mic-ring'} aria-hidden="true">
+            <span className="mic">
+              <MicIcon size={72} />
+            </span>
+          </div>
+        )}
         <p className="elder-q" role="status">
           {big}
           <span className="sr-only"> {micLine}</span>
@@ -354,7 +339,7 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
         {problem && <p className="elder-sub">{uiTexts.voice.failed}</p>}
         {ended && !problem && <p className="elder-sub">{uiTexts.voice.ended}</p>}
         {!problem && !ended && said !== '' && (
-          <p className="elder-sub" aria-live={textOnly ? 'polite' : 'off'}>
+          <p className="elder-sub elder-said" aria-live={textOnly ? 'polite' : 'off'}>
             {said}
           </p>
         )}
@@ -362,7 +347,7 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
       </div>
 
       {(problem || ended) && (
-        <div className="btn-stack">
+        <div className="screen-actions">
           <button type="button" className="yes" onClick={onSearchLocal}>
             Buscar escribiendo
           </button>
@@ -372,9 +357,10 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
         </div>
       )}
 
-      {connected && textOnly && writeForm}
-      {!problem && !ended && more}
-      <p className="elder-hint">Su voz no se graba. Javiera no paga ni compra: usted decide.</p>
+      {writeRow}
+      {!textOnly && !problem && !ended && (
+        <p className="elder-hint optional">Su voz no se graba. Javiera no paga ni compra: usted decide.</p>
+      )}
     </section>
   );
 }

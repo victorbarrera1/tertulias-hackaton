@@ -12,6 +12,7 @@ import {
   rankOffers,
   shareMessage,
   shippingText,
+  shortReason,
   spokenDomain,
   spokenOptions,
   spokenSummary,
@@ -205,6 +206,19 @@ describe('comparación', () => {
     expect(explain(ranked)).toContain('falta el despacho');
     expect(cheapestIds(rankOffers(product([offer('uno', 21990), offer('dos', 18990)]), stores))).toEqual(['p-dos']);
     expect(cheapestIds([])).toEqual([]);
+  });
+
+  it('da una razón corta para cada opción', () => {
+    const ranked = rankOffers(product([offer('uno', 21990), offer('dos', 18990), offer('tres', 28990)]), stores);
+    expect(shortReason(ranked, 'p-dos')).toBe('La de menor precio: $3.000 menos que la siguiente.');
+    expect(shortReason(ranked, 'p-uno')).toBe('Cuesta $3.000 más que la de menor precio.');
+    const tie = rankOffers(product([offer('uno', 19990), offer('dos', 19990), offer('tres', 33990)]), stores);
+    expect(shortReason(tie, 'p-uno')).toBe('Mismo precio que Tienda Dos.');
+    expect(shortReason(tie, 'p-tres')).toBe('Cuesta $14.000 más que la de menor precio.');
+    const known = rankOffers(product([offer('uno', 20000, 4000), offer('dos', 22000, 0)]), stores);
+    expect(shortReason(known, 'p-dos')).toBe('La de menor total: $2.000 menos que la siguiente.');
+    expect(shortReason(rankOffers(product([offer('uno', 19990)]), stores), 'p-uno')).toBe('Es la única opción que tenemos.');
+    expect(shortReason(ranked, 'inventado')).toBe('');
   });
 
   it('no afirma que alcanza con un presupuesto si falta el despacho', () => {

@@ -215,9 +215,9 @@ export function navigateToTool(catalog: Catalog, params: Record<string, unknown>
     return reply(
       {
         ok: true,
-        mensaje: `En pantalla está el botón «Ir a la tienda: ${match.offer.domain}». Solo la persona puede tocarlo.`,
+        mensaje: `En pantalla está el botón «Abrir ${match.offer.domain}». Solo la persona puede tocarlo.`,
       },
-      { kind: 'offer', productId: match.product.id, offerId: match.offer.id },
+      { kind: 'guide', productId: match.product.id, offerId: match.offer.id, step: 'antes' },
     );
   }
   return reply({ ok: true, pantalla: screen }, { kind: 'screen', screen });

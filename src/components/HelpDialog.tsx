@@ -18,7 +18,7 @@ export function HelpDialog({ screen, onClose }: HelpDialogProps) {
         Ayuda
       </h2>
       <p className="help__text">{text}</p>
-      <p className="soft">No hay apuro. Puede tomarse el tiempo que necesite.</p>
+      <p className="soft">No hay apuro. {uiTexts.ai}</p>
       <div className="btn-stack">
         <ListenButton id="help" texts={[text]} className="btn btn--secondary btn--wide" />
         <button type="button" className="btn btn--wide" onClick={onClose}>

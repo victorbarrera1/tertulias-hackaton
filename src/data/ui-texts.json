@@ -1,43 +1,28 @@
 {
   "home": {
     "intro": "Escriba el producto que busca. Esta búsqueda se hace en su aparato: no envía nada a Javiera ni a otra empresa.",
-    "notFound": "No tenemos ese producto en nuestra revisión de precios. Toque el botón para ver qué productos puede comparar.",
-    "several": "Encontramos más de un producto. Elija el que busca.",
+    "notFound": "No está en nuestra revisión. Toque Ver qué productos hay.",
     "tap": "Toque para hablar",
     "ask": "Pregunte qué productos hay."
   },
-  "compare": {
-    "similar": "Son productos parecidos, no idénticos. Fíjese en el modelo de cada uno.",
-    "shipping": "El despacho lo calcula la tienda según su comuna. Se suma al final de la compra.",
-    "notLive": "Estos precios son de una revisión guardada. El precio de hoy puede ser otro: confírmelo en la tienda."
-  },
-  "store": {
-    "explain": "Esta es la página real de la tienda. Usted paga allá, con el medio que ya usa. Nosotros no cobramos y no le pedimos sus datos.",
-    "newTab": "La tienda se abre en una pestaña nueva. Esta página queda abierta.",
-    "check1": "Revise que la dirección de la página sea la de la tienda.",
-    "check2": "Mire el total con despacho antes de pagar.",
-    "check3": "Si alguien le pide transferir dinero o dar una clave fuera de la tienda, no siga. Converse con alguien de confianza.",
-    "left": "La tienda se abrió en otra pestaña. Cuando termine, puede volver aquí.",
-    "tip": "Consejo para la próxima vez: fíjese siempre en el total con despacho, no solo en el precio."
-  },
   "mic": {
     "short": "Su voz no se graba. Viaja a ElevenLabs, en Estados Unidos.",
-    "writeNote": "Javiera es una agente de inteligencia artificial. Si le escribe, su mensaje viaja a ElevenLabs, una empresa de Estados Unidos, y se guarda un día. Buscar aquí arriba no envía nada.",
+    "writeNote": "Javiera es una agente de inteligencia artificial. Si le escribe, su mensaje viaja a ElevenLabs, en Estados Unidos, y se guarda un día.",
     "allow": "Su teléfono le pregunta si puede usar el micrófono. Toque Permitir."
   },
   "voice": {
     "offer": "Si prefiere, puede hablar con Javiera, la agente de voz. Ella le pregunta qué busca y le muestra las opciones.",
     "failed": "No pudimos conectar con Javiera. Puede buscar escribiendo: todo funciona sin voz.",
-    "micBlocked": "El navegador no dio permiso para usar el micrófono. Puede buscar escribiendo: todo funciona sin voz.",
+    "micBlocked": "El micrófono no se pudo usar. Puede escribir aquí.",
     "ended": "La conversación con Javiera terminó y el micrófono quedó apagado. Puede hablar de nuevo o buscar escribiendo."
   },
   "help": {
     "inicio": "Toque el círculo verde con el micrófono y pregúntele a Javiera qué productos hay. Si prefiere no hablar, toque Prefiero escribir.",
-    "comparacion": "Aquí ve hasta tres opciones. La primera es la de menor precio. Si dos cuestan lo mismo, hay un empate. Toque el botón Elegir de la opción que prefiera.",
-    "tienda": "Aquí ve el resumen de costos. Si quiere ayuda para pagar, toque Guíeme para comprar. Si no, toque Ir a la tienda. Usted paga allá.",
-    "guia": "Esta guía le da un paso a la vez para comprar en la tienda. Abra la tienda, haga el paso y vuelva a esta pestaña. Usted nos cuenta dónde va.",
-    "tienda-prueba": "Esta es una tienda de prueba. Sirve para ensayar una compra completa. No se cobra dinero y no se pide ningún dato.",
-    "privacidad": "Aquí se explica qué datos usa esta página. Abajo está el botón para borrar lo que guardó este aparato.",
+    "comparacion": "Aquí ve una opción: la tienda y el precio. Si le sirve, toque La quiero. Si no, toque Ver otra opción.",
+    "tienda": "Esta guía le da un paso a la vez para comprar en la tienda. Abra la tienda, haga el paso y vuelva a esta pestaña. Usted nos cuenta dónde va.",
+    "guia": "Esta guía le da un paso a la vez. Abra la tienda, haga el paso y vuelva a esta pestaña. Usted nos cuenta dónde va.",
+    "tienda-prueba": "Esta es una tienda de prueba, para ensayar una compra completa. No se cobra dinero y no se pide ningún dato.",
+    "privacidad": "Aquí se explica, en pasos cortos, qué datos usa esta página. Al final puede borrar lo que guardó este aparato.",
     "prueba": "Esta hoja es para el equipo. Sirve para anotar cuánto se demora cada persona y cuántas veces pide ayuda."
   },
   "ai": "Javiera es una agente de inteligencia artificial: su voz y sus respuestas las genera un programa. Los precios no se inventan: vienen de una revisión guardada de las tiendas."
