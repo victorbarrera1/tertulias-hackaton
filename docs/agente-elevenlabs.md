@@ -12,8 +12,11 @@ publicado hasta que se cambie `ELEVENLABS_AGENT_ID`.
 - **Identificador:** `agent_4401m8x2f7fmeb18ta2tpvcphm4n`. Para usarlo, ponga este valor en
   `ELEVENLABS_AGENT_ID` (en `.env` y en Vercel, «Production»).
 - **Prompt:** `docs/prompt-javiera-compra-en-familia.md`, copiado tal cual en el panel.
-- **Saludo:** «Hola, soy Javiera. Dígame qué necesita y le muestro dónde conviene. Si le gusta, lo
-  compro por usted. ¿Qué busca hoy?»
+- **Saludo:** «Hola, soy Javiera. Hoy le puedo comparar y comprar {{productos}}. ¿Cuál le interesa?».
+  La app envía `productos` al empezar la conversación, armado con el catálogo
+  (`catalogPhrase` en `src/lib/format.ts`): si cambian los productos, el saludo cambia solo. En el
+  panel, el valor por defecto es «tostador, hervidor eléctrico, estufa eléctrica, frazada y audífonos
+  inalámbricos». Probado en el sitio publicado el 3 de diciembre.
 - **Herramientas:** las 5 de abajo, más estas dos, del tipo «Client», con «Esperar respuesta»:
 
 | Nombre | Parámetros | Devuelve |

@@ -24,7 +24,7 @@ lugar pueden fallar.
 | Paso | Qué tocar o decir | Qué se ve |
 |---|---|---|
 | 1 | Pestaña de Rosa. | «Nieto App», el micrófono grande y «Puede comprar aquí mismo, con el permiso de Camila». |
-| 2 | Tocar el micrófono y decir: **«Busco un tostador»**. | Una opción a la vez: tienda y precio grande. Javiera explica por qué conviene (Falabella y Paris empatan). |
+| 2 | Tocar el micrófono. Javiera saluda y nombra lo que hay: «Hoy le puedo comparar y comprar tostador, hervidor eléctrico, estufa eléctrica, frazada y audífonos inalámbricos». Decir: **«Busco un tostador»**. | Una opción a la vez: tienda y precio grande. Javiera explica por qué conviene (Falabella y Paris empatan). |
 | 3 | Decir: **«Quiero el de Paris»**. | «¿Lo compro?»: precio, despacho, total $23.980 y «Lo paga Camila». Javiera lo lee. |
 | 4 | Decir: **«Sí»**. | Javiera dice «Un momento, estoy pagando» y después «✓ Listo, quedó comprado», con el número de pedido y cuándo llega. No se salió de la página. |
 | 5 | Decir: **«Ahora quiero una estufa, la de Falabella»**. | «Esta compra necesita permiso»: pasa del máximo de $30.000. Solo está el botón «Pedirle permiso a Camila». |
