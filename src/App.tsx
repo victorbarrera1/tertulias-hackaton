@@ -407,6 +407,10 @@ export default function App() {
               setShowCatalog(true);
             }}
             onPick={(id) => openProduct(id, pendingBudget)}
+            onChat={() => {
+              stopSpeaking();
+              setVoice('texto');
+            }}
           />
         )}
 
@@ -536,11 +540,6 @@ export default function App() {
             stopSpeaking();
             setMicConsent(false);
             setVoice('voz');
-          }}
-          onWrite={() => {
-            stopSpeaking();
-            setMicConsent(false);
-            setVoice('texto');
           }}
           onDecline={() => {
             stopSpeaking();

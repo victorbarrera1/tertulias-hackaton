@@ -36,19 +36,29 @@ El comparador se diseña como si la ley nueva ya rigiera. No soy abogado: esto o
 | Dirección IP | La registra el hosting. | Vercel guarda registros técnicos. Se declara en la página de privacidad. |
 | Precios de tiendas | Sí. | Solo datos de productos. **No copiar reseñas**: traen nombres de personas. |
 
-## 3. Pantalla de consentimiento (texto propuesto)
+## 3. Aviso antes de hablar con la agente (como quedó el 3 de diciembre)
 
-> **¿Quiere hablarle al asistente?**
->
-> Si toca «Sí», el micrófono se enciende para entender lo que usted busca.
-> Su voz **no se graba ni se guarda**. No la usamos para saber quién es usted.
-> Para entenderle, su voz viaja a ElevenLabs, una empresa de Estados Unidos.
-> Puede apagar el micrófono cuando quiera. También puede escribir en vez de hablar.
->
-> [ Sí, usar el micrófono ]   [ Escribirle a Javiera, sin micrófono ]   [ No, prefiero buscar sin Javiera ]
+El aviso tiene dos pasos cortos. Cada uno cabe en la pantalla de un celular sin deslizar.
 
-La pantalla se lee en voz alta con la voz ya generada. Los dos botones tienen el mismo tamaño. «No»
-nunca está escondido.
+> **Hablar con la agente Javiera**
+>
+> Su voz no se graba ni se guarda. Para entenderle, viaja a ElevenLabs, una empresa de Estados
+> Unidos. Puede terminar cuando quiera.
+>
+> [ Escuchar las instrucciones ]   [ Continuar sin escuchar ]   Prefiero escribir
+
+Al terminar el audio, el aviso pasa solo al segundo paso:
+
+> **¿Empezamos?**
+>
+> Si toca Sí, el micrófono se enciende y Javiera la saluda.
+>
+> [ Sí, hablar con la agente ]   Prefiero escribir
+
+**El micrófono nunca se enciende solo.** El audio lleva a la pregunta, pero la persona debe tocar
+«Sí»: el consentimiento es un acto de ella (artículo 12). La información esencial está escrita en
+el primer paso, para quien no oye o no quiere escuchar. Escribirle a la agente es otra opción: está
+bajo el buscador, con su propio aviso de que el mensaje viaja a ElevenLabs y se guarda un día.
 
 ## 4. Página «Privacidad» (artículo 14 ter)
 

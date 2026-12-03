@@ -19,15 +19,16 @@
     "tip": "Consejo para la próxima vez: fíjese siempre en el total con despacho, no solo en el precio."
   },
   "mic": {
-    "title": "¿Quiere hablarle al asistente?",
-    "line1": "Si toca Sí, el micrófono se enciende para entender lo que usted busca.",
-    "line2": "Su voz no se graba ni se guarda. No la usamos para saber quién es usted.",
-    "line3": "Para entenderle, su voz viaja a ElevenLabs, una empresa de Estados Unidos.",
-    "line4": "Puede apagar el micrófono o terminar la conversación cuando quiera.",
-    "line5": "Si prefiere escribirle a Javiera, su mensaje también viaja a ElevenLabs y se guarda un día. Buscar sin Javiera no envía nada."
+    "title": "Hablar con la agente Javiera",
+    "short": "Su voz no se graba ni se guarda. Para entenderle, viaja a ElevenLabs, una empresa de Estados Unidos. Puede terminar cuando quiera.",
+    "audioIntro": "Va a hablar con Javiera, una agente de voz. Ella le pregunta qué busca y le muestra las opciones.",
+    "audioEnd": "Ahora toque Sí para empezar. Si prefiere, puede escribir.",
+    "startTitle": "¿Empezamos?",
+    "startHint": "Si toca Sí, el micrófono se enciende y Javiera la saluda.",
+    "writeNote": "Javiera es una agente de inteligencia artificial. Si le escribe, su mensaje viaja a ElevenLabs, una empresa de Estados Unidos, y se guarda un día. Buscar aquí arriba no envía nada."
   },
   "voice": {
-    "offer": "Si prefiere, puede hablar con Javiera, la asistente de voz. Ella le pregunta qué busca y le muestra las opciones.",
+    "offer": "Si prefiere, puede hablar con Javiera, la agente de voz. Ella le pregunta qué busca y le muestra las opciones.",
     "failed": "No pudimos conectar con Javiera. Puede buscar escribiendo: todo funciona sin voz.",
     "micBlocked": "El navegador no dio permiso para usar el micrófono. Puede buscar escribiendo: todo funciona sin voz.",
     "ended": "La conversación con Javiera terminó y el micrófono quedó apagado. Puede hablar de nuevo o buscar escribiendo."
@@ -41,5 +42,5 @@
     "privacidad": "Aquí se explica qué datos usa esta página. Abajo está el botón para borrar lo que guardó este aparato.",
     "prueba": "Esta hoja es para el equipo. Sirve para anotar cuánto se demora cada persona y cuántas veces pide ayuda."
   },
-  "ai": "Esta página usa inteligencia artificial: la voz de Javiera y sus respuestas las genera un programa. Los precios no se inventan: vienen de una revisión guardada de las tiendas."
+  "ai": "Javiera es una agente de inteligencia artificial: su voz y sus respuestas las genera un programa. Los precios no se inventan: vienen de una revisión guardada de las tiendas."
 }

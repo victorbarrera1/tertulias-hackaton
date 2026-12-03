@@ -280,7 +280,7 @@ function Panel({ catalog, textOnly, onEffect, context, onMicBlocked, onSearchLoc
       </p>
 
       <section className="card assistant" aria-labelledby="javiera-titulo">
-        <h2 id="javiera-titulo">Javiera, asistente de voz</h2>
+        <h2 id="javiera-titulo">Javiera, agente de voz</h2>
 
         {micBlocked && <p className="notice">{uiTexts.voice.micBlocked}</p>}
         {failed && !micBlocked && <p className="notice">{uiTexts.voice.failed}</p>}

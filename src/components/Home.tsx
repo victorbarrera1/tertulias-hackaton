@@ -27,6 +27,8 @@ interface HomeProps {
   onSearch: (query: string) => void;
   onShowCatalog: () => void;
   onPick: (productId: string) => void;
+  /** Escribirle a la agente, sin micrófono. El mensaje viaja al proveedor. */
+  onChat: () => void;
 }
 
 /**
@@ -48,6 +50,7 @@ export function Home({
   onSearch,
   onShowCatalog,
   onPick,
+  onChat,
 }: HomeProps) {
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -151,6 +154,16 @@ export function Home({
               </ul>
             </section>
           )}
+        </section>
+      )}
+
+      {writing && !voiceActive && (
+        <section aria-labelledby="chat-titulo" className="card stack">
+          <h2 id="chat-titulo">¿Prefiere escribirle a Javiera?</h2>
+          <p>{uiTexts.mic.writeNote}</p>
+          <button type="button" className="btn btn--secondary btn--wide" onClick={onChat}>
+            Escribirle a la agente, sin micrófono
+          </button>
         </section>
       )}
 

@@ -765,11 +765,10 @@ strong {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  padding: calc(var(--strip-h) + 0.8rem) 0.8rem 0.8rem;
+  padding: 0.8rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  /* El diálogo se desplaza dentro de esta capa: el foco no debe quedar bajo la franja. */
-  scroll-padding-top: calc(var(--strip-h) + 0.8rem);
+  scroll-padding-top: 0.8rem;
   scroll-padding-bottom: 0.8rem;
   background: rgb(11 31 20 / 0.78);
 }
@@ -1621,4 +1620,31 @@ html {
   border: 0;
   border-radius: var(--radius);
   cursor: pointer;
+}
+
+/* Aviso antes de hablar con la agente: corto, sin deslizar. */
+.consent__note {
+  margin: 0;
+}
+
+/* Con la franja de la prueba a la vista, el diálogo parte más abajo para no quedar tapado. */
+body:has(.strip) .dialog-backdrop {
+  padding-top: calc(var(--strip-h) + 0.8rem);
+  scroll-padding-top: calc(var(--strip-h) + 0.8rem);
+}
+
+.consent .btn-stack {
+  gap: 0.6rem;
+}
+
+.consent > p {
+  margin-bottom: 0.6rem;
+}
+
+/* En pantallas bajas, los botones del aviso usan el alto mínimo para que todo quede a la vista.
+   Ojo: en una media query, 1rem son 16 px. */
+@media (max-height: 40rem) {
+  .consent .btn--big {
+    min-height: var(--tap);
+  }
 }

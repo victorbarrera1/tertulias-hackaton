@@ -112,39 +112,62 @@ test('si el producto no está en la revisión, lo dice y no inventa', async ({ p
   await expect(page.getByRole('heading', { level: 1, name: 'Dónde Conviene' })).toBeVisible()
 })
 
-test('nada viaja antes del consentimiento y se puede seguir sin Javiera', async ({ page }) => {
+test('el aviso de la agente cabe sin deslizar y nada viaja antes del consentimiento', async ({ page }) => {
   const outside: string[] = []
   page.on('request', (request) => {
     const url = request.url()
     if (url.includes('/api/permiso-voz') || /elevenlabs|VoiceAssistant/.test(url)) outside.push(url)
   })
 
-  await page.goto('/')
-  await page.getByRole('button', { name: 'Hablar con Javiera' }).click()
+  for (const size of [{ width: 320, height: 568 }, { width: 360, height: 640 }]) {
+    await page.setViewportSize(size)
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Hablar con Javiera' }).click()
 
-  const dialog = page.getByRole('dialog', { name: '¿Quiere hablarle al asistente?' })
-  await expect(dialog).toBeVisible()
-  await expect(dialog).toContainText('Su voz no se graba ni se guarda')
-  await expect(dialog).toContainText('ElevenLabs, una empresa de Estados Unidos')
-  await expect(dialog).toContainText('Buscar sin Javiera no envía nada')
+    // Paso 1: las instrucciones, con todo a la vista.
+    const dialog = page.getByRole('dialog', { name: 'Hablar con la agente Javiera' })
+    await expect(dialog).toContainText('Su voz no se graba ni se guarda')
+    await expect(dialog).toContainText('ElevenLabs, una empresa de Estados Unidos')
+    for (const button of await dialog.getByRole('button').all()) {
+      await expect(button, `${size.width} × ${size.height}`).toBeInViewport({ ratio: 1 })
+    }
+    await dialog.getByRole('button', { name: /Continuar/ }).click()
 
-  const yes = dialog.getByRole('button', { name: 'Sí, usar el micrófono' })
-  const chat = dialog.getByRole('button', { name: 'Escribirle a Javiera, sin micrófono' })
-  const no = dialog.getByRole('button', { name: 'No, prefiero buscar sin Javiera' })
-  const yesBox = await yes.boundingBox()
-  for (const button of [chat, no]) {
-    const box = await button.boundingBox()
-    expect(Math.round(box!.height)).toBeGreaterThanOrEqual(Math.round(yesBox!.height))
-    expect(Math.round(box!.width)).toBe(Math.round(yesBox!.width))
+    // Paso 2: la pregunta. El micrófono solo se enciende si la persona toca «Sí».
+    const start = page.getByRole('dialog', { name: '¿Empezamos?' })
+    await expect(start.getByRole('heading', { name: '¿Empezamos?' })).toBeFocused()
+    for (const button of await start.getByRole('button').all()) {
+      await expect(button, `${size.width} × ${size.height}`).toBeInViewport({ ratio: 1 })
+    }
+    await expect(start.getByRole('button')).toHaveCount(2)
+    await expect(start.getByRole('button', { name: 'Sí, hablar con la agente' })).toBeVisible()
   }
 
-  await no.click()
-  await expect(dialog).toBeHidden()
+  await page.getByRole('button', { name: 'Prefiero escribir' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
   await expect(page.getByLabel('Producto que busca')).toBeFocused()
+  // Escribirle a la agente es otra cosa que buscar: el aviso de adónde viaja el mensaje está junto al botón.
+  await expect(page.getByRole('button', { name: 'Escribirle a la agente, sin micrófono' })).toBeVisible()
+  await expect(page.getByText('su mensaje viaja a ElevenLabs')).toBeVisible()
   await page.getByLabel('Producto que busca').fill('tostador')
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Tostador')
-  expect(outside, 'sin consentimiento no se carga la asistente ni se contacta al proveedor').toEqual([])
+  expect(outside, 'sin consentimiento no se carga la agente ni se contacta al proveedor').toEqual([])
+})
+
+test('al terminar el audio de las instrucciones, el aviso pasa solo a la pregunta', async ({ page }) => {
+  // El audio se reemplaza por uno que termina al instante: se prueba el paso automático, no el sonido.
+  await page.addInitScript(() => {
+    window.HTMLMediaElement.prototype.play = function play() {
+      setTimeout(() => this.dispatchEvent(new Event('ended')), 50)
+      return Promise.resolve()
+    }
+  })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Hablar con Javiera' }).click()
+  await page.getByRole('button', { name: 'Escuchar las instrucciones' }).click()
+  await expect(page.getByRole('heading', { name: '¿Empezamos?' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Sí, hablar con la agente' })).toBeVisible()
 })
 
 test('la página de privacidad explica los datos y permite borrarlos', async ({ page }) => {

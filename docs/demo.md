@@ -19,8 +19,9 @@ desarrollo no tiene micrófono. **Pruébela antes que nada.**
 | Paso | Qué tocar o decir | Qué se ve |
 |---|---|---|
 | 1 | Abrir la página. | Un solo botón grande, «Hablar con Javiera», y el enlace «Prefiero escribir». |
-| 2 | Tocar **«Hablar con Javiera»**. | La explicación del micrófono. |
-| 3 | Tocar **«Sí, usar el micrófono»**. | Arriba: «Escuchando. El micrófono está encendido.» Javiera saluda: «¿Qué le gustaría buscar?». |
+| 2 | Tocar **«Hablar con Javiera»**. | Un aviso corto, sin deslizar: «Hablar con la agente Javiera». |
+| 2b | Tocar **«Escuchar las instrucciones»**. | Javiera lee el aviso. Al terminar el audio, aparece sola la pregunta «¿Empezamos?». |
+| 3 | Tocar **«Sí, hablar con la agente»**. | Arriba: «Escuchando. El micrófono está encendido.» Javiera saluda: «¿Qué le gustaría buscar?». |
 | 3b | Preguntar: **«¿Qué tienen?»**. | Javiera nombra las 5 categorías. La pantalla no cambia. |
 | 4 | Decir: **«Ando buscando un hervidor barato»**. | La pantalla cambia sola a las 3 opciones. Javiera dice la más barata y por qué conviene. |
 | 5 | Decir: **«La primera, y guíeme para pagar»**. | Javiera lee el resumen y abre la guía para comprar, con el primer paso. |
@@ -56,7 +57,7 @@ archivo `.env` con las claves.
 
 ## Para probar sin micrófono
 
-Toque «Hablar con Javiera» y, en la explicación, elija «Escribirle a Javiera, sin micrófono». La
+Toque «Prefiero escribir» y, bajo el buscador, «Escribirle a la agente, sin micrófono». La
 conversación es la misma, por escrito. El mensaje también viaja a ElevenLabs.
 
 ## Prueba con personas mayores (jueves, 7:00 a 9:00)
