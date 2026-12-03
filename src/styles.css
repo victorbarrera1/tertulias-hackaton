@@ -2461,3 +2461,7 @@ div.mic-ring {
 .family__orders li > strong {
   flex: none;
 }
+
+.family__orders li.family__request {
+  flex-wrap: wrap;
+}

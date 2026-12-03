@@ -45,7 +45,7 @@ export function TestSheet({ attempts, purchases, onStart, onClear, onBack }: Tes
       (item) =>
         `Persona ${item.person} (${item.ageRange}), intento ${item.attempt}, ${item.mode}: ${durationText(item.seconds)}, ` +
         `${item.humanHelp} ayudas de otra persona, ${item.helpUsed} veces el botón Ayuda, ` +
-        `${item.completed ? 'abrió el enlace de la tienda' : 'no terminó'}${item.completed && !item.choseCheapest ? ' (no era el menor precio)' : ''}.`,
+        `${item.completed ? 'compró' : 'no terminó'}${item.completed && !item.choseCheapest ? ' (no era el menor precio)' : ''}.`,
     );
     try {
       await navigator.clipboard.writeText([...lines, '', ...rows].join('\n'));
@@ -113,8 +113,8 @@ export function TestSheet({ attempts, purchases, onStart, onClear, onBack }: Tes
         </label>
 
         <p>
-          Tarea para decirle: <strong>«¿Qué productos puede comparar aquí? Busque un hervidor y llegue a la tienda
-          donde cuesta menos».</strong> No dé más pistas.
+          Tarea para decirle: <strong>«¿Qué productos puede comparar aquí? Compre un hervidor donde le salga más
+          barato».</strong> No dé más pistas.
         </p>
         <button
           type="button"
@@ -135,8 +135,8 @@ export function TestSheet({ attempts, purchases, onStart, onClear, onBack }: Tes
           <p key={line}>{line}</p>
         ))}
         <p className="soft">
-          Meta del equipo: de 3 personas, al menos 2 abren el enlace del menor precio publicado sin pedir ayuda a otra
-          persona, en menos de 5 minutos. Con empate, cualquiera de las opciones empatadas cuenta.
+          Meta del equipo: de 3 personas, al menos 2 compran la opción de menor precio sin pedir ayuda a otra persona,
+          en menos de 5 minutos. Con empate, cualquiera de las opciones empatadas cuenta.
         </p>
 
         {attempts.length > 0 && (
@@ -149,7 +149,7 @@ export function TestSheet({ attempts, purchases, onStart, onClear, onBack }: Tes
                   <th scope="col">Intento</th>
                   <th scope="col">Tiempo</th>
                   <th scope="col">Ayudas</th>
-                  <th scope="col">¿Abrió el enlace?</th>
+                  <th scope="col">¿Compró?</th>
                 </tr>
               </thead>
               <tbody>

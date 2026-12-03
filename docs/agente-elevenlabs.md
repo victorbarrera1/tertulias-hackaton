@@ -21,6 +21,16 @@ publicado hasta que se cambie `ELEVENLABS_AGENT_ID`.
 | `proposePurchase` | `offerId` (texto, obligatorio). | Revisa el permiso de compras de la familia (pausa, tienda, máximo por compra y presupuesto del mes) y deja una propuesta que vale 5 minutos: `quoteId`, resumen para leer, quién paga, `sePuedeComprar` y, si no se puede, el motivo. No compra. |
 | `confirmPurchase` | `quoteId` (texto, obligatorio). | Solo después de un «sí» claro. Revisa las reglas otra vez, compra una sola vez y devuelve el número de pedido y cuándo llega. Una propuesta vencida, usada o inventada no compra. |
 
+| `askFamilyPermission` | `quoteId` (texto, obligatorio). | Pide permiso a la familia, dentro de la app, para una compra que pasa del máximo por compra o del presupuesto. La solicitud aparece en la pantalla de la familia, que la aprueba o no. No compra. |
+
+Cambios del 3 de diciembre, 03:30 (nunca salir de la página):
+
+- `confirmPurchase` paga en la cadena (Solana devnet) antes de responder: su tiempo de espera es de
+  45 segundos y Javiera dice «Un momento, estoy pagando» antes de usarla.
+- `navigateTo` ya no abre la guía ni la tienda de prueba: responde un error y pide usar
+  `proposePurchase`. El prompt ya no tiene la sección «Sin permiso de compras».
+- Javiera no habla de blockchain ni de cripto con la persona.
+
 - Probado el 3 de diciembre a las 01:30 en modo escrito, en local: buscó el tostador, propuso
   Paris por $23.980 con el despacho del servicio, compró después de «Sí, cómprelo» y quedó el
   pedido. Con la estufa ($33.980) dijo que pasa del máximo de Camila y ofreció pedir permiso.

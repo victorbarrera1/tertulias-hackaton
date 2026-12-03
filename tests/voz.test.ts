@@ -3,19 +3,19 @@ import { describe, expect, it } from 'vitest';
 import { products, snapshot, stores } from '../src/data/index.ts';
 import { rankOffers } from '../src/lib/compare.ts';
 import { HIDDEN, maskPersonalData } from '../src/lib/privacy.ts';
-import { listCatalog, runTool, spokenName, TOOL_NAMES, type Catalog } from '../src/lib/voiceTools.ts';
+import { listCatalog, runTool, spokenName, TOOL_NAMES, type Catalog, type SyncToolName } from '../src/lib/voiceTools.ts';
 
 const catalog: Catalog = { products, stores, capturedAt: snapshot.capturedAt };
 const first = products[0];
 const firstOffers = rankOffers(first, stores);
 
-function call(name: (typeof TOOL_NAMES)[number], params: unknown) {
+function call(name: SyncToolName, params: unknown) {
   const outcome = runTool(name, catalog, params);
   return { data: JSON.parse(outcome.result) as Record<string, unknown>, effect: outcome.effect };
 }
 
 describe('herramientas de la asistente', () => {
-  it('son 7, con los nombres configurados en el agente; solo dos tocan una compra, y con el permiso de la familia', () => {
+  it('son 8, con los nombres configurados en el agente; solo dos tocan una compra, y con el permiso de la familia', () => {
     expect([...TOOL_NAMES]).toEqual([
       'searchProducts',
       'compareProducts',
@@ -24,6 +24,7 @@ describe('herramientas de la asistente', () => {
       'navigateTo',
       'proposePurchase',
       'confirmPurchase',
+      'askFamilyPermission',
     ]);
     const buying = TOOL_NAMES.filter((name) => /pay|pago|buy|compr|purchase|checkout|cart|carro/i.test(name));
     expect(buying).toEqual(['proposePurchase', 'confirmPurchase']);
@@ -108,10 +109,8 @@ describe('herramientas de la asistente', () => {
     expect(call('navigateTo', { screen: 'https://sitio-desconocido.shop' }).effect.kind).toBe('none');
     expect(call('navigateTo', { screen: 'prueba' }).effect.kind).toBe('none');
     expect(call('navigateTo', { screen: 'tienda' }).effect.kind).toBe('none');
-    // «tienda» abre el primer paso de la guía, que tiene el botón para abrir la tienda.
-    expect(call('navigateTo', { screen: 'tienda', offerId: firstOffers[0].id }).effect).toEqual({
-      kind: 'guide', productId: first.id, offerId: firstOffers[0].id, step: 'antes',
-    });
+    // Ninguna pantalla manda a la página de la tienda: la compra se hace aquí.
+    expect(call('navigateTo', { screen: 'tienda', offerId: firstOffers[0].id }).effect.kind).toBe('none');
   });
 
   it('con identificadores inventados o parámetros dañados responde un error y no cambia la pantalla', () => {

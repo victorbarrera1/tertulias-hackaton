@@ -40,6 +40,12 @@ export interface FamilyPlan {
   paused: boolean;
 }
 
+/** Comprobante del pago en la cadena de bloques (Solana, red de prueba). Sin datos personales. */
+export interface Receipt {
+  signature: string;
+  explorer: string;
+}
+
 export interface Order {
   id: string;
   product: string;
@@ -51,6 +57,40 @@ export interface Order {
   total: number;
   /** Fecha ISO de la compra. */
   at: string;
+  /** Pago registrado en Solana. null: pago de prueba sin comprobante en la cadena. */
+  receipt?: Receipt | null;
+}
+
+export type RequestStatus = 'pendiente' | 'aprobada' | 'rechazada' | 'usada';
+
+/** La persona pide permiso a la familia, dentro de la app: nadie sale a WhatsApp. */
+export interface PermissionRequest {
+  id: string;
+  offerId: string;
+  productId: string;
+  product: string;
+  store: string;
+  storeName: string;
+  total: number;
+  /** Por qué no se podía comprar, en una frase. */
+  reason: string;
+  /** Fecha ISO del pedido. */
+  at: string;
+  status: RequestStatus;
+}
+
+/** Una aprobación vale 24 horas, para esa oferta y ese total. */
+export const APPROVAL_TTL_MS = 24 * 60 * 60_000;
+
+/** Aprobación vigente de la familia para esta oferta y este total, si existe. */
+export function approvalFor(requests: PermissionRequest[], offerId: string, total: number, now: Date): PermissionRequest | undefined {
+  return requests.find(
+    (request) =>
+      request.status === 'aprobada' &&
+      request.offerId === offerId &&
+      request.total === total &&
+      now.getTime() - Date.parse(request.at) < APPROVAL_TTL_MS,
+  );
 }
 
 export interface Quote {
@@ -105,7 +145,15 @@ export function chargeFor(offer: Pick<RankedOffer, 'price' | 'shipping'>): { pri
  * Las reglas de la familia, en orden. Se revisan al proponer y otra vez al confirmar.
  * Mismo espíritu que un contrato: si una regla no se cumple, no hay pago.
  */
-export function checkPurchase(plan: FamilyPlan | null, orders: Order[], store: string, total: number, now: Date): Check {
+export function checkPurchase(
+  plan: FamilyPlan | null,
+  orders: Order[],
+  store: string,
+  total: number,
+  now: Date,
+  /** La familia aprobó esta compra: no se aplican el máximo por compra ni el presupuesto del mes. */
+  approved = false,
+): Check {
   if (!plan) return { ok: false, refusal: 'sin-permiso', spent: 0, available: 0 };
   const spent = spentThisMonth(orders, now);
   const available = Math.max(0, plan.monthlyBudget - spent);
@@ -113,8 +161,8 @@ export function checkPurchase(plan: FamilyPlan | null, orders: Order[], store: s
   if (plan.paused) return refuse('pausado');
   if (!Number.isFinite(total) || total <= 0) return refuse('monto');
   if (!plan.stores.includes(store)) return refuse('tienda');
-  if (total > plan.perPurchaseCap) return refuse('tope');
-  if (spent + total > plan.monthlyBudget) return refuse('presupuesto');
+  if (!approved && total > plan.perPurchaseCap) return refuse('tope');
+  if (!approved && spent + total > plan.monthlyBudget) return refuse('presupuesto');
   return { ok: true, refusal: null, spent, available };
 }
 
@@ -148,28 +196,6 @@ export function refusalSpoken(refusal: Refusal, plan: FamilyPlan | null, check: 
 /** Número de pedido corto, fácil de dictar: «DC-4821». */
 export function orderNumber(seed: number): string {
   return `DC-${String(1000 + (Math.abs(Math.floor(seed)) % 9000))}`;
-}
-
-/** Mensaje de WhatsApp para pedir permiso a la familia. La persona elige si lo envía. */
-export function permissionMessage(plan: FamilyPlan, quote: Pick<Quote, 'product' | 'storeName' | 'total'>, reason: string): string {
-  return (
-    `Hola ${plan.familyName}, soy ${plan.personName}. Quiero comprar ${quote.product} en ${quote.storeName} ` +
-    `por ${formatPrice(quote.total)}. ${reason} ¿Me das permiso? Lo puedes cambiar en Nieto App, en Compras en familia.`
-  );
-}
-
-/** Mensaje de WhatsApp para avisar una compra hecha. */
-export function orderMessage(plan: FamilyPlan, order: Order): string {
-  return (
-    `Hola ${plan.familyName}, soy ${plan.personName}. Compré ${order.product} en ${order.storeName} por ${formatPrice(order.total)}, ` +
-    `con el permiso de compras. Pedido ${order.id}. Llega ${DELIVERY_TEXT}.`
-  );
-}
-
-/** Enlace de WhatsApp con el mensaje escrito. Sin número, WhatsApp deja elegir el contacto. */
-export function whatsappLink(phone: string | null, message: string): string {
-  const base = phone ? `https://wa.me/${phone}` : 'https://wa.me/';
-  return `${base}?text=${encodeURIComponent(message)}`;
 }
 
 /** Deja solo los dígitos de un número chileno y le agrega el 56 si falta. Vacío: null. */
@@ -231,6 +257,11 @@ export function parseOrder(value: unknown): Order | null {
   if (![id, product, title, store, storeName, at].every((text) => typeof text === 'string' && text.length > 0 && text.length < 300)) return null;
   if (!isAmount(price) || !isAmount(shipping) || !isAmount(total)) return null;
   if (Number.isNaN(Date.parse(at as string))) return null;
+  const raw = (value as Record<string, unknown>).receipt;
+  const receipt =
+    isObject(raw) && typeof raw.signature === 'string' && typeof raw.explorer === 'string' && raw.explorer.startsWith('https://explorer.solana.com/')
+      ? { signature: raw.signature.slice(0, 120), explorer: raw.explorer.slice(0, 300) }
+      : null;
   return {
     id: id as string,
     product: product as string,
@@ -241,26 +272,54 @@ export function parseOrder(value: unknown): Order | null {
     shipping,
     total,
     at: at as string,
+    receipt,
+  };
+}
+
+const STATUSES: RequestStatus[] = ['pendiente', 'aprobada', 'rechazada', 'usada'];
+
+export function parseRequest(value: unknown): PermissionRequest | null {
+  if (!isObject(value)) return null;
+  const { id, offerId, productId, product, store, storeName, total, reason, at, status } = value;
+  const texts = [id, offerId, productId, product, store, storeName, reason, at];
+  if (!texts.every((text) => typeof text === 'string' && text.length > 0 && text.length < 300)) return null;
+  if (!isAmount(total) || typeof status !== 'string' || !(STATUSES as string[]).includes(status)) return null;
+  if (Number.isNaN(Date.parse(at as string))) return null;
+  return {
+    id: id as string,
+    offerId: offerId as string,
+    productId: productId as string,
+    product: product as string,
+    store: store as string,
+    storeName: storeName as string,
+    total,
+    reason: reason as string,
+    at: at as string,
+    status: status as RequestStatus,
   };
 }
 
 export interface FamilyState {
   plan: FamilyPlan | null;
   orders: Order[];
+  requests: PermissionRequest[];
 }
 
 export function parseFamily(raw: string | null): FamilyState {
-  if (!raw) return { plan: null, orders: [] };
+  if (!raw) return { plan: null, orders: [], requests: [] };
   try {
     const data: unknown = JSON.parse(raw);
-    if (!isObject(data)) return { plan: null, orders: [] };
+    if (!isObject(data)) return { plan: null, orders: [], requests: [] };
     const plan = parsePlan(data.plan);
     const orders = Array.isArray(data.orders)
       ? data.orders.map(parseOrder).filter((order): order is Order => order !== null).slice(-MAX_ORDERS)
       : [];
-    return { plan, orders };
+    const requests = Array.isArray(data.requests)
+      ? data.requests.map(parseRequest).filter((request): request is PermissionRequest => request !== null).slice(-MAX_ORDERS)
+      : [];
+    return { plan, orders, requests };
   } catch {
-    return { plan: null, orders: [] };
+    return { plan: null, orders: [], requests: [] };
   }
 }
 

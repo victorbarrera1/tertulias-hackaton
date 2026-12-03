@@ -109,18 +109,13 @@ describe('guía para comprar', () => {
     expect(parseState(JSON.stringify({ guide: { ...guide, tarjeta: '4111' } })).guide).not.toHaveProperty('tarjeta');
   });
 
-  it('la asistente puede abrir la guía y la tienda de prueba, solo con una oferta válida', () => {
+  it('la asistente ya no puede mandar a la persona a la tienda: la compra se hace en la página', () => {
     const catalog = { products, stores, capturedAt: '2026-12-03T01:30:00.000Z' };
-    expect(runTool('navigateTo', catalog, { screen: 'guia', offerId: offer.id }).effect).toEqual({
-      kind: 'guide', productId: product.id, offerId: offer.id,
-    });
-    expect(runTool('navigateTo', catalog, { screen: 'tienda-prueba', offerId: offer.id }).effect.kind).toBe('practice');
-    expect(runTool('navigateTo', catalog, { screen: 'guia-pago', offerId: offer.id }).effect).toEqual({
-      kind: 'guide', productId: product.id, offerId: offer.id, step: 'pago',
-    });
-    expect(runTool('navigateTo', catalog, { screen: 'guia-carro' }).effect.kind).toBe('none');
-    expect(runTool('navigateTo', catalog, { screen: 'guia-inventado', offerId: offer.id }).effect.kind).toBe('none');
-    expect(runTool('navigateTo', catalog, { screen: 'guia' }).effect.kind).toBe('none');
-    expect(runTool('navigateTo', catalog, { screen: 'guia', offerId: 'inventado' }).effect.kind).toBe('none');
+    for (const screen of ['tienda', 'guia', 'tienda-prueba', 'guia-pago', 'guia-carro']) {
+      const outcome = runTool('navigateTo', catalog, { screen, offerId: offer.id });
+      expect(outcome.effect.kind, screen).toBe('none');
+      expect(JSON.parse(outcome.result).error, screen).toContain('proposePurchase');
+    }
+    expect(runTool('navigateTo', catalog, { screen: 'productos' }).effect).toEqual({ kind: 'screen', screen: 'productos' });
   });
 });

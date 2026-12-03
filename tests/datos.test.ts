@@ -124,7 +124,7 @@ describe('hoja de prueba', () => {
     const lines = summaryText(attempts);
     expect(lines[0]).toContain('2 de 3 personas');
     expect(lines.join(' ')).toContain('1 de 2 personas pidieron menos ayuda');
-    expect(lines.join(' ')).toContain('No mide una compra ni un ahorro');
+    expect(lines.join(' ')).toContain('no un pedido real ni un ahorro');
   });
 
   it('sin intentos lo dice, y no inventa resultados', () => {

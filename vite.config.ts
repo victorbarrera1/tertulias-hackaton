@@ -10,18 +10,22 @@ import { defineConfig } from 'vitest/config'
 function localApi(env: Record<string, string>): Plugin {
   const handle = async (req: import('node:http').IncomingMessage, res: import('node:http').ServerResponse) => {
     try {
-      const { handlePermission } = await import('./api/permiso-voz.js')
       const headers = new Headers()
       for (const [name, value] of Object.entries(req.headers)) {
         if (typeof value === 'string') headers.set(name, value)
       }
       // Connect guarda la dirección completa en originalUrl; req.url viene sin el prefijo.
       const fullPath = (req as { originalUrl?: string }).originalUrl ?? req.url ?? '/'
+      const chunks: Buffer[] = []
+      if (req.method === 'POST') for await (const chunk of req) chunks.push(chunk as Buffer)
       const request = new Request(`http://${req.headers.host ?? 'localhost'}${fullPath}`, {
         method: req.method,
         headers,
+        body: req.method === 'POST' ? Buffer.concat(chunks) : undefined,
       })
-      const response: Response = await handlePermission(request, env)
+      const response: Response = fullPath.startsWith('/api/pagar')
+        ? await (await import('./api/pagar.js')).handlePay(request, env)
+        : await (await import('./api/permiso-voz.js')).handlePermission(request, env)
       res.statusCode = response.status
       response.headers.forEach((value, name) => res.setHeader(name, value))
       res.end(await response.text())
@@ -35,9 +39,11 @@ function localApi(env: Record<string, string>): Plugin {
     name: 'api-local',
     configureServer(server) {
       server.middlewares.use('/api/permiso-voz', (req, res) => void handle(req, res))
+      server.middlewares.use('/api/pagar', (req, res) => void handle(req, res))
     },
     configurePreviewServer(server) {
       server.middlewares.use('/api/permiso-voz', (req, res) => void handle(req, res))
+      server.middlewares.use('/api/pagar', (req, res) => void handle(req, res))
     },
   }
 }
@@ -52,6 +58,8 @@ export default defineConfig(({ mode }) => {
       localApi({
         ELEVENLABS_API_KEY: env.ELEVENLABS_API_KEY ?? '',
         ELEVENLABS_AGENT_ID: env.ELEVENLABS_AGENT_ID ?? '',
+        AGENTE_SOLANA_CLAVE: env.AGENTE_SOLANA_CLAVE ?? '',
+        SOLANA_RPC_URL: env.SOLANA_RPC_URL ?? '',
       }),
     ],
     build: {

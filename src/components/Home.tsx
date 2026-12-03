@@ -103,12 +103,15 @@ export function Home({
           <p className="elder-q" aria-hidden="true">
             {uiTexts.home.tap}
           </p>
-          <p className="elder-sub">{uiTexts.home.ask}</p>
           {familyName ? (
-            <p className="elder-hint">Puede comprar aquí mismo, con el permiso de {familyName}.</p>
+            <p className="elder-sub">
+              Puede comprar aquí mismo<span className="optional">, con el permiso de {familyName}</span>.
+            </p>
           ) : (
-            <p className="elder-hint">{uiTexts.mic.short}</p>
+            <p className="elder-sub">{uiTexts.home.ask}</p>
           )}
+          {/* El aviso sobre la voz está siempre junto al micrófono, antes de encenderlo. */}
+          <p className="elder-hint">{uiTexts.mic.short}</p>
         </div>
         <div className="tiles tiles--home">
           <button type="button" className="tile tile--purple" onClick={onWrite}>

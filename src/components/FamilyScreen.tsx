@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { examplePlan, normalizePhone, parseAmount, spentThisMonth, TEST_CARD, type FamilyPlan, type Order } from '../lib/family.ts';
+import { chain } from '../data/index.ts';
+import { examplePlan, parseAmount, spentThisMonth, type FamilyPlan, type Order, type PermissionRequest } from '../lib/family.ts';
 import { formatPrice } from '../lib/format.ts';
 import type { StoreInfo } from '../types.ts';
 import { ViewTitle } from './ViewTitle.tsx';
@@ -7,10 +8,12 @@ import { ViewTitle } from './ViewTitle.tsx';
 interface FamilyScreenProps {
   plan: FamilyPlan | null;
   orders: Order[];
+  requests: PermissionRequest[];
   stores: Record<string, StoreInfo>;
   onSave: (plan: FamilyPlan) => void;
   onPause: (paused: boolean) => void;
   onClear: () => void;
+  onAnswer: (requestId: string, approve: boolean) => void;
   /** Ir a la página de la persona mayor. */
   onOpenPerson: () => void;
 }
@@ -19,13 +22,12 @@ interface FamilyScreenProps {
  * Compras en familia: la pantalla de quien pone las reglas (una hija, un nieto).
  * Es para una persona que ya usa internet: puede tener más texto que las pantallas de la persona mayor.
  */
-export function FamilyScreen({ plan, orders, stores, onSave, onPause, onClear, onOpenPerson }: FamilyScreenProps) {
+export function FamilyScreen({ plan, orders, requests, stores, onSave, onPause, onClear, onAnswer, onOpenPerson }: FamilyScreenProps) {
   const [editing, setEditing] = useState(plan === null);
   const base = plan ?? examplePlan(Object.keys(stores));
   const [personName, setPersonName] = useState(base.personName);
   const [familyName, setFamilyName] = useState(base.familyName);
   const [relation, setRelation] = useState(base.relation);
-  const [phone, setPhone] = useState(base.familyPhone ?? '');
   const [monthly, setMonthly] = useState(String(base.monthlyBudget));
   const [cap, setCap] = useState(String(base.perPurchaseCap));
   const [allowed, setAllowed] = useState<string[]>(base.stores);
@@ -41,13 +43,12 @@ export function FamilyScreen({ plan, orders, stores, onSave, onPause, onClear, o
     if (perPurchaseCap === null) return setError('Escriba el máximo por compra, por ejemplo 30000.');
     if (perPurchaseCap > monthlyBudget) return setError('El máximo por compra no puede pasar del total del mes.');
     if (allowed.length === 0) return setError('Elija al menos una tienda.');
-    if (phone.trim() !== '' && normalizePhone(phone) === null) return setError('El WhatsApp debe tener 9 dígitos, por ejemplo 9 1234 5678.');
     setError(null);
     onSave({
       personName: personName.trim().slice(0, 40),
       familyName: familyName.trim().slice(0, 40),
       relation: relation.trim().slice(0, 40),
-      familyPhone: normalizePhone(phone),
+      familyPhone: null,
       monthlyBudget,
       perPurchaseCap,
       stores: allowed,
@@ -88,18 +89,6 @@ export function FamilyScreen({ plan, orders, stores, onSave, onPause, onClear, o
                 ))}
               </select>
             </div>
-            <div className="field">
-              <label htmlFor="f-whatsapp">Su WhatsApp (opcional)</label>
-              <input
-                id="f-whatsapp"
-                className="input"
-                inputMode="tel"
-                autoComplete="off"
-                placeholder="9 1234 5678"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-            </div>
           </div>
           <div className="field-pair">
             <div className="field">
@@ -126,11 +115,12 @@ export function FamilyScreen({ plan, orders, stores, onSave, onPause, onClear, o
           </fieldset>
           <div className="notice">
             <p>
-              <strong>Paga con:</strong> tarjeta {TEST_CARD.brand} de prueba terminada en {TEST_CARD.last4}.
+              <strong>Cómo se paga:</strong> desde el permiso de compras, que vive en una cadena de bloques (Solana, red de prueba). Ahí
+              las reglas no las puede cambiar nadie más que usted, y cada pago queda con un comprobante que se puede revisar.
             </p>
             <p className="soft">
-              Es una prueba: no se pide ni se guarda una tarjeta real y no se cobra dinero. En la versión real, usted inscribe su tarjeta una
-              vez en Webpay Oneclick y la página nunca la ve.
+              Es una prueba: no se mueve dinero real. En la cadena no va ningún dato personal: solo montos, tiendas y un código del
+              producto.
             </p>
           </div>
           {error && (
@@ -153,7 +143,7 @@ export function FamilyScreen({ plan, orders, stores, onSave, onPause, onClear, o
               </button>
             )}
           </div>
-          <p className="soft">Todo se guarda solo en este aparato. Javiera no recibe el WhatsApp ni ningún otro dato de contacto.</p>
+          <p className="soft">Los nombres se guardan solo en este aparato. No pedimos teléfono, correo, RUT ni dirección.</p>
         </form>
       </div>
     );
@@ -197,6 +187,34 @@ export function FamilyScreen({ plan, orders, stores, onSave, onPause, onClear, o
         )}
       </section>
 
+      {requests.some((request) => request.status === 'pendiente') && (
+        <section className="section" aria-label="Pedidos de permiso">
+          <h2>Pedidos de permiso</h2>
+          <ul className="family__orders">
+            {requests
+              .filter((request) => request.status === 'pendiente')
+              .map((request) => (
+                <li key={request.id} className="family__request">
+                  <span>
+                    <strong>
+                      {plan.personName} quiere comprar {request.product}
+                    </strong>{' '}
+                    en {request.storeName} por {formatPrice(request.total)}. <span className="soft">{request.reason}</span>
+                  </span>
+                  <span className="btn-row">
+                    <button type="button" className="btn" onClick={() => onAnswer(request.id, true)}>
+                      Aprobar
+                    </button>
+                    <button type="button" className="btn btn--secondary" onClick={() => onAnswer(request.id, false)}>
+                      No aprobar
+                    </button>
+                  </span>
+                </li>
+              ))}
+          </ul>
+        </section>
+      )}
+
       <section className="section" aria-label="Compras">
         <h2>Compras</h2>
         {recent.length === 0 ? (
@@ -208,6 +226,17 @@ export function FamilyScreen({ plan, orders, stores, onSave, onPause, onClear, o
                 <span>
                   <strong>{order.product}</strong> · {order.storeName} · {new Date(order.at).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })}
                   <span className="soft"> · Pedido {order.id}</span>
+                  {order.receipt ? (
+                    <>
+                      {' · '}
+                      <a href={order.receipt.explorer} target="_blank" rel="noopener noreferrer">
+                        Comprobante en Solana
+                        <span className="sr-only"> (se abre en una pestaña nueva)</span>
+                      </a>
+                    </>
+                  ) : (
+                    <span className="soft"> · Pago de prueba sin comprobante</span>
+                  )}
                 </span>
                 <strong>{formatPrice(order.total)}</strong>
               </li>
@@ -215,6 +244,16 @@ export function FamilyScreen({ plan, orders, stores, onSave, onPause, onClear, o
           </ul>
         )}
         <p className="soft">Compras de prueba: no se cobró dinero real ni se hizo el pedido en la tienda.</p>
+        {chain.policy && (
+          <p className="soft">
+            Las reglas del pago viven en la cadena:{' '}
+            <a href={`https://explorer.solana.com/address/${chain.policy}?cluster=devnet`} target="_blank" rel="noopener noreferrer">
+              ver el permiso en Solana
+              <span className="sr-only"> (se abre en una pestaña nueva)</span>
+            </a>
+            .
+          </p>
+        )}
       </section>
 
       <div className="btn-stack">

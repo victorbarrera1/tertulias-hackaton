@@ -1,0 +1,9 @@
+{
+  "cluster": "devnet",
+  "programId": "Axg5mp8n16EGYXEmXVZD4XM3YT2jjsypH2Ep5tJKwaEF",
+  "policy": null,
+  "agent": null,
+  "stores": {},
+  "pesosPerSol": 1000000,
+  "note": "Direcciones públicas del permiso de demostración en Solana devnet. Las escribe scripts/solana/crear-permiso.mjs. Aquí nunca va una clave."
+}

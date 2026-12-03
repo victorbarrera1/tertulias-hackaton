@@ -15,7 +15,8 @@ import { ViewTitle } from './components/ViewTitle.tsx';
 import { VoiceBoundary } from './components/VoiceBoundary.tsx';
 import { findProduct, products, snapshot, stores } from './data/index.ts';
 import { durationText } from './lib/attempts.ts';
-import { DELIVERY_TEXT, examplePlan } from './lib/family.ts';
+import { chainErrorText, payOnChain } from './lib/chainPay.ts';
+import { DELIVERY_TEXT, examplePlan, refusalText } from './lib/family.ts';
 import { familyStore, useFamily } from './lib/familyStore.ts';
 import { cheapestIds, rankOffers } from './lib/compare.ts';
 import { guideContext, micMustBeOff, startGuide, toRecord, type GuideState, type PurchaseRecord } from './lib/guide.ts';
@@ -51,8 +52,11 @@ const catalog = { products, stores, capturedAt: snapshot.capturedAt };
 
 // «?demo» deja listo un permiso de compras de ejemplo (Rosa y su hija Camila), para probar la
 // compra completa desde el enlace, sin configurar nada. Si ya hay un permiso, no lo toca.
+// Sin nada guardado (primera visita), el permiso de ejemplo también queda listo: quien prueba la página
+// compra de punta a punta sin configurar nada y sin salir nunca a la página de una tienda.
 try {
-  if (new URLSearchParams(window.location.search).has('demo') && !familyStore.getState().plan) {
+  const askedDemo = new URLSearchParams(window.location.search).has('demo');
+  if ((askedDemo && !familyStore.getState().plan) || !familyStore.hasSaved()) {
     familyStore.savePlan(examplePlan(Object.keys(stores)));
   }
 } catch {
@@ -111,6 +115,8 @@ export default function App() {
   const family = useFamily();
   const [quoteId, setQuoteId] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
+  const [paying, setPaying] = useState(false);
+  const [payError, setPayError] = useState<string | null>(null);
   const [productId, setProductId] = useState<string | null>(null);
   /** La opción que se muestra. Si no hay, la primera. */
   const [offerId, setOfferId] = useState<string | null>(null);
@@ -266,12 +272,11 @@ export default function App() {
   };
 
   // ----- Compra en familia -----
-  /** La persona quiere una opción. Con permiso de compras, se compra aquí; si no, la guía. */
+  /** La persona quiere una opción: se compra aquí mismo. Nunca se sale a la página de una tienda. */
   const want = (forProduct: CatalogProduct, wantedOfferId: string) => {
-    if (!familyStore.getState().plan) {
-      openGuide(forProduct, wantedOfferId);
-      return;
-    }
+    // Si la familia borró el permiso, vuelve el de ejemplo: la demo siempre se puede completar.
+    if (!familyStore.getState().plan) familyStore.savePlan(examplePlan(Object.keys(stores)));
+    setPayError(null);
     const chosen = rankOffers(forProduct, stores).find((item) => item.id === wantedOfferId);
     if (!chosen) return;
     const result = familyStore.propose(forProduct, chosen);
@@ -282,20 +287,36 @@ export default function App() {
     go('compra');
   };
 
-  /** «Sí, comprar» con el botón. Las mismas reglas que cuando lo pide Javiera. */
-  const buy = () => {
-    if (!quote) return;
-    const result = familyStore.confirm(quote.id);
+  /** «Sí, comprar» con el botón. Las mismas reglas que cuando lo pide Javiera, y el pago en la cadena. */
+  const buy = async () => {
+    if (!quote || paying) return;
+    setPaying(true);
+    setPayError(null);
+    const result = await familyStore.confirmAndPay(quote.id, payOnChain);
+    setPaying(false);
     if (result.ok) {
       finishRun(true, offerIsCheapest(quote.productId, quote.offerId));
       setOrderId(result.order.id);
       go('pedido');
+    } else if (result.error === 'cadena') {
+      setPayError(chainErrorText(result.chainError, family.plan?.familyName ?? 'Su familia'));
     } else if (result.error === 'vencida' || result.error === 'usada') {
       // La propuesta venció mientras la persona pensaba: se pide otra con el mismo producto.
       const target = findProduct(quote.productId);
       if (target) want(target, quote.offerId);
     }
     // Si una regla cambió, la pantalla ya muestra el motivo y el botón para pedir permiso.
+  };
+
+  /** «Pedirle permiso»: la solicitud llega a la pantalla de la familia, en la misma app. */
+  const askFamily = () => {
+    if (!quote || !family.plan) return;
+    const check = familyStore.propose(
+      { id: quote.productId, name: quote.product, icon: '', keywords: [], offers: [] },
+      { ...quote, id: quote.offerId, shipping: quote.serviceShipping ? null : quote.shipping, url: '', capturedAt: '', domain: '', shippingKnown: !quote.serviceShipping },
+    ).check;
+    const reason = check.refusal ? refusalText(check.refusal, family.plan, check, quote.storeName) : '';
+    familyStore.requestPermission(quote.id, reason);
   };
 
   // ----- Guía para comprar -----
@@ -403,8 +424,18 @@ export default function App() {
     voiceContext = `En pantalla: el menú de productos, un cuadro por producto: ${products.map((item) => shortName(item.name)).join(', ')}. La persona puede tocar uno o decirlo.`;
   else if (shown === 'comparacion' && product)
     voiceContext = `En pantalla: una opción de ${product.name} (productId ${product.id}), offerId ${offerId ?? offers[0]?.id ?? ''}. Botones: La quiero y Ver otra opción.`;
-  else if (shown === 'compra' && quote)
-    voiceContext = `En pantalla: ¿Lo compro? ${quote.product} en ${quote.storeName}, total ${quote.total} pesos. quoteId: ${quote.id}.`;
+  else if (shown === 'compra' && quote) {
+    const asked = familyStore.requestFor(quote.offerId, quote.total);
+    const status =
+      asked?.status === 'aprobada'
+        ? `${family.plan?.familyName ?? 'La familia'} aprobó esta compra: use proposePurchase de nuevo y pregunte «¿Lo compro?».`
+        : asked?.status === 'pendiente'
+          ? `Se pidió permiso a ${family.plan?.familyName ?? 'la familia'}; todavía no responde.`
+          : asked?.status === 'rechazada'
+            ? `${family.plan?.familyName ?? 'La familia'} no aprobó esta compra.`
+            : '';
+    voiceContext = `En pantalla: ${quote.product} en ${quote.storeName}, total ${quote.total} pesos. quoteId: ${quote.id}. ${status}`.trim();
+  }
   else if (shown === 'pedido' && order)
     voiceContext = `La compra quedó hecha. Pedido ${order.id}: ${order.product} en ${order.storeName}. Llega ${DELIVERY_TEXT}. No la repita.`;
   else if (shown === 'tienda-prueba') voiceContext = `Tienda de prueba del equipo, paso: ${storeStep}. No es una tienda real y no se cobra dinero.`;
@@ -628,7 +659,11 @@ export default function App() {
             quote={quote}
             plan={family.plan}
             orders={family.orders}
-            onBuy={buy}
+            requests={family.requests}
+            paying={paying}
+            payError={payError}
+            onBuy={() => void buy()}
+            onAsk={askFamily}
             onOther={() => {
               setQuoteId(null);
               go('comparacion');
@@ -642,10 +677,12 @@ export default function App() {
           <FamilyScreen
             plan={family.plan}
             orders={family.orders}
+            requests={family.requests}
             stores={stores}
             onSave={(plan) => familyStore.savePlan(plan)}
             onPause={(paused) => familyStore.setPaused(paused)}
             onClear={() => familyStore.clear()}
+            onAnswer={(id, approve) => familyStore.answerRequest(id, approve)}
             onOpenPerson={goHome}
           />
         )}

@@ -10,7 +10,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { uiTexts } from '../data/index.ts';
 import { maskPersonalData } from '../lib/privacy.ts';
 import { stopSpeaking } from '../lib/speech.ts';
-import { runTool, type Catalog, type ToolEffect, type ToolName } from '../lib/voiceTools.ts';
+import { runAnyTool, type Catalog, type ToolEffect, type ToolName } from '../lib/voiceTools.ts';
 import { MicIcon } from './MicIcon.tsx';
 
 // Asistente de voz «Javiera» (ElevenLabs Agents).
@@ -101,11 +101,11 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
     });
   };
 
-  // Las 7 herramientas. Responden con datos de la revisión guardada. Solo confirmPurchase compra,
+  // Las 8 herramientas. Responden con datos de la revisión guardada. Solo confirmPurchase compra,
   // y únicamente una propuesta vigente que cumpla el permiso de compras de la familia.
-  const tool = (name: ToolName) => (params: Record<string, unknown>) => {
+  const tool = (name: ToolName) => async (params: Record<string, unknown>) => {
     try {
-      const outcome = runTool(name, catalog, params);
+      const outcome = await runAnyTool(name, catalog, params);
       onEffect(outcome.effect);
       return outcome.result;
     } catch {
@@ -119,6 +119,7 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
   useConversationClientTool('navigateTo', tool('navigateTo'));
   useConversationClientTool('proposePurchase', tool('proposePurchase'));
   useConversationClientTool('confirmPurchase', tool('confirmPurchase'));
+  useConversationClientTool('askFamilyPermission', tool('askFamilyPermission'));
 
   const open = async (transport: Transport) => {
     session.current.transport = transport;

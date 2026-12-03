@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { CatalogProduct, RankedOffer } from '../types.ts';
 import {
+  approvalFor,
   chargeFor,
   checkPurchase,
   orderNumber,
@@ -10,12 +11,15 @@ import {
   type FamilyPlan,
   type FamilyState,
   type Order,
+  type PermissionRequest,
   type Quote,
+  type Receipt,
 } from './family.ts';
 
-// El permiso de compras y los pedidos viven en este aparato (localStorage). Así la pestaña de la
-// familia y la de la persona mayor ven lo mismo al instante, también en la demo con un notebook.
-// Las propuestas (quotes) viven solo en memoria: valen 5 minutos y se usan una sola vez.
+// El permiso de compras, los pedidos y las solicitudes de permiso viven en este aparato
+// (localStorage). Así la pestaña de la familia y la de la persona mayor ven lo mismo al instante,
+// también en la demo con un notebook. Las propuestas (quotes) viven solo en memoria: valen
+// 5 minutos y se usan una sola vez.
 
 export const FAMILY_KEY = 'compra-en-familia:v1';
 
@@ -27,20 +31,33 @@ export interface KeyValue {
 }
 
 export type ProposeResult =
-  | { ok: true; quote: Quote; check: Check }
-  | { ok: false; quote: Quote | null; check: Check };
+  | { ok: true; quote: Quote; check: Check; approved: boolean }
+  | { ok: false; quote: Quote | null; check: Check; approved: boolean };
+
+export type ConfirmError = 'no-existe' | 'vencida' | 'usada' | 'cadena';
 
 export type ConfirmResult =
   | { ok: true; order: Order }
-  | { ok: false; error: 'no-existe' | 'vencida' | 'usada'; check?: undefined }
-  | { ok: false; error: 'regla'; check: Check };
+  | { ok: false; error: Exclude<ConfirmError, 'cadena'>; check?: undefined }
+  | { ok: false; error: 'regla'; check: Check }
+  | { ok: false; error: 'cadena'; chainError: string; check?: undefined };
+
+/**
+ * Lo que responde el pago en la cadena:
+ *   pagado: el programa de Solana aceptó y movió el dinero de prueba; trae el comprobante.
+ *   rechazado: el programa revisó sus reglas y no pagó (por ejemplo, OverPurchaseCap).
+ *   sin-cadena: el pago en la cadena no está disponible (sin configurar o sin red): la compra
+ *     sigue como pago de prueba, sin comprobante, y así se rotula.
+ */
+export type ChainOutcome = { status: 'pagado'; receipt: Receipt } | { status: 'rechazado'; error: string } | { status: 'sin-cadena' };
+
+export type ChainPayer = (quote: Quote) => Promise<ChainOutcome>;
 
 export class FamilyStore {
   private state: FamilyState;
   private quotes = new Map<string, Quote>();
   private listeners = new Set<() => void>();
   private counter = 0;
-
   private readonly storage: KeyValue | null;
   private readonly now: () => number;
 
@@ -54,7 +71,7 @@ export class FamilyStore {
     try {
       return parseFamily(this.storage?.getItem(FAMILY_KEY) ?? null);
     } catch {
-      return { plan: null, orders: [] };
+      return { plan: null, orders: [], requests: [] };
     }
   }
 
@@ -72,7 +89,16 @@ export class FamilyStore {
     for (const listener of this.listeners) listener();
   }
 
-  /** Otra pestaña cambió el permiso (por ejemplo, la familia subió el tope): se vuelve a leer. */
+  /** ¿Ya hay algo guardado en este aparato? (aunque sea un permiso borrado). */
+  hasSaved(): boolean {
+    try {
+      return this.storage?.getItem(FAMILY_KEY) != null;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Otra pestaña cambió el permiso (por ejemplo, la familia aprobó una compra): se vuelve a leer. */
   reload() {
     this.state = this.read();
     this.emit();
@@ -94,7 +120,7 @@ export class FamilyStore {
     this.write({ ...this.state, plan: { ...this.state.plan, paused } });
   }
 
-  /** Borra el permiso y los pedidos de este aparato. */
+  /** Borra el permiso, los pedidos y las solicitudes de este aparato. */
   clear() {
     this.quotes.clear();
     try {
@@ -102,7 +128,7 @@ export class FamilyStore {
     } catch {
       // Nada que borrar.
     }
-    this.state = { plan: null, orders: [] };
+    this.state = { plan: null, orders: [], requests: [] };
     this.emit();
   }
 
@@ -118,7 +144,9 @@ export class FamilyStore {
   propose(product: CatalogProduct, offer: RankedOffer): ProposeResult {
     const charge = chargeFor(offer);
     const now = this.now();
-    const check = checkPurchase(this.state.plan, this.state.orders, offer.store, charge.total, new Date(now));
+    this.state = this.read();
+    const approved = approvalFor(this.state.requests, offer.id, charge.total, new Date(now)) !== undefined;
+    const check = checkPurchase(this.state.plan, this.state.orders, offer.store, charge.total, new Date(now), approved);
     this.counter += 1;
     const quote: Quote = {
       id: `q${now.toString(36)}${this.counter}`,
@@ -137,24 +165,26 @@ export class FamilyStore {
     };
     // También se guarda la propuesta rechazada: la pantalla la muestra con el motivo.
     this.quotes.set(quote.id, quote);
-    return check.ok ? { ok: true, quote, check } : { ok: false, quote, check };
+    return check.ok ? { ok: true, quote, check, approved } : { ok: false, quote, check, approved };
   }
 
-  /**
-   * Confirma una propuesta: existe, no venció y no se usó. Se marca usada antes de registrar el
-   * pedido, y las reglas se revisan otra vez, porque la familia pudo cambiarlas entre medio.
-   */
-  confirm(quoteId: string): ConfirmResult {
+  /** Revisa una propuesta antes de pagar: existe, no venció, no se usó y cumple las reglas de hoy. */
+  private validate(quoteId: string): { ok: true; quote: Quote; approval: PermissionRequest | undefined } | Exclude<ConfirmResult, { ok: true }> {
     const quote = this.quotes.get(quoteId);
     if (!quote) return { ok: false, error: 'no-existe' };
     if (quote.used) return { ok: false, error: 'usada' };
     const now = this.now();
     if (now > quote.expiresAt) return { ok: false, error: 'vencida' };
-    // Puede que la familia haya cambiado las reglas en otra pestaña.
+    // Puede que la familia haya cambiado las reglas o aprobado la compra en otra pestaña.
     this.state = this.read();
-    const check = checkPurchase(this.state.plan, this.state.orders, quote.store, quote.total, new Date(now));
+    const approval = approvalFor(this.state.requests, quote.offerId, quote.total, new Date(now));
+    const check = checkPurchase(this.state.plan, this.state.orders, quote.store, quote.total, new Date(now), approval !== undefined);
     if (!check.ok) return { ok: false, error: 'regla', check };
-    quote.used = true;
+    return { ok: true, quote, approval };
+  }
+
+  private record(quote: Quote, approval: PermissionRequest | undefined, receipt: Receipt | null): Order {
+    const now = this.now();
     let id = orderNumber(now / 1000 + this.counter);
     while (this.state.orders.some((order) => order.id === id)) id = orderNumber(Math.random() * 1e6);
     const order: Order = {
@@ -167,9 +197,79 @@ export class FamilyStore {
       shipping: quote.shipping,
       total: quote.total,
       at: new Date(now).toISOString(),
+      receipt,
     };
-    this.write({ ...this.state, orders: [...this.state.orders, order] });
-    return { ok: true, order };
+    const requests = approval
+      ? this.state.requests.map((request) => (request.id === approval.id ? { ...request, status: 'usada' as const } : request))
+      : this.state.requests;
+    this.write({ ...this.state, orders: [...this.state.orders, order], requests });
+    return order;
+  }
+
+  /**
+   * Confirma una propuesta sin pasar por la cadena: existe, no venció y no se usó. Se marca usada
+   * antes de registrar el pedido, y las reglas se revisan otra vez.
+   */
+  confirm(quoteId: string): ConfirmResult {
+    const valid = this.validate(quoteId);
+    if (!valid.ok) return valid;
+    valid.quote.used = true;
+    return { ok: true, order: this.record(valid.quote, valid.approval, null) };
+  }
+
+  /**
+   * Confirma y paga en la cadena. La propuesta se marca usada antes de pagar, así un segundo «sí»
+   * no paga dos veces. Si la cadena rechaza el pago, la propuesta queda usada y no hay pedido.
+   */
+  async confirmAndPay(quoteId: string, pay: ChainPayer): Promise<ConfirmResult> {
+    const valid = this.validate(quoteId);
+    if (!valid.ok) return valid;
+    valid.quote.used = true;
+    const outcome = await pay(valid.quote).catch((): ChainOutcome => ({ status: 'sin-cadena' }));
+    if (outcome.status === 'rechazado') return { ok: false, error: 'cadena', chainError: outcome.error };
+    return { ok: true, order: this.record(valid.quote, valid.approval, outcome.status === 'pagado' ? outcome.receipt : null) };
+  }
+
+  /** La persona pide permiso para una propuesta que no cumple el máximo o el presupuesto. */
+  requestPermission(quoteId: string, reason: string): PermissionRequest | null {
+    const quote = this.quotes.get(quoteId);
+    if (!quote) return null;
+    this.state = this.read();
+    const existing = this.state.requests.find(
+      (request) => request.status === 'pendiente' && request.offerId === quote.offerId && request.total === quote.total,
+    );
+    if (existing) return existing;
+    this.counter += 1;
+    const request: PermissionRequest = {
+      id: `p${this.now().toString(36)}${this.counter}`,
+      offerId: quote.offerId,
+      productId: quote.productId,
+      product: quote.product,
+      store: quote.store,
+      storeName: quote.storeName,
+      total: quote.total,
+      reason,
+      at: new Date(this.now()).toISOString(),
+      status: 'pendiente',
+    };
+    this.write({ ...this.state, requests: [...this.state.requests, request] });
+    return request;
+  }
+
+  /** La familia responde una solicitud, desde su pantalla. */
+  answerRequest(requestId: string, approve: boolean) {
+    this.state = this.read();
+    const requests = this.state.requests.map((request) =>
+      request.id === requestId && request.status === 'pendiente'
+        ? { ...request, status: approve ? ('aprobada' as const) : ('rechazada' as const), at: new Date(this.now()).toISOString() }
+        : request,
+    );
+    this.write({ ...this.state, requests });
+  }
+
+  /** Solicitud pendiente o respondida para esta oferta y este total, la más nueva. */
+  requestFor(offerId: string, total: number): PermissionRequest | undefined {
+    return [...this.state.requests].reverse().find((request) => request.offerId === offerId && request.total === total && request.status !== 'usada');
   }
 }
 

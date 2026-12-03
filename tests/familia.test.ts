@@ -6,18 +6,16 @@ import {
   checkPurchase,
   examplePlan,
   monthOf,
-  normalizePhone,
   parseAmount,
   parseFamily,
   QUOTE_TTL_MS,
   SERVICE_SHIPPING,
   spentThisMonth,
-  whatsappLink,
   type FamilyPlan,
   type Order,
 } from '../src/lib/family.ts';
-import { FamilyStore, FAMILY_KEY, type KeyValue } from '../src/lib/familyStore.ts';
-import { runTool, type Catalog } from '../src/lib/voiceTools.ts';
+import { FamilyStore, FAMILY_KEY, type ChainOutcome, type KeyValue } from '../src/lib/familyStore.ts';
+import { runAnyTool, type Catalog, type ToolName } from '../src/lib/voiceTools.ts';
 
 const catalog: Catalog = { products, stores, capturedAt: snapshot.capturedAt };
 const storeIds = Object.keys(stores);
@@ -47,8 +45,12 @@ function offerOf(productId: string, storeId: string) {
   return { product, offer };
 }
 
-function call(store: FamilyStore, name: 'proposePurchase' | 'confirmPurchase', params: unknown) {
-  const outcome = runTool(name, catalog, params, store);
+/** Pago en la cadena simulado en la prueba: nunca sale a la red. */
+const paid = async (): Promise<ChainOutcome> => ({ status: 'pagado', receipt: { signature: 'firma123', explorer: 'https://explorer.solana.com/tx/firma123?cluster=devnet' } });
+const noChain = async (): Promise<ChainOutcome> => ({ status: 'sin-cadena' });
+
+async function call(store: FamilyStore, name: ToolName, params: unknown, pay = paid) {
+  const outcome = await runAnyTool(name, catalog, params, store, pay);
   return { data: JSON.parse(outcome.result) as Record<string, unknown>, effect: outcome.effect };
 }
 
@@ -154,49 +156,116 @@ describe('propuestas y pedidos', () => {
   });
 
   it('lo guardado dañado no rompe la app', () => {
-    expect(parseFamily('no es json')).toEqual({ plan: null, orders: [] });
-    expect(parseFamily(JSON.stringify({ plan: { personName: '' }, orders: [{ id: 1 }] }))).toEqual({ plan: null, orders: [] });
+    expect(parseFamily('no es json')).toEqual({ plan: null, orders: [], requests: [] });
+    expect(parseFamily(JSON.stringify({ plan: { personName: '' }, orders: [{ id: 1 }], requests: [{ id: 2 }] }))).toEqual({ plan: null, orders: [], requests: [] });
   });
 });
 
 describe('herramientas de compra de Javiera', () => {
-  it('proposePurchase propone y confirmPurchase compra después del sí', () => {
+  it('proposePurchase propone y confirmPurchase compra y paga en la cadena después del sí', async () => {
     const { store } = setup();
     const { offer } = offerOf('tostador', 'paris');
-    const proposed = call(store, 'proposePurchase', { offerId: offer.id });
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
     expect(proposed.data.sePuedeComprar).toBe(true);
     expect(proposed.effect.kind).toBe('purchase');
     expect(String(proposed.data.siguiente)).toContain('sí');
-    const bought = call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId });
+    const bought = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId });
     expect(bought.data.comprado).toBe(true);
     expect(bought.effect.kind).toBe('order');
+    expect(store.getState().orders[0].receipt?.signature).toBe('firma123');
     // Repetir el sí no compra dos veces.
-    expect(call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }).data.comprado).toBe(false);
+    expect((await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId })).data.comprado).toBe(false);
     expect(store.getState().orders).toHaveLength(1);
   });
 
-  it('sobre el tope, dice el motivo y no deja confirmar', () => {
+  it('sin la cadena disponible, compra como pago de prueba sin comprobante', async () => {
     const { store } = setup();
-    const { offer } = offerOf('estufa', 'falabella');
-    const proposed = call(store, 'proposePurchase', { offerId: offer.id });
-    expect(proposed.data.sePuedeComprar).toBe(false);
-    expect(String(proposed.data.motivo)).toContain('máximo por compra');
-    expect(call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }).data.comprado).toBe(false);
+    const { offer } = offerOf('tostador', 'paris');
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
+    const bought = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, noChain);
+    expect(bought.data.comprado).toBe(true);
+    expect(store.getState().orders[0].receipt).toBeNull();
+  });
+
+  it('si el programa de la cadena rechaza, no hay pedido y lo dice en una frase', async () => {
+    const { store } = setup();
+    const { offer } = offerOf('tostador', 'paris');
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
+    const refused = async (): Promise<ChainOutcome> => ({ status: 'rechazado', error: 'OverPeriodBudget' });
+    const bought = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, refused);
+    expect(bought.data.comprado).toBe(false);
+    expect(String(bought.data.motivo)).toContain('No alcanza');
     expect(store.getState().orders).toHaveLength(0);
   });
 
-  it('sin permiso de compras ofrece la guía para comprar en la tienda', () => {
+  it('sobre el tope, dice el motivo, no deja confirmar y ofrece pedir permiso', async () => {
+    const { store } = setup();
+    const { offer } = offerOf('estufa', 'falabella');
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
+    expect(proposed.data.sePuedeComprar).toBe(false);
+    expect(String(proposed.data.motivo)).toContain('máximo por compra');
+    expect(String(proposed.data.siguiente)).toContain('askFamilyPermission');
+    expect((await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId })).data.comprado).toBe(false);
+    expect(store.getState().orders).toHaveLength(0);
+  });
+
+  it('sin permiso de compras nunca manda a la tienda', async () => {
     const { store } = setup(null);
     const { offer } = offerOf('tostador', 'paris');
-    const proposed = call(store, 'proposePurchase', { offerId: offer.id });
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
     expect(proposed.data.sePuedeComprar).toBe(false);
-    expect(String(proposed.data.siguiente)).toContain('guia');
+    expect(String(proposed.data.siguiente)).toContain('Familia');
+    expect(String(proposed.data.siguiente)).not.toContain('navigateTo');
     expect(proposed.effect.kind).toBe('none');
   });
 
-  it('confirmPurchase no acepta un quoteId inventado ni vacío', () => {
+  it('confirmPurchase no acepta un quoteId inventado ni vacío', async () => {
     const { store } = setup();
-    for (const quoteId of ['', 'q123', undefined]) expect(call(store, 'confirmPurchase', { quoteId }).data.comprado).toBe(false);
+    for (const quoteId of ['', 'q123', undefined]) expect((await call(store, 'confirmPurchase', { quoteId })).data.comprado).toBe(false);
+  });
+});
+
+describe('pedir permiso dentro de la app', () => {
+  it('la persona pide permiso, la familia aprueba y entonces se puede comprar', async () => {
+    const { store } = setup();
+    const { offer } = offerOf('estufa', 'falabella');
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
+    const asked = await call(store, 'askFamilyPermission', { quoteId: proposed.data.quoteId });
+    expect(asked.data.pedido).toBe('enviado');
+    const [request] = store.getState().requests;
+    expect(request.status).toBe('pendiente');
+    // Pedir dos veces no duplica la solicitud.
+    await call(store, 'askFamilyPermission', { quoteId: proposed.data.quoteId });
+    expect(store.getState().requests).toHaveLength(1);
+    // Antes de aprobar, sigue sin poder comprar.
+    expect((await call(store, 'proposePurchase', { offerId: offer.id })).data.sePuedeComprar).toBe(false);
+    store.answerRequest(request.id, true);
+    const again = await call(store, 'proposePurchase', { offerId: offer.id });
+    expect(again.data.sePuedeComprar).toBe(true);
+    expect(again.data.aprobadaPorLaFamilia).toBe(true);
+    expect((await call(store, 'confirmPurchase', { quoteId: again.data.quoteId })).data.comprado).toBe(true);
+    // La aprobación se usa una sola vez.
+    expect(store.getState().requests[0].status).toBe('usada');
+    expect((await call(store, 'proposePurchase', { offerId: offer.id })).data.sePuedeComprar).toBe(false);
+  });
+
+  it('si la familia no aprueba, no se compra', async () => {
+    const { store } = setup();
+    const { offer } = offerOf('estufa', 'falabella');
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
+    await call(store, 'askFamilyPermission', { quoteId: proposed.data.quoteId });
+    store.answerRequest(store.getState().requests[0].id, false);
+    expect((await call(store, 'proposePurchase', { offerId: offer.id })).data.sePuedeComprar).toBe(false);
+  });
+
+  it('una pausa gana aunque la familia haya aprobado', async () => {
+    const { store } = setup();
+    const { offer } = offerOf('estufa', 'falabella');
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
+    await call(store, 'askFamilyPermission', { quoteId: proposed.data.quoteId });
+    store.answerRequest(store.getState().requests[0].id, true);
+    store.setPaused(true);
+    expect((await call(store, 'proposePurchase', { offerId: offer.id })).data.sePuedeComprar).toBe(false);
   });
 });
 
@@ -210,11 +279,4 @@ describe('formulario de la familia', () => {
     expect(parseAmount('0')).toBeNull();
   });
 
-  it('normaliza el WhatsApp chileno', () => {
-    expect(normalizePhone('9 1234 5678')).toBe('56912345678');
-    expect(normalizePhone('+56 9 1234 5678')).toBe('56912345678');
-    expect(normalizePhone('')).toBeNull();
-    expect(normalizePhone('123')).toBeNull();
-    expect(whatsappLink('56912345678', 'hola')).toBe('https://wa.me/56912345678?text=hola');
-  });
 });

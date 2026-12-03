@@ -1,5 +1,6 @@
 // Contenido de la app. Los mismos archivos JSON los leen los scripts de Node.
 import type { CatalogProduct, PriceSnapshot, Screen } from '../types.ts';
+import cadenaJson from './cadena.json';
 import preciosJson from './precios.json';
 import uiTextsJson from './ui-texts.json';
 
@@ -17,6 +18,16 @@ export const snapshot = preciosJson as PriceSnapshot;
 export const products: CatalogProduct[] = snapshot.products;
 export const stores = snapshot.stores;
 export const uiTexts = uiTextsJson as UiTexts;
+
+/** Direcciones públicas del permiso en la cadena (Solana devnet). Nunca una clave. */
+export interface ChainConfig {
+  cluster: string;
+  programId: string;
+  policy: string | null;
+  agent: string | null;
+  stores: Record<string, string>;
+}
+export const chain = cadenaJson as unknown as ChainConfig;
 
 /** Nombre de la app. Es provisorio: el equipo puede cambiarlo aquí. */
 export const APP_NAME = 'Nieto App';
