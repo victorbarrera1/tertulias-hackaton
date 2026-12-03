@@ -212,6 +212,7 @@ Cada afirmación de este README se puede revisar sin creernos.
 | Una propuesta se usa una vez y vence | `tests/familia.test.ts`, «propuestas y pedidos» |
 | Javiera no puede comprar sin una propuesta válida | `tests/familia.test.ts`, «herramientas de compra de Javiera»: un `quoteId` inventado, vacío o repetido no compra |
 | Javiera usa las mismas herramientas que el código | `tests/voz.test.ts` compara `TOOL_NAMES` con `docs/agente-elevenlabs.md` |
+| Javiera no compra sin un «sí», pide permiso sobre el tope, no manda a tiendas, reconoce una estafa y no repite datos personales | 6 pruebas del agente en ElevenLabs, corridas 3 veces cada una: 18 de 18 pasan. Cada prueba, con su conversación y lo que se espera, está en `docs/agente-elevenlabs.md` |
 | Lo que Javiera tiene como instrucciones | `docs/prompt-javiera-compra-en-familia.md`, copiado tal cual en ElevenLabs |
 | Los precios son de tiendas reales | `src/data/precios.json`: cada precio trae el enlace a la página del producto y la hora |
 | Ninguna pantalla se desliza en un celular | `e2e/comparar-y-llegar-a-la-tienda.spec.ts`, en 320 × 568, 360 × 640 y 390 × 844 |
