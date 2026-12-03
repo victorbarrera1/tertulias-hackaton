@@ -46,6 +46,21 @@ quieran más (varias personas, avisos).
 - Si algún día se usa un peso digital en la cadena, lo emitirá una entidad regulada; la persona y su
   familia seguirán viendo pesos.
 
+**¿Y si convertimos los pesos a cripto por detrás, para pagar en la cadena?** No conviene:
+
+- **Es un giro regulado.** La Ley Fintec (21.521, artículo 3) trata los criptoactivos como
+  instrumentos financieros: guardarlos o intercambiarlos por cuenta de clientes es custodia o
+  intermediación, y exige registro y autorización de la CMF.
+- **La tienda quiere pesos.** Pesos → cripto → pesos suma dos conversiones, con su costo y el riesgo
+  de que el precio cambie entre medio.
+- **No hace falta.** Lo valioso de la cadena no es mover el dinero, sino que las reglas de la familia
+  las cumpla un programa público y que cada pago quede registrado y se pueda verificar.
+
+Lo que sí hacemos nosotros es **cubrir el costo de la cadena**, como cualquier gasto de operación,
+dentro del cargo por servicio: 0,000005 SOL por pago y un depósito de 0,003 SOL por familia, que se
+recupera al cerrar el permiso. Aunque el SOL valiera US$300, un pago costaría menos de $2 y el depósito
+menos de $1.000. El dinero de la familia se cobra en pesos, con su tarjeta, y va a la tienda en pesos.
+
 ## De dónde sale la plata para partir (primeros 12 meses)
 
 1. **CORFO Semilla Inicia:** hasta $15.000.000 sin devolución (75 % del proyecto); hasta
