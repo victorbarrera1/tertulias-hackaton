@@ -5,11 +5,11 @@
 >
 > | | Sitio publicado hoy | Rama corregida (al publicarla) |
 > |---|---|---|
-> | Portada | Micrófono, «Prefiero escribir» y «Ver productos» | Un solo botón, «Conversar con Javiera», y «Escribir» |
+> | Portada | Micrófono, «Prefiero escribir» y «Ver productos» | Un botón principal, «Conversar con Javiera»; «Escribir», discreto; y el cuadro «Ver productos» |
 > | Antes del micrófono | Una línea junto al botón | Pantalla «Antes de conversar» y botón «Aceptar y conversar» |
-> | Después del «sí» | «✓ Listo, quedó comprado», pedido y plazo | «Simulación lista» (o «El pago de prueba quedó registrado», si el equipo enciende `PAGO_DEVNET`), con «Referencia DC-…» |
-> | Pago en Solana devnet | Encendido: cada compra paga | Apagado por defecto: simulación en el aparato |
-> | Panel de la familia | «Comprobante en Solana» | «Simulación en este aparato», «Pago de prueba registrado» o «Pago por confirmar» |
+> | Después del «sí» | «✓ Listo, quedó comprado», pedido y plazo | «El pago de prueba quedó registrado», con «Referencia DC-…» (con `PAGO_DEVNET=habilitado`, que es como se va a publicar). Sin esa variable: «Simulación lista» |
+> | Pago en Solana devnet | Encendido: cada compra paga | Encendido con `PAGO_DEVNET=habilitado`: paga una cotización del servidor, una sola vez. Sin la variable: simulación en el aparato |
+> | Panel de la familia | «Comprobante en Solana» | «Pago de prueba registrado», con «Ver el comprobante»; o «Pago por confirmar»; o «Simulación en este aparato» |
 >
 > Los pasos de abajo sirven para las dos. Donde cambian las palabras, vale esta tabla.
 
@@ -104,7 +104,7 @@ Mientras se hace, decir:
 > Mastercard con los pagos con agentes, pero contado para una familia chilena.
 >
 > **Uso de IA.** Javiera conversa con un modelo de lenguaje; el código y la blockchain deciden si se
-> puede pagar. Claude Code nos ayudó a programar. Todo es código abierto, con 222 pruebas
+> puede pagar. Claude Code nos ayudó a programar. Todo es código abierto, con 224 pruebas
 > automáticas y 6 más del agente de voz.»
 
 ## 4:30 a 5:00 · Cierre

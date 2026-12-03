@@ -15,6 +15,13 @@ const SIZES = [
 ]
 
 test.beforeEach(async ({ context }) => {
+  // El botón «Escuchar» aparece solo si el aparato tiene una voz en español. Aquí siempre hay una:
+  // así las pantallas se miden en su caso más alto.
+  await context.addInitScript(() => {
+    Object.defineProperty(window.speechSynthesis, 'getVoices', {
+      value: () => [{ lang: 'es-CL', name: 'Voz de prueba', default: true, localService: true, voiceURI: 'prueba' }],
+    })
+  })
   // Estas pruebas nunca piden un pago al servidor: se responde aquí que no firma (simulación local).
   await context.route('**/api/pagar', (route) =>
     route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'firma-deshabilitada' }) }),

@@ -1,3 +1,4 @@
+import { shortName } from '../lib/format.ts';
 import type { CatalogProduct } from '../types.ts';
 import { ProductIcon } from './Icons.tsx';
 import { MicIcon } from './MicIcon.tsx';
@@ -8,10 +9,8 @@ import { MicIcon } from './MicIcon.tsx';
 
 const COLORS = ['blue', 'red', 'purple', 'teal', 'orange', 'pink'] as const;
 
-/** Nombre corto para el cuadro: «Tostador de pan de 2 rebanadas» se muestra «Tostador». */
-export function shortName(name: string): string {
-  return name.split(/ de | \(/)[0].trim();
-}
+// El nombre corto vive en src/lib/format.ts: también lo usa el saludo de Javiera.
+export { shortName };
 
 interface ProductTilesProps {
   products: CatalogProduct[];

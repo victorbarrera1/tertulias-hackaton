@@ -5,11 +5,11 @@
 >
 > | | Sitio publicado hoy | Rama corregida (al publicarla) |
 > |---|---|---|
-> | Portada | Micrófono, «Prefiero escribir» y «Ver productos» | Un solo botón, «Conversar con Javiera», y «Escribir» |
+> | Portada | Micrófono, «Prefiero escribir» y «Ver productos» | Un botón principal, «Conversar con Javiera»; «Escribir», discreto; y el cuadro «Ver productos» |
 > | Antes del micrófono | Una línea junto al botón | Pantalla «Antes de conversar» y botón «Aceptar y conversar» |
-> | Después del «sí» | «✓ Listo, quedó comprado», pedido y plazo | «Simulación lista» (o «El pago de prueba quedó registrado», si el equipo enciende `PAGO_DEVNET`), con «Referencia DC-…» |
-> | Pago en Solana devnet | Encendido: cada compra paga | Apagado por defecto: simulación en el aparato |
-> | Panel de la familia | «Comprobante en Solana» | «Simulación en este aparato», «Pago de prueba registrado» o «Pago por confirmar» |
+> | Después del «sí» | «✓ Listo, quedó comprado», pedido y plazo | «El pago de prueba quedó registrado», con «Referencia DC-…» (con `PAGO_DEVNET=habilitado`, que es como se va a publicar). Sin esa variable: «Simulación lista» |
+> | Pago en Solana devnet | Encendido: cada compra paga | Encendido con `PAGO_DEVNET=habilitado`: paga una cotización del servidor, una sola vez. Sin la variable: simulación en el aparato |
+> | Panel de la familia | «Comprobante en Solana» | «Pago de prueba registrado», con «Ver el comprobante»; o «Pago por confirmar»; o «Simulación en este aparato» |
 >
 > Los pasos de abajo sirven para las dos. Donde cambian las palabras, vale esta tabla.
 
@@ -38,7 +38,7 @@ lugar pueden fallar.
 | Paso | Qué tocar o decir | Qué se ve |
 |---|---|---|
 | 1 | Pestaña de Rosa. | «Nieto App», el micrófono grande y «Puede comprar aquí mismo, con el permiso de Camila». |
-| 2 | Tocar el micrófono y decir: **«Busco un tostador»**. | Una opción a la vez: tienda y precio grande. Javiera explica por qué conviene (Falabella y Paris empatan). |
+| 2 | Tocar el micrófono. Javiera saluda y nombra lo que hay: «Hoy le puedo comparar y comprar tostador, hervidor eléctrico, estufa eléctrica, frazada y audífonos inalámbricos». Decir: **«Busco un tostador»**. | Una opción a la vez: tienda y precio grande. Javiera explica por qué conviene (Falabella y Paris empatan). |
 | 3 | Decir: **«Quiero el de Paris»**. | «¿Lo compro?»: precio, despacho, total $23.980 y «Lo paga Camila». Javiera lo lee. |
 | 4 | Decir: **«Sí»**. | Javiera dice «Un momento, estoy pagando» y después «✓ Listo, quedó comprado», con el número de pedido y cuándo llega. No se salió de la página. |
 | 5 | Decir: **«Ahora quiero una estufa, la de Falabella»**. | «Esta compra necesita permiso»: pasa del máximo de $30.000. Solo está el botón «Pedirle permiso a Camila». |

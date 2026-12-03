@@ -151,10 +151,14 @@ export function PurchaseScreen({ quote, plan, orders, requests, paying, payError
         <button type="button" className="no" onClick={onOther} aria-disabled={paying} data-busy={paying || undefined}>
           No, volver
         </button>
-        {/* Que es una prueba se ve siempre. En el teléfono más bajo, el detalle lo dice «Escuchar». */}
+        {/* Que es una prueba se ve siempre. En teléfonos bajos, el detalle lo dice «Escuchar». */}
         <p className="elder-hint test-note">
-          <strong>Compra de prueba:</strong> no se cobra dinero real<span className="optional-xs"> ni se envía un pedido a la tienda</span>.{' '}
-          <ListenButton id={`compra-${quote.id}`} texts={spoken} label="Escuchar" stopLabel="Detener" className="link-inline" />
+          <strong>
+            Compra de prueba<span className="optional-xs">:</span>
+          </strong>
+          <span className="optional-xs"> no se cobra dinero real</span>
+          <span className="optional"> ni se envía un pedido a la tienda</span>.{' '}
+          <ListenButton id={`compra-${quote.id}`} texts={spoken} label="Escuchar" stopLabel="Detener" className="link-inline link-inline--tight" />
         </p>
       </div>
     </>

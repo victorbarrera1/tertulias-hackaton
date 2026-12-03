@@ -38,7 +38,7 @@ Gemini. Precios reales de Falabella, Paris y Sodimac, leídos con Firecrawl. **L
 pago.** Las reglas de la familia las revisa la página, en el aparato. Al pagar, un programa público en la cadena de
 bloques Solana (red de prueba; ver 7) revisa además un permiso de demostración, compartido, con sus propios topes. En la
 versión real, cada familia tendría el suyo. Si alguien apura a Rosa para comprar,
-Javiera no compra y le sugiere hablarlo con su familia. 222 pruebas automáticas, más 6 del agente de voz (18 de 18). Claude Code ayudó a
+Javiera no compra y le sugiere hablarlo con su familia. 224 pruebas automáticas, más 6 del agente de voz (18 de 18). Claude Code ayudó a
 programar, con las instrucciones y la revisión del equipo.
 
 **6. Viabilidad.** *Datos:* a Rosa no le pedimos ningún dato y su voz no se graba. La cadena es pública y

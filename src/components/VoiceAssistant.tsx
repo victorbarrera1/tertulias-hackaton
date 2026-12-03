@@ -11,6 +11,7 @@ import { uiTexts } from '../data/index.ts';
 import { maskPersonalData } from '../lib/privacy.ts';
 import { stopSpeaking } from '../lib/speech.ts';
 import { runAnyTool, type Catalog, type ToolEffect, type ToolName } from '../lib/voiceTools.ts';
+import { catalogPhrase } from '../lib/format.ts';
 import { MicIcon } from './MicIcon.tsx';
 
 // Asistente de voz «Javiera» (ElevenLabs Agents).
@@ -130,6 +131,8 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
     if (!alive.current) return;
     const options = {
       textOnly,
+      // El saludo de Javiera nombra los productos del catálogo: la persona sabe de entrada qué puede pedir.
+      dynamicVariables: { productos: catalogPhrase(catalog.products.map((product) => product.name)) },
       onConnect: () => {
         session.current.connectedAt = Date.now();
       },

@@ -11,8 +11,9 @@ la pantalla no muestra. El código de la rama ya responde con los campos nuevos.
 en este orden:
 
 1. Pegar en el agente el prompt de `docs/prompt-javiera-compra-en-familia.md`, tal cual.
-2. Cambiar el saludo por: «Hola, soy Javiera. Puedo contarle qué hay en el catálogo, comparar precios
-   o explicarle cómo funciona la compra de prueba. ¿Qué le gustaría saber primero?»
+2. Cambiar el saludo por este, **conservando la variable `{{productos}}`** (la app la sigue enviando
+   con `dynamicVariables`): «Hola, soy Javiera. Hoy le puedo mostrar y comparar {{productos}}, o
+   explicarle cómo funciona la compra de prueba. ¿Qué le gustaría saber primero?»
 3. En la herramienta `confirmPurchase`, actualizar la descripción: «Hace la operación de una propuesta
    vigente, solo después de un sí claro. Responde `estado` (pago-de-prueba-registrado,
    pago-sin-confirmar, simulacion, pago-rechazado, no-se-hizo) y `paraDecir`, la frase que Javiera
@@ -43,8 +44,11 @@ Es una copia de Javiera con tres herramientas más: 8 en total. Es el agente que
 - **Identificador:** `agent_4401m8x2f7fmeb18ta2tpvcphm4n`. Para usarlo, ponga este valor en
   `ELEVENLABS_AGENT_ID` (en `.env` y en Vercel, «Production»).
 - **Prompt:** `docs/prompt-javiera-compra-en-familia.md`, copiado tal cual en el panel.
-- **Saludo:** «Hola, soy Javiera. Dígame qué necesita y le muestro dónde conviene. Si le gusta, lo
-  compro por usted. ¿Qué busca hoy?»
+- **Saludo (el que tiene hoy el agente):** «Hola, soy Javiera. Hoy le puedo comparar y comprar
+  {{productos}}. ¿Cuál le interesa?». La app envía `productos` al empezar la conversación, armado con
+  el catálogo (`catalogPhrase` en `src/lib/format.ts`): si cambian los productos, el saludo cambia
+  solo. En el panel, el valor por defecto es «tostador, hervidor eléctrico, estufa eléctrica, frazada
+  y audífonos inalámbricos». Probado en el sitio publicado el 3 de diciembre.
 - **Herramientas:** las 5 de abajo, más estas tres, del tipo «Client», con «Esperar respuesta»:
 
 | Nombre | Parámetros | Devuelve |

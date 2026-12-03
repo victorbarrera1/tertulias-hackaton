@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { APP_NAME, uiTexts } from '../data/index.ts';
 import type { CatalogProduct } from '../types.ts';
-import { LogoMark } from './Icons.tsx';
+import { BagIcon, LogoMark } from './Icons.tsx';
 import { MicIcon } from './MicIcon.tsx';
 import { ProductTiles } from './ProductTiles.tsx';
 import { ViewTitle } from './ViewTitle.tsx';
@@ -40,8 +40,8 @@ interface HomeProps {
 
 /**
  * Inicio. Cada vista cabe en la pantalla, sin deslizar:
- *   - Portada: un solo botón principal, «Conversar con Javiera», y una alternativa discreta, «Escribir».
- *     El catálogo y las instrucciones aparecen cuando la persona los pide.
+ *   - Portada: un botón principal, «Conversar con Javiera»; una alternativa discreta, «Escribir»; y el
+ *     cuadro «Ver productos», para quien prefiere tocar. Las instrucciones aparecen cuando se piden.
  *   - Escribir: un recuadro y un botón.
  *   - Productos: la lista corta, cuando la persona la pide.
  */
@@ -113,10 +113,16 @@ export function Home({
                 Escribir
               </button>
             </div>
-            <div className="quiet-row">
-              <button type="button" className="link-quiet" onClick={onProducts}>
-                Ver productos
+            {/* Para quien prefiere tocar en vez de hablar: el menú de cuadros, a un toque. */}
+            <div className="tiles tiles--home tiles--one">
+              <button type="button" className="tile tile--blue" onClick={onProducts}>
+                <span className="tile__icon" aria-hidden="true">
+                  <BagIcon size={30} />
+                </span>
+                <span className="tile__label">Ver productos</span>
               </button>
+            </div>
+            <div className="quiet-row">
               <button type="button" className="link-quiet" onClick={onHelp}>
                 Cómo funciona
               </button>

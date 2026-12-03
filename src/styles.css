@@ -2867,3 +2867,8 @@ div.mic-ring {
     overflow-wrap: anywhere;
   }
 }
+
+/* En la portada queda un solo cuadro, «Ver productos»: ocupa el ancho. */
+.tiles--one {
+  grid-template-columns: minmax(0, 1fr);
+}

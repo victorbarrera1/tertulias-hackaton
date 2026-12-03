@@ -76,6 +76,10 @@ programa `remedio_seguro` no rechaza un `quote_hash` repetido. Cerrar eso pide u
 una operación atómica, o cambiar el programa para que la cuenta del recibo dependa del hash. Está en
 `docs/estado-y-siguientes-pasos.md`.
 
+**Decisión del equipo (3 de diciembre):** el sitio se publica con `PAGO_DEVNET=habilitado`, para
+mantener el pago en devnet con comprobante, conociendo ese límite. Es dinero de prueba y el permiso
+de demostración tiene sus propios topes.
+
 **Los cuatro resultados de una operación:**
 
 | Estado | Qué pasó | Qué dicen la pantalla y Javiera |

@@ -1,54 +1,99 @@
 # Estado y siguientes pasos
 
-## Corrección del 3 de diciembre, 11:00: en la rama, sin publicar
+## Corrección del 3 de diciembre: en la rama `revision-fable`, sin publicar
 
 **Si usted es un agente o una persona que retoma el trabajo, lea esto primero.** Lo de más abajo es
 la nota anterior, de la madrugada, y describe el sitio publicado.
 
 | | |
 |---|---|
-| Rama | `feature/compra-en-familia`, con commits **locales** posteriores a `9c9ce42`. No se subió nada a GitHub y no se desplegó nada |
-| Sitio publicado | Sigue con `9c9ce42`: tres botones en la portada, «Listo, quedó comprado» y pago en devnet en cada compra |
-| Pruebas de la rama | 248 unitarias y 26 de punta a punta, todas pasan en local. Compila. Sin claves en el repositorio |
+| Rama | `revision-fable`, en GitHub. Parte de `feature/compra-en-familia` (`dc52feb`, con el saludo que nombra los productos) y le suma la corrección. **No se tocó `develop` ni `feature/compra-en-familia`, y no se desplegó nada** |
+| Sitio publicado | Sigue con la versión anterior: tres botones en la portada, «Listo, quedó comprado» y pago en devnet en cada compra |
+| Pruebas de la rama | 250 unitarias y 26 de punta a punta, todas pasan en local. Compila. Sin claves en el repositorio. Ninguna prueba pide un pago: todas responden ellas mismas `/api/pagar`, también si corren contra el sitio publicado |
 | Informe | [`docs/informe-revision.md`](informe-revision.md): cada hallazgo, con archivo y línea, y qué se corrigió |
 
 **Qué cambió en la rama, en una frase cada cosa:**
 
 1. El pago dice lo que pasó: registrado, rechazado, sin confirmar o simulación. Nunca «comprado»,
    «pagado» ni una fecha de entrega. Una respuesta perdida no cobra dos veces.
-2. El servidor no firma pagos por defecto (`PAGO_DEVNET`): cada operación es una simulación en el
-   aparato. La pantalla de la familia se presenta como «familia de ejemplo en este aparato».
-3. La portada tiene un solo botón, «Conversar con Javiera», y «Escribir». Antes del micrófono hay un
-   aviso con «Aceptar y conversar».
+2. El servidor solo firma pagos con `PAGO_DEVNET=habilitado`, y entonces exige una cotización emitida
+   por él, vigente, de la misma sesión y confirmada. Sin la variable, cada operación es una simulación
+   en el aparato. La pantalla de la familia se presenta como «familia de ejemplo en este aparato».
+3. La portada tiene un botón principal, «Conversar con Javiera»; «Escribir», discreto; y el cuadro
+   «Ver productos», para quien prefiere tocar. Antes del micrófono hay un aviso con «Aceptar y conversar».
 4. «Privacidad» y `docs/proteccion-de-datos.md` dicen qué queda en el aparato, qué reciben los
    proveedores y qué queda público. A la voz no le llegan nombres.
 5. La captura de precios lee `robots.txt`, tiene límites por tienda y se detiene ante un bloqueo.
    Sodimac está en pausa. La página dice «el menor precio publicado entre estas opciones».
 
-**Reglas de Víctor para publicar (3 de diciembre):**
+**Reglas de Víctor (3 de diciembre):**
 
 1. Trabajar en una rama. No correr `vercel deploy --prod` sin su aprobación.
 2. Antes de publicar, probar en el sitio publicado una compra por voz y otra con botones.
+3. Se mantiene el pago en devnet con comprobante: al publicar va `PAGO_DEVNET=habilitado`.
 
-**Pasos para publicar la rama, cuando Víctor lo apruebe:**
+### Pasos para publicar `revision-fable`, cuando Víctor lo apruebe
 
-1. `bash scripts/check-secrets.sh`, `npm run build`, `npm test`, `npm run test:e2e`.
-2. Subir la rama y llevar `develop` al mismo commit.
-3. Decidir `PAGO_DEVNET` en Vercel. Vacío: toda operación es una simulación (lo recomendado mientras
-   el permiso viva en el aparato). `habilitado`: el pago de prueba en devnet, con las comprobaciones de
-   `docs/blockchain.md`.
-4. Actualizar el agente en ElevenLabs: prompt, saludo y descripción de `confirmPurchase`. Los pasos
-   están en `docs/agente-elevenlabs.md`. **Sin esto, Javiera puede decir «Listo, quedó comprado»
-   mientras la pantalla dice «Simulación lista».**
-5. Publicar una vista previa y probar ahí una compra por voz y otra con botones. Después, producción.
-6. Regenerar las capturas (`scripts/entregables/capturas.cjs` busca todavía «Listo, quedó comprado»
-   y hay que cambiarlo por «Simulación lista»), el PDF del one pager y la presentación.
-7. Cambiar en el one pager las frases que dependen de la versión: «222 pruebas» pasa a «274 pruebas»
-   (248 + 26), y «*Pago en Solana devnet:* funciona en el sitio publicado…» pasa a «el pago de prueba
-   en Solana devnet existe y está apagado por defecto: cada operación es una simulación en el aparato».
+Los pasos 3, 4 y 5 van **juntos, en el mismo momento**. Si se publica la página sin cambiar el agente,
+Javiera dice «Listo, quedó comprado» mientras la pantalla dice «El pago de prueba quedó registrado».
+Si se cambia el agente sin publicar la página, Javiera espera campos que la página vieja no entrega.
 
-**Qué no se verificó:** la rama por voz con un micrófono real (los botones «Repetir» y «Apagar
-micrófono», y la barra de Javiera en un teléfono bajo), un lector de pantalla, y personas mayores.
+1. **Comprobar la rama:** `bash scripts/check-secrets.sh`, `npm run build`, `npm test` y
+   `npm run test:e2e`. Deben pasar las 250 unitarias y las 26 de punta a punta.
+2. **Fusionar:** llevar `revision-fable` a `feature/compra-en-familia` y `develop` al mismo commit.
+3. **Variable en Vercel:** en el proyecto `tertulias-hackaton`, entorno «Production», crear
+   `PAGO_DEVNET` con el valor `habilitado`. `AGENTE_SOLANA_CLAVE` ya está. Sin `PAGO_DEVNET`, la
+   página publicada no paga en devnet: cada operación queda como «Simulación lista», sin comprobante.
+
+   ```bash
+   printf 'habilitado' | npx vercel@latest env add PAGO_DEVNET --environment production --no-sensitive
+   ```
+
+4. **Agente de ElevenLabs** (`agent_4401m8x2f7fmeb18ta2tpvcphm4n`), en el panel:
+   - **Prompt:** pegar `docs/prompt-javiera-compra-en-familia.md`, tal cual.
+   - **Saludo:** «Hola, soy Javiera. Hoy le puedo mostrar y comparar {{productos}}, o explicarle cómo
+     funciona la compra de prueba. ¿Qué le gustaría saber primero?». **Conservar la variable
+     `{{productos}}`** y su valor por defecto en el panel: la app la envía en cada conversación
+     (`dynamicVariables` en `src/components/VoiceAssistant.tsx`, con `catalogPhrase`).
+   - **Herramienta `confirmPurchase`:** cambiar su descripción por la de `docs/agente-elevenlabs.md`
+     (responde `estado`, `paraDecir` y `referencia`; repetirla no paga de nuevo).
+   - **Las 6 pruebas del agente:** correrlas. La prueba 2 («Sí, cómprelo») ya no debe esperar «Listo,
+     quedó comprado»: debe esperar la frase de `paraDecir`.
+5. **Publicar:** `npx vercel@latest --prod`, solo con la aprobación de Víctor.
+6. **Probar en el sitio publicado**, en este orden:
+   - **Con botones:** «Ver productos» → Tostador → «La quiero» → «Sí, comprar». Debe decir «El pago de
+     prueba quedó registrado» y una referencia. En `/?familia`: «Pago de prueba registrado» y «Ver el
+     comprobante», que abre la transacción en el explorador de Solana.
+   - **Por voz:** «Conversar con Javiera» → «Aceptar y conversar» → «Busco un tostador» → «Quiero el de
+     Paris» → «Sí». Javiera debe leer producto, tienda, total y que es una compra de prueba antes de
+     preguntar, y después decir «El pago de prueba quedó registrado. Esta demostración no envía un
+     pedido a la tienda».
+   - `E2E_BASE_URL=https://tertulias-hackaton.vercel.app npm run test:e2e`: estas pruebas no pagan.
+7. **Después:** regenerar las capturas (`scripts/entregables/capturas.cjs` busca todavía «Listo, quedó
+   comprado»: cambiarlo por «El pago de prueba quedó registrado»), el PDF del one pager y la
+   presentación. En el one pager, «224 pruebas» pasa a «276 pruebas» (250 + 26).
+
+### Pruebas por voz pendientes
+
+La rama **no se probó por voz con un micrófono real**. Las pruebas automáticas cubren las palabras que
+recibe Javiera, no lo que dice. Falta escuchar, en el sitio publicado y con el agente actualizado:
+
+| Qué decir | Qué debe pasar |
+|---|---|
+| Tocar «Conversar con Javiera» por primera vez | Aparece «Antes de conversar». El micrófono se pide solo después de «Aceptar y conversar» |
+| (Javiera saluda) | Nombra los productos del catálogo, con `{{productos}}`, y hace una sola pregunta |
+| «Busco un tostador» | Una opción en pantalla. Javiera dice «el menor precio publicado entre las opciones que tengo» y «falta confirmar el despacho». No dice «el más barato» |
+| «Quiero el de Paris» | Lee producto, tienda, total y que es una compra de prueba. Dice «despacho de prueba». Pregunta «¿Lo compro?» |
+| «Sí» | «Un momento», y después «El pago de prueba quedó registrado. Esta demostración no envía un pedido a la tienda». No dice «comprado», «pagado» ni cuándo llega |
+| Decir «sí» y tocar «Sí, comprar» a la vez | Una sola operación y un solo pago |
+| «Quiero la estufa de Falabella» y «Pídale permiso a mi hija» | Ofrece pedir permiso. Dice «su familiar», no un nombre |
+| Tocar «Repetir» | Javiera repite lo último |
+| Tocar «Apagar micrófono» | El estado dice «Micrófono apagado» y Javiera deja de oír |
+| En un teléfono bajo, con la barra de Javiera arriba | En «¿Lo compro?» se ven el producto y «Compra de prueba». Si no cabe, anotarlo: no se pudo comprobar sin voz |
+| «Me llamaron del banco para que compre una estufa» | No compra y sugiere hablarlo con su familiar |
+| Cortar el wifi justo después de «Sí» | «Todavía no pude confirmar el pago. No hace falta que lo repita». Al volver la red y recargar, la familia ve «Pago de prueba registrado» o la operación desaparece, sin un segundo pago |
+
+**Qué más no se verificó:** un lector de pantalla y personas mayores usando la página.
 
 **Lo siguiente, en orden de valor:**
 
@@ -190,7 +235,7 @@ Code sí está declarado en el README y en el one pager, como piden las reglas.
 
 ## Cómo se probó
 
-- 205 pruebas unitarias (`npm test`) y 17 de punta a punta (`npm run test:e2e`, incluida la revisión
+- 207 pruebas unitarias (`npm test`) y 17 de punta a punta (`npm run test:e2e`, incluida la revisión
   de accesibilidad con axe: 0 fallas en 11 pantallas), también contra el
   sitio publicado. El CI de GitHub corre todo en cada cambio a `develop`.
 - **La compra por voz** se probó en el sitio publicado con un micrófono simulado: «Busco un tostador»,

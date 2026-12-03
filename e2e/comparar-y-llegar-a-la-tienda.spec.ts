@@ -13,6 +13,13 @@ const PHONES = [
 ]
 
 test.beforeEach(async ({ context }) => {
+  // El botón «Escuchar» aparece solo si el aparato tiene una voz en español. Aquí siempre hay una:
+  // así las pantallas se miden en su caso más alto.
+  await context.addInitScript(() => {
+    Object.defineProperty(window.speechSynthesis, 'getVoices', {
+      value: () => [{ lang: 'es-CL', name: 'Voz de prueba', default: true, localService: true, voiceURI: 'prueba' }],
+    })
+  })
   // Estas pruebas nunca piden un pago al servidor: se responde aquí que no firma (simulación local).
   await context.route('**/api/pagar', (route) =>
     route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'firma-deshabilitada' }) }),
@@ -98,8 +105,11 @@ test('la portada tiene un solo botón grande y todo se alcanza con el teclado', 
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Nieto App' })).toBeFocused()
   await expect(page.getByText('Conversar con Javiera', { exact: true })).toBeVisible()
-  // Un solo botón principal y una alternativa discreta. El catálogo aparece cuando la persona lo pide.
-  await expect(page.locator('main .mic-ring, main .yes, main .tile')).toHaveCount(1)
+  // Un solo botón principal, una alternativa discreta («Escribir») y el cuadro «Ver productos», para
+  // quien prefiere tocar. El catálogo mismo aparece cuando la persona lo pide.
+  await expect(page.locator('main .mic-ring, main .yes')).toHaveCount(1)
+  await expect(page.locator('main .tile')).toHaveCount(1)
+  await expect(page.locator('main .tile')).toHaveText('Ver productos')
   await expect(page.getByRole('button', { name: /Hervidor/ })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Hoja de prueba/ })).toHaveCount(0)
   await expect(page.locator('header, footer')).toHaveCount(0)

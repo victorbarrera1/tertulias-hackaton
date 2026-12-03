@@ -36,7 +36,7 @@ devnet (ver el hallazgo 5). Desde entonces no se hizo ningún pago.
 |---|---|---|---|
 | 10 | `src/lib/voiceTools.ts:211-222`, `:285-287`, `src/App.tsx:428-437` | Las respuestas de las herramientas y los avisos de pantalla llevaban a ElevenLabs y a Google el nombre de quien puso el permiso | **Corregido.** Dicen «su familiar». Una prueba lo comprueba |
 | 11 | `src/components/Home.tsx:150-166`, `docs/proteccion-de-datos.md` (sección 3) | El micrófono se pedía con un toque, sin un aviso de quién procesa la voz; la mención a ElevenLabs estaba solo en «Privacidad» | **Corregido.** Pantalla «Antes de conversar», con «Aceptar y conversar». Los plazos salen de la configuración verificada |
-| 12 | `src/components/Home.tsx:168-197` | La portada tenía tres botones grandes, una conversación de ejemplo que decía «quedó comprado», y un enlace «Familia» sin ninguna barrera | **Corregido.** Un botón principal y «Escribir». La familia entra por `/?familia` |
+| 12 | `src/components/Home.tsx:168-197` | La portada tenía tres botones grandes, una conversación de ejemplo que decía «quedó comprado», y un enlace «Familia» sin ninguna barrera | **Corregido.** Un botón principal, «Escribir» y el cuadro «Ver productos». La familia entra por `/?familia` |
 | 13 | `src/components/Privacy.tsx:32`, `:59`, `:89`, `docs/proteccion-de-datos.md` | «Privacidad» describía el producto anterior («usted paga en la tienda») y no decía qué queda público ni qué borra el botón | **Corregido.** Seis páginas cortas y un documento nuevo, con la lista para revisión jurídica |
 | 14 | `src/lib/voiceTools.ts:43`, `src/lib/compare.ts:82`, `:112`, `src/components/OfferScreen.tsx:35` | La página y Javiera decían «el despacho lo calcula la tienda» y después cobraban $3.990 como si fuera de la tienda | **Corregido.** «Falta confirmar el despacho» y «despacho de prueba, que no es la tarifa de la tienda» |
 | 15 | `scripts/capture-prices.mjs` | El script no leía `robots.txt`, no tenía límites por tienda, probaba la dirección alternativa después de un bloqueo y no respetaba `Retry-After`. Dos corridas podían solaparse | **Corregido** (`scripts/lib/captura.mjs`), con pruebas sin red. Sodimac en pausa |
@@ -76,7 +76,7 @@ devnet (ver el hallazgo 5). Desde entonces no se hizo ningún pago.
 ## Pruebas después de la corrección
 
 - `npm run build`: pasa.
-- `npm test`: 248 pruebas unitarias, todas pasan. Ninguna sale a la red.
+- `npm test`: 250 pruebas unitarias, todas pasan. Ninguna sale a la red.
 - `npm run test:e2e`: 26 pruebas de punta a punta, todas pasan, en local. Ninguna pide un pago.
 - `bash scripts/check-secrets.sh`: sin claves en el repositorio.
 - Recorrido a mano en un celular simulado (375 × 812): portada, aviso, opción, «¿Lo compro?»,

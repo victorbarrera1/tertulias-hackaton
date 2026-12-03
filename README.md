@@ -214,7 +214,7 @@ Abra `http://localhost:5173`. Use ese puerto: el agente de voz solo acepta conex
 | `npm run dev` | Abre la app para desarrollar. |
 | `npm run build` | Revisa los tipos y compila la app en la carpeta `dist`. |
 | `npx vite preview` | Sirve la app ya compilada en `http://localhost:4173`. Es el respaldo sin internet. |
-| `npm test` | Corre las 248 pruebas unitarias (Vitest). Ninguna sale a la red. |
+| `npm test` | Corre las 250 pruebas unitarias (Vitest). Ninguna sale a la red. |
 | `npm run test:e2e` | Corre las 26 pruebas de punta a punta (Playwright): el recorrido, los cuatro resultados del pago, siete tamaños de pantalla, zoom al 400 %, letra al doble y la auditoría de accesibilidad con axe. Nunca piden un pago al servidor. |
 | `bash scripts/check-secrets.sh` | Revisa que ninguna clave haya entrado al repositorio. |
 | `npm run prices` | Captura de nuevo los precios con Firecrawl, con las reglas de [`docs/fuentes-de-precios.md`](docs/fuentes-de-precios.md). Necesita `FIRECRAWL_API_KEY`. Sodimac está en pausa: sus precios saldrían del catálogo. |
@@ -264,7 +264,7 @@ Cada afirmación de este README se puede revisar sin creernos.
 | El contraste cumple 4,5:1 | `tests/palette.test.ts` y `tests/contrast.test.ts` |
 | Ninguna pantalla falla las reglas automáticas de WCAG 2.2 A y AA | `e2e/accesibilidad.spec.ts` (12 pantallas) y `e2e/pago-de-prueba.spec.ts` (3 más): axe-core espera cero fallas |
 | No hay claves en el repositorio | `bash scripts/check-secrets.sh`, trabajo `claves` del CI |
-| Todo lo anterior corre solo | `.github/workflows/ci.yml`: claves, tipos y compilación, 248 pruebas unitarias y 26 de punta a punta |
+| Todo lo anterior corre solo | `.github/workflows/ci.yml`: claves, tipos y compilación, 250 pruebas unitarias y 26 de punta a punta |
 
 ### Dónde está cada criterio del jurado
 
@@ -355,8 +355,9 @@ WCAG 2.2 es la referencia. No es una certificación.
 - **Con zoom o letra grande se desliza solo hacia abajo**, y ningún control queda fuera de alcance:
   `e2e/tamanos.spec.ts` lo comprueba de 320 a 1920 px de ancho, con zoom al 400 % y con la letra del
   navegador al doble.
-- **La portada tiene un solo botón principal**, «Conversar con Javiera», y una alternativa discreta,
-  «Escribir». El catálogo y las instrucciones aparecen cuando la persona los pide.
+- **La portada tiene un solo botón principal**, «Conversar con Javiera»; una alternativa discreta,
+  «Escribir»; y el cuadro «Ver productos», para quien prefiere tocar en vez de hablar. Las
+  instrucciones aparecen cuando la persona las pide.
 - **Quien depende del audio oye que es una prueba:** Javiera lo dice antes de pedir el «sí» y después,
   y el botón «Escuchar» lee lo mismo que la pantalla. «Repetir», «Apagar micrófono» y «Terminar»
   están siempre a mano.
