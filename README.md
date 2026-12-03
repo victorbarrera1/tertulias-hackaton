@@ -14,6 +14,12 @@ y prevención de fraudes, aprendizaje acompañado). Código abierto, licencia MI
 **Pantalla de la familia:** [`/?familia`](https://tertulias-hackaton.vercel.app/?familia) ·
 [Verifíquelo usted](#verifíquelo-usted)
 
+<p align="center">
+  <img src="docs/entregables/capturas/2-cuadros.png" width="200" alt="Menú de cuadros de colores, uno por producto">
+  <img src="docs/entregables/capturas/4-locompro.png" width="200" alt="Pantalla ¿Lo compro? con el total y quién paga">
+  <img src="docs/entregables/capturas/5-listo.png" width="200" alt="Listo, quedó comprado, con el número de pedido">
+</p>
+
 ## Qué es
 
 - **Para quién:** una persona de 60 años o más que ya usa el celular, pero no compra por internet,

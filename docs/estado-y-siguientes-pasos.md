@@ -82,7 +82,12 @@ Después: `E2E_BASE_URL=https://tertulias-hackaton.vercel.app npm run test:e2e`.
 3. **Probar con 1 a 3 personas mayores** en la mañana, con la hoja de prueba (`/?equipo`). Pegar el
    resultado, tal cual, en el one pager (sección 3) y regenerar el PDF. Si no hay prueba, reemplazar
    la marca `[PENDIENTE…]` por «La prueba con personas mayores está pendiente».
-4. **Subir el one pager antes de las 11:00.**
+4. **Subir el one pager antes de las 11:00** (portal del equipo: PDF de 1 a 2 páginas, máximo 20 MB).
+   El archivo es `docs/entregables/one-pager-donde-conviene.pdf`: página 1 con el texto y página 2
+   con capturas. Para regenerarlo después de cambiar `docs/one-pager.md` o el sitio:
+   `node scripts/entregables/capturas.cjs` (capturas nuevas del sitio publicado),
+   `python3 scripts/entregables/pagina-1.py` y `node scripts/entregables/pdf.mjs`. En la nube,
+   anteponga `CHROMIUM=/opt/pw-browsers/chromium` a los comandos de Node.
 5. **Actualizar `docs/pitch.md` y `docs/demo.md`** al flujo nuevo, y armar la presentación de 5
    minutos (problema, solución, demo, impacto, cierre). Plan B de la demo: `/?demo` y escribir en
    vez de hablar, o el botón «Sí, comprar».
