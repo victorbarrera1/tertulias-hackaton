@@ -3,7 +3,7 @@
 // par de colores cumpla el contraste mínimo.
 
 export const palette = {
-  'c-bg': '#f5f5f7',
+  'c-bg': '#f1f5f0',
   'c-surface': '#ffffff',
   'c-text': '#12261a',
   'c-text-soft': '#3a4d41',
@@ -58,6 +58,7 @@ export const textPairs: ColorPair[] = [
   { use: 'Botón secundario', fg: 'c-brand', bg: 'c-surface' },
   { use: 'Botón secundario al pasar el cursor', fg: 'c-brand', bg: 'c-brand-soft' },
   { use: 'Texto verde sobre el fondo', fg: 'c-brand', bg: 'c-bg' },
+  { use: 'Compra lista en el ejemplo de la portada', fg: 'c-ok-text', bg: 'c-bg' },
   { use: 'Franja de práctica', fg: 'c-strip-text', bg: 'c-strip-bg' },
   { use: 'Respuesta acertada', fg: 'c-ok-text', bg: 'c-ok-bg' },
   { use: 'Respuesta no acertada', fg: 'c-miss-text', bg: 'c-miss-bg' },

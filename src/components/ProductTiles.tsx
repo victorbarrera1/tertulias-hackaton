@@ -1,4 +1,5 @@
 import type { CatalogProduct } from '../types.ts';
+import { ProductIcon } from './Icons.tsx';
 import { MicIcon } from './MicIcon.tsx';
 
 // Menú de cuadros grandes y de colores, uno por producto: un ícono y una o dos palabras.
@@ -32,7 +33,7 @@ export function ProductTiles({ products, onPick, onTalk }: ProductTilesProps) {
           onClick={() => onPick(product.id)}
         >
           <span className="tile__icon" aria-hidden="true">
-            {product.icon}
+            <ProductIcon productId={product.id} size={44} />
           </span>
           <span className="tile__label">{shortName(product.name)}</span>
         </button>
