@@ -21,6 +21,8 @@ test.beforeEach(async ({ context }) => {
 /** La pantalla cabe entera: no se desliza hacia abajo ni hacia el lado. */
 async function fits(page: Page, where: string) {
   const size = page.viewportSize()!
+  // Se mide con la fuente de la página ya cargada, como la ve la persona.
+  await page.evaluate(() => document.fonts.ready)
   const overflow = await page.evaluate(() => ({
     down: document.documentElement.scrollHeight - window.innerHeight,
     side: document.documentElement.scrollWidth - document.documentElement.clientWidth,
