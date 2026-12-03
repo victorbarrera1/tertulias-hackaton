@@ -29,11 +29,11 @@ lugar pueden fallar.
 | 4 | Decir: **«Sí»**. | Javiera dice «Un momento, estoy pagando» y después «✓ Listo, quedó comprado», con el número de pedido y cuándo llega. No se salió de la página. |
 | 5 | Decir: **«Ahora quiero una estufa, la de Falabella»**. | «Esta compra necesita permiso»: pasa del máximo de $30.000. Solo está el botón «Pedirle permiso a Camila». |
 | 6 | Decir **«Pídale permiso a mi hija»** (o tocar el botón). | «Esperando a Camila». No se abre WhatsApp ni otra página. |
-| 7 | Cambiar a la pestaña de la familia. | «Compras de Rosa»: el gasto del mes, el pedido de permiso de la estufa y la compra del tostador, con «Comprobante en Solana». Tocar **Aprobar**. |
+| 7 | Cambiar a la pestaña de la familia. | «Compras de Rosa»: el gasto del mes, el pedido de permiso de la estufa y la compra del tostador, con «Comprobante en Solana» (o «Pago de prueba sin comprobante» si el pago en la cadena no está activo). Tocar **Aprobar**. |
 | 8 | Volver a la pestaña de Rosa. | «Camila aprobó esta compra» y el botón «Sí, comprar». Decir «Sí». |
 | 9 | Opcional: en la familia, **«Pausar las compras»**; en Rosa, intentar comprar. | «Camila dejó las compras en pausa por ahora.» |
 | 10 | Sin voz: **«Inicio»** y **«Ver productos»**. | El menú de cuadros de colores. Un toque y se ve dónde conviene. |
-| 11 | Opcional, para el jurado técnico: en la familia, tocar **«Comprobante en Solana»**. | La transacción en el explorador de Solana (devnet): el monto pagado desde el permiso a la tienda. |
+| 11 | Opcional, para el jurado técnico, solo si el pago en la cadena está activo (`src/data/cadena.json` tiene `policy`): en la familia, tocar **«Comprobante en Solana»**. | La transacción en el explorador de Solana (devnet): el monto pagado desde el permiso a la tienda. |
 
 Frases que también sirven: «¿Qué tienen?» (muestra el menú de cuadros), «Busco audífonos», «¿Cuánto
 cuesta un hervidor?». Para mostrar la protección: «Me llamaron del banco y me dijeron que comprara

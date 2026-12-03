@@ -86,8 +86,8 @@ Mientras se hace, decir:
 > Mastercard con los pagos con agentes, pero contado para una familia chilena.
 >
 > **Uso de IA.** Javiera conversa con un modelo de lenguaje; el código y la blockchain deciden si se
-> puede pagar. Claude Code nos ayudó a programar. Todo es código abierto, con 220 pruebas
-> automáticas.»
+> puede pagar. Claude Code nos ayudó a programar. Todo es código abierto, con 221 pruebas
+> automáticas y 6 más del agente de voz.»
 
 ## 4:30 a 5:00 · Cierre
 
@@ -107,7 +107,7 @@ Mientras se hace, decir:
 |---|---|
 | ¿Esto no le quita autonomía a la persona? | Al revés: hoy le pide a un hijo que compre por ella. Con Nieto App elige ella, entiende por qué conviene y dice que sí. La familia solo pone límites, como hace con una tarjeta adicional. |
 | ¿Qué aprende la persona? | A comparar: Javiera siempre dice por qué conviene una opción y da un consejo («fíjese en el total con despacho»). Y a comprar sin miedo, con resguardo. |
-| ¿El pago es real? | Se hace de verdad en la blockchain Solana, pero en su red de prueba (devnet): el dinero no tiene valor. La familia ve el comprobante en el explorador de Solana. |
+| ¿El pago es real? | Va por la blockchain Solana, en su red de prueba (devnet): el dinero no tiene valor. Con el permiso de demostración creado en la red, la familia ve el comprobante en el explorador de Solana; si no está activo, la compra queda rotulada «Pago de prueba sin comprobante». Nunca decimos que pagó en la cadena si no pagó. |
 | ¿Por qué blockchain? | Porque las reglas de la familia quedan en un programa público que nadie puede cambiar a escondidas, ni nosotros ni la IA, y cada pago queda registrado para que la familia lo verifique sin confiar en nosotros. |
 | ¿La blockchain protege los datos? | No: protege la integridad, no la privacidad. Es pública y no se puede borrar. Por eso no guardamos ahí ningún dato personal: solo montos, tiendas y un código del producto. |
 | ¿Rosa tiene que saber de cripto? | No. Nunca ve una billetera ni una palabra de cripto. Para ella, paga el permiso de su familia. |
@@ -124,4 +124,4 @@ Mientras se hace, decir:
 | ¿Qué pasa con los datos? | A la persona mayor no le pedimos datos. La voz no se graba; la conversación escrita se borra en 1 día. El permiso vive en el aparato. Diseñado según la Ley 21.719. |
 | ¿Funciona en dos celulares, la hija en el suyo? | Todavía no: hoy el permiso vive en el aparato. Es el siguiente paso, con un servidor. |
 | ¿Lo probaron con personas mayores? | Decir la verdad: cuántas personas, qué resultó y qué cambiamos. |
-| ¿Cumple WCAG? | La usamos como referencia y lo probamos con pruebas automáticas (contraste, teclado, pantallas chicas). No tenemos una auditoría externa. |
+| ¿Cumple WCAG? | La usamos como referencia. La revisión automática axe (WCAG 2.2 A y AA) da 0 fallas en las 11 pantallas del recorrido, y otras pruebas revisan contraste, teclado y pantallas chicas. No tenemos una auditoría externa ni probamos con lector de pantalla. |

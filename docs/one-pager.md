@@ -29,14 +29,14 @@ anotar nombres. **Resultado:** `[PENDIENTE: pegar el resultado de la prueba de e
 **4. Accesibilidad.** Una sola cosa por pantalla y ninguna se desliza, desde 320 × 568 px. Cuadros grandes
 de colores con ícono y texto. Letra de 20 px o más, botones de 56 px o más y contraste de 4,5:1, comprobados
 con pruebas automáticas. Una pregunta a la vez, sin límites de tiempo. Lo que dice Javiera queda escrito.
-Funciona con teclado y con zoom al 200%. WCAG 2.2 como referencia, no como certificación.
+Funciona con teclado y con zoom al 200%. La revisión automática axe (WCAG 2.2 A y AA) da 0 fallas en las 11 pantallas; no es una certificación.
 
 **5. Tecnología e IA.** React en Vercel. Voz: agente de ElevenLabs con la voz chilena «Javiera» y el modelo
 Gemini. Precios reales de Falabella, Paris y Sodimac, leídos con Firecrawl. **La IA conversa; no decide el
-pago.** Las reglas de la familia las revisa la página y otra vez un programa público en la cadena de bloques
-Solana (red de prueba), que guarda el permiso y paga solo dentro de él: aunque alguien engañe a Javiera, no
+pago.** Las reglas de la familia las revisa la página y, al pagar, otra vez un programa público en la cadena de
+bloques Solana (red de prueba; ver 7), que guarda el permiso y paga solo dentro de él: aunque alguien engañe a Javiera, no
 se paga fuera del permiso, y la familia puede verificar cada pago. Si alguien apura a Rosa para comprar,
-Javiera no compra y le sugiere hablarlo con su familia. 220 pruebas automáticas. Claude Code ayudó a
+Javiera no compra y le sugiere hablarlo con su familia. 221 pruebas automáticas, más 6 del agente de voz (18 de 18). Claude Code ayudó a
 programar, con las instrucciones y la revisión del equipo.
 
 **6. Viabilidad.** *Datos:* a Rosa no le pedimos ningún dato y su voz no se graba. La cadena es pública y
@@ -47,7 +47,8 @@ las tiendas y un cargo de despacho; cajas de compensación y municipios por pers
 prevención de fraudes. La voz cuesta cerca de US$0,08 por minuto; tocar o escribir es gratis.
 
 **7. Pendientes.** *Funciona:* voz y texto con Javiera, comparar 5 productos con 14 precios reales, el
-permiso y sus reglas, la compra con un «sí» sin salir de la página, pedir y aprobar permiso en la app, la
-pausa y el pago en Solana devnet. *De prueba:* el dinero (red de prueba), el pedido a la tienda, el
+permiso y sus reglas, la compra con un «sí» sin salir de la página, pedir y aprobar permiso en la app y la
+pausa. *Por activar:* el pago en Solana devnet (código y pruebas listos; falta crear el permiso de prueba en
+la red; mientras, la compra queda como pago de prueba sin comprobante, y así se rotula). *De prueba:* el dinero (red de prueba), el pedido a la tienda, el
 despacho (tarifa fija) y el plazo. *Falta:* probar con más personas mayores, dinero real, acuerdos con las
 tiendas y usar dos celulares (hoy el permiso de la app vive en el aparato).

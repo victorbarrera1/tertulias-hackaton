@@ -116,11 +116,16 @@ Code sí está declarado en el README y en el one pager, como piden las reglas.
 
 ## Cómo se probó
 
-- 192 pruebas unitarias (`npm test`) y 17 de punta a punta (`npm run test:e2e`), también contra el
+- 204 pruebas unitarias (`npm test`) y 17 de punta a punta (`npm run test:e2e`, incluida la revisión
+  de accesibilidad con axe: 0 fallas en 11 pantallas), también contra el
   sitio publicado. El CI de GitHub corre todo en cada cambio a `develop`.
 - **La compra por voz** se probó en el sitio publicado con un micrófono simulado: «Busco un tostador»,
   «Quiero el de Paris», «Sí, cómprelo» → pedido creado sin salir de la página. Con la estufa
   ($33.980), Javiera dijo que pasa del máximo de Camila y ofreció pedir permiso.
+- **Pedir permiso por voz** (3 de diciembre, 06:06, sitio publicado): «Sí, pídale permiso a mi hija» →
+  `askFamilyPermission` → solicitud pendiente en la pantalla de Camila, sin compra.
+- **Pruebas del agente en ElevenLabs**: 6 pruebas, 3 veces cada una, 18 de 18 pasan (detalle en
+  `docs/agente-elevenlabs.md`). Para volver a correrlas: panel del agente, pestaña «Tests».
 - Si Playwright no encuentra su navegador en una sesión en la nube, use el Chromium instalado con una
   configuración local (no va a git):
   `import base from './playwright.config'; export default { ...base, use: { ...base.use, launchOptions: { executablePath: '/opt/pw-browsers/chromium' } } }`.
