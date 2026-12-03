@@ -14,17 +14,17 @@ provisorio: se cambia en `src/data/index.ts`.
 - **Principios:** la asistente sugiere y la persona decide. La página no cobra, no ve tarjetas y no
   pide datos personales. Si no tiene un dato, lo dice: nunca inventa un precio.
 
-## Estado al 2 de diciembre de 2026, 23:00
+## Estado al 3 de diciembre de 2026, 00:45
 
 | | |
 |---|---|
-| **Funciona** | Buscar escribiendo, comparar 5 productos con 14 precios reales, el resumen de costos, el enlace a la tienda, el consentimiento del micrófono, la página «Privacidad», la hoja de prueba, los 29 audios fijos con la voz de Javiera y la conversación con Javiera por escrito. |
+| **Funciona** | La portada de un botón, buscar escribiendo, comparar 5 productos con 14 precios reales, el resumen de costos, el enlace a la tienda, la guía para comprar que se retoma al volver, la tienda de prueba con pago aprobado, rechazado y pendiente, el consentimiento, la página «Privacidad», la hoja de prueba, los audios fijos con la voz de Javiera y la conversación con Javiera por escrito. |
 | **Sin comprobar** | La conversación con Javiera usando el micrófono. El entorno de desarrollo no tiene micrófono. Hay que probarla en un celular y en un notebook. |
 | **Limitaciones** | Los precios son de una revisión guardada, no en vivo. El despacho no está: cada tienda lo calcula según la comuna. |
 | **Falta** | Probar con personas mayores. Publicar esta versión. El total con despacho. Mercado Libre. Lector de pantalla real. |
 
 **Sitio publicado:** <https://tertulias-hackaton.vercel.app> muestra esta versión desde el 2 de
-diciembre a las 23:00. Esa versión todavía no trae la portada de un solo botón (commit `669e481`). Las dos
+diciembre a las 23:00. Esa versión todavía no trae la portada de un solo botón ni la guía para comprar. Las dos
 variables de ElevenLabs están guardadas en Vercel y Javiera conecta ahí por escrito. La voz con
 micrófono sigue sin comprobar.
 
@@ -48,8 +48,8 @@ Abra `http://localhost:5173`. Use ese puerto: el agente de voz solo acepta conex
 | `npm run dev` | Abre la app para desarrollar. |
 | `npm run build` | Revisa los tipos y compila la app en la carpeta `dist`. |
 | `npx vite preview` | Sirve la app ya compilada en `http://localhost:4173`. Es el respaldo sin internet. |
-| `npm test` | Corre las 149 pruebas unitarias (Vitest). |
-| `npm run test:e2e` | Corre las 8 pruebas de punta a punta (Playwright, en pantallas de 320 y 360 px). |
+| `npm test` | Corre las 159 pruebas unitarias (Vitest). |
+| `npm run test:e2e` | Corre las 12 pruebas de punta a punta (Playwright, en vertical y horizontal, desde 320 px). |
 | `npm run prices` | Captura de nuevo los precios con Firecrawl. Necesita `FIRECRAWL_API_KEY`. |
 | `npm run audio` | Genera los audios fijos con ElevenLabs. Necesita `ELEVENLABS_API_KEY`. |
 
@@ -84,6 +84,30 @@ Sin claves, la app funciona igual por escrito. Solo Javiera necesita las dos pri
 5. **El respaldo.** Si Javiera falla, la página lo dice y todo sigue funcionando por escrito. Los
    textos fijos tienen audio ya generado; los demás los lee la voz del navegador.
 
+## La compra continúa después del enlace
+
+**Quién mueve la plata:** la persona le paga al vendedor, en la página oficial de la tienda, con un medio
+que ella ya tiene. Esta página no recibe fondos, no emite gift cards, no maneja recargas y no guarda
+tarjetas.
+
+- **«Guíeme para comprar»** (`src/components/PurchaseGuide.tsx`, `src/lib/guide.ts`): da un paso a la
+  vez: antes de abrir la tienda, carro, despacho y pago. Explica cómo volver a esta pestaña. El
+  producto, la tienda y el paso quedan guardados en el aparato, así que la guía se retoma al volver
+  o al recargar.
+- **Esta página no ve la pantalla de la tienda.** Por eso pregunta «¿En qué parte quedó?» y la
+  persona responde. La guía es general y tiene fecha de revisión: no es la guía de una tienda en
+  particular.
+- **En el pago, el micrófono queda apagado.** La conversación con Javiera termina sola: los datos de
+  pago se escriben únicamente en la página oficial. Después la persona puede volver a activarla.
+- **Después del pago** la persona elige «Vi la confirmación», «Quedó pendiente» o «Necesito ayuda».
+  Se anota como «la persona informó que…». Nunca como «pedido confirmado por la tienda».
+- **Tienda de prueba del equipo** (`src/components/TestStore.tsx`): un artículo, despacho o retiro,
+  total y un pago de prueba rotulado, sin dinero real y sin escribir ningún dato. Se puede ensayar un
+  pago aprobado, uno rechazado y uno pendiente, y dejar la compra antes de autorizar. No usa Webpay.
+  Que funcione aquí no acredita una integración con ninguna tienda real.
+- **Tres medidas separadas**, en la hoja del equipo: el clic hacia la tienda, lo que la persona
+  informa y la confirmación de la tienda. La tercera solo existe en la tienda de prueba.
+
 ## Cómo se cuidan los datos
 
 Diseñado según la Ley 21.719 de protección de datos personales, que rige desde el 15 de octubre de
@@ -98,7 +122,7 @@ está en `docs/proteccion-de-datos.md` y en la página «Privacidad» de la app.
 - **La voz no se graba.** El agente guarda la conversación escrita 1 día.
 - **La conversación en pantalla oculta** un RUT, un teléfono, una tarjeta o un correo, si la persona
   los dice. Se borra al cerrar la página.
-- **En el aparato** queda solo la preferencia de lectura y la hoja de prueba, sin nombres. El botón
+- **En el aparato** queda solo la hoja de prueba, sin nombres, y dónde va la compra guiada (producto, tienda y paso). El botón
   «Borrar mis datos» lo limpia.
 - **Las claves** viven solo en el servidor.
 

@@ -1,5 +1,6 @@
 import type { CatalogProduct, RankedOffer, Screen, StoreInfo } from '../types.ts';
 import { basisOf, cheapestIds, costSummary, explain, formatDay, rankOffers, spokenDomain, spokenSummary, TIP } from './compare.ts';
+import type { GuideStep } from './guide.ts';
 import { priceInWords } from './priceWords.ts';
 import { isCatalogQuestion, searchCatalog } from './search.ts';
 
@@ -21,7 +22,7 @@ export type ToolEffect =
   | { kind: 'none' }
   | { kind: 'product'; productId: string }
   | { kind: 'offer'; productId: string; offerId: string }
-  | { kind: 'guide'; productId: string; offerId: string }
+  | { kind: 'guide'; productId: string; offerId: string; step?: GuideStep }
   | { kind: 'practice'; productId: string; offerId: string }
   | { kind: 'screen'; screen: Screen };
 
@@ -172,7 +173,25 @@ export function getCostSummaryTool(catalog: Catalog, params: Record<string, unkn
 }
 
 export function navigateToTool(catalog: Catalog, params: Record<string, unknown>): ToolOutcome {
-  const screen = text(params.screen) as Screen;
+  // «guia-carro», «guia-despacho», «guia-pago» y «guia-despues» abren la guía en ese paso.
+  const requested = text(params.screen);
+  const stepMatch = /^guia-(carro|despacho|pago|despues)$/.exec(requested);
+  if (stepMatch) {
+    const match = findByOffer(catalog, text(params.offerId));
+    if (!match) return reply({ error: 'Para mostrar un paso de la guía falta un offerId válido.' });
+    const step = stepMatch[1] as GuideStep;
+    return reply(
+      {
+        ok: true,
+        mensaje:
+          step === 'pago'
+            ? 'En pantalla está el paso del pago. La conversación termina en unos segundos y el micrófono queda apagado mientras la persona paga. Despídase sin hacer preguntas.'
+            : 'En pantalla está ese paso de la guía. Diga la misma instrucción, una sola.',
+      },
+      { kind: 'guide', productId: match.product.id, offerId: match.offer.id, step },
+    );
+  }
+  const screen = requested as Screen;
   if (!SCREENS.includes(screen)) {
     return reply({ error: 'Pantalla desconocida.', pantallas: SCREENS });
   }

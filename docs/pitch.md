@@ -40,8 +40,9 @@ Seguir `docs/demo.md`. Mientras se toca, decir:
    Y el estado del micrófono se ve siempre, con palabras.»
 4. **Comparación.** «Tres opciones como máximo. Arriba, la frase que enseña: por qué conviene la
    primera. Los precios son reales, de una revisión guardada, con la fecha y la hora.»
-5. **Resumen.** «Antes de salir, Javiera lee el resumen y la página muestra la dirección real de la
-   tienda. El botón lo toca Rosa: Javiera no puede abrir la tienda ni pagar.»
+5. **Guía para comprar.** «Rosa nunca ha pagado por internet. La guía le da un paso a la vez y se
+   retoma al volver de la tienda. En el pago, el micrófono se apaga: los datos se escriben solo en la
+   página oficial. Aquí lo ensayamos en una tienda de prueba, sin dinero real.»
 6. **Sin voz.** Volver al inicio, tocar «Prefiero escribir» y buscar «hervidor». «Si la voz falla, todo sigue
    funcionando.»
 

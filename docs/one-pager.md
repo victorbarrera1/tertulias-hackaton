@@ -18,7 +18,8 @@ la página de la tienda.
 
 **2. Solución.** La persona dice «ando buscando un hervidor barato». Ve como máximo 3 opciones, la de
 menor precio primero, con una frase que enseña por qué conviene. Elige, escucha el resumen de costos
-y toca «Ir a la tienda». Todo se puede hacer también escribiendo, sin voz y sin mouse.
+y va a la tienda. Si nunca ha pagado por internet, una guía le da un paso a la vez (carro, despacho y
+pago) y se retoma al volver. Puede ensayar antes en una tienda de prueba, sin dinero real. Todo se puede hacer también escribiendo, sin voz y sin mouse.
 
 **3. Beneficio y cómo se mide.** Autonomía: comprar sin pedirle ayuda a la familia. Meta: de 3
 personas de 60 años o más, al menos 2 encuentran la opción más barata y llegan a la tienda sin pedir
@@ -41,7 +42,8 @@ código y estos documentos, con las instrucciones y la revisión del equipo.
 **6. Viabilidad.** *Datos:* no pedimos ningún dato personal, la voz no se graba y el micrófono parte
 apagado; diseñado según la Ley 21.719, que rige desde octubre de 2027. *Legalidad:* solo leemos páginas de producto de tiendas cuyo
 `robots.txt` lo permite (Falabella, Paris y Sodimac), sin saltar bloqueos, y guardamos solo nombre,
-precio, enlace y hora. *Pago:* la página nunca cobra ni ve una tarjeta. *Costos:* la voz cuesta
+precio, enlace y hora. *Pago:* la persona le paga a la tienda, en su página oficial; nuestra página nunca cobra ni ve una
+tarjeta, y en el pago el micrófono queda apagado. *Costos:* la voz cuesta
 US$0,08 por minuto; buscar por texto no cuesta nada. *Quién paga:* cajas de compensación, municipios
 o programas para personas mayores, más la comisión de afiliado de las tiendas.
 

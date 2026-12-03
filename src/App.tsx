@@ -35,6 +35,9 @@ function teamEntryFromUrl(): boolean {
 
 const catalog = { products, stores, capturedAt: snapshot.capturedAt };
 
+/** Tiempo para que la asistente termine de decir la instrucción del pago antes de apagar el micrófono. */
+const VOICE_END_DELAY_MS = 15_000;
+
 /** Intento de la prueba que está en curso. */
 interface TestRun extends TestStart {
   startedAt: number;
@@ -56,6 +59,8 @@ export default function App() {
   const [practice, setPractice] = useState<{ item: string; price: number } | null>(null);
   const [storeStep, setStoreStep] = useState<TestStoreStep>('producto');
   const [micBlocked, setMicBlocked] = useState(false);
+  /** La asistente llevó a la persona al pago: la conversación termina en unos segundos. */
+  const [voiceEndsSoon, setVoiceEndsSoon] = useState(false);
   const [focusSearch, setFocusSearch] = useState(0);
 
   // Si había una compra guiada sin terminar, la página abre en la guía.
@@ -91,6 +96,21 @@ export default function App() {
     window.addEventListener('keydown', stopOnEscape, true);
     return () => window.removeEventListener('keydown', stopOnEscape, true);
   }, []);
+
+  // En el pago el micrófono debe quedar apagado. Javiera alcanza a decir la instrucción
+  // (que también está escrita en pantalla) y la conversación se cierra sola.
+  useEffect(() => {
+    if (!voiceEndsSoon) return;
+    if (voice === null) {
+      setVoiceEndsSoon(false);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setVoice(null);
+      setVoiceEndsSoon(false);
+    }, VOICE_END_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [voiceEndsSoon, voice]);
 
   // Reloj de la prueba. Solo informa: nunca corta ni apura a la persona.
   useEffect(() => {
@@ -214,8 +234,13 @@ export default function App() {
       if (!target || !chosen) return;
       setProductId(effect.productId);
       setOfferId(effect.offerId);
-      if (effect.kind === 'guide') openGuide(target, effect.offerId);
-      else openPractice(target.name, chosen.price);
+      if (effect.kind === 'guide') {
+        openGuide(target, effect.offerId, effect.step);
+        // En el pago, Javiera alcanza a decir la instrucción y la conversación termina sola.
+        if (effect.step && micMustBeOff(effect.step)) setVoiceEndsSoon(true);
+      } else {
+        openPractice(target.name, chosen.price);
+      }
     } else if (effect.kind === 'screen') {
       if (effect.screen === 'inicio') goHome();
       else go(effect.screen);
@@ -229,10 +254,13 @@ export default function App() {
   };
 
   // ----- Guía para comprar -----
-  const openGuide = (forProduct: CatalogProduct, offerIdToGuide: string) => {
+  const openGuide = (forProduct: CatalogProduct, offerIdToGuide: string, step?: GuideState['step']) => {
     const chosen = rankOffers(forProduct, stores).find((item) => item.id === offerIdToGuide);
     if (!chosen) return;
-    setGuide(startGuide(forProduct, chosen));
+    const fresh = startGuide(forProduct, chosen);
+    // Si la guía de esta misma compra ya estaba abierta, se conserva lo anotado.
+    const base = guide && guide.url === fresh.url ? guide : fresh;
+    setGuide({ ...base, step: step ?? base.step });
     go('guia');
   };
 
@@ -413,6 +441,7 @@ export default function App() {
             onStep={(step) => {
               // En el pago, la conversación termina y el micrófono queda apagado.
               if (micMustBeOff(step)) setVoice(null);
+              setVoiceEndsSoon(false);
               setGuide({ ...guide, step });
             }}
             onLeave={() => {

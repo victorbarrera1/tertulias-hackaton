@@ -115,6 +115,11 @@ describe('guía para comprar', () => {
       kind: 'guide', productId: product.id, offerId: offer.id,
     });
     expect(runTool('navigateTo', catalog, { screen: 'tienda-prueba', offerId: offer.id }).effect.kind).toBe('practice');
+    expect(runTool('navigateTo', catalog, { screen: 'guia-pago', offerId: offer.id }).effect).toEqual({
+      kind: 'guide', productId: product.id, offerId: offer.id, step: 'pago',
+    });
+    expect(runTool('navigateTo', catalog, { screen: 'guia-carro' }).effect.kind).toBe('none');
+    expect(runTool('navigateTo', catalog, { screen: 'guia-inventado', offerId: offer.id }).effect.kind).toBe('none');
     expect(runTool('navigateTo', catalog, { screen: 'guia' }).effect.kind).toBe('none');
     expect(runTool('navigateTo', catalog, { screen: 'guia', offerId: 'inventado' }).effect.kind).toBe('none');
   });

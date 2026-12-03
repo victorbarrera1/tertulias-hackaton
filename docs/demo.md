@@ -23,8 +23,10 @@ desarrollo no tiene micrófono. **Pruébela antes que nada.**
 | 3 | Tocar **«Sí, usar el micrófono»**. | Arriba: «Escuchando. El micrófono está encendido.» Javiera saluda: «¿Qué le gustaría buscar?». |
 | 3b | Preguntar: **«¿Qué tienen?»**. | Javiera nombra las 5 categorías. La pantalla no cambia. |
 | 4 | Decir: **«Ando buscando un hervidor barato»**. | La pantalla cambia sola a las 3 opciones. Javiera dice la más barata y por qué conviene. |
-| 5 | Decir: **«La primera»**. | Javiera lee el resumen. Aparece «Va a ir a falabella.com». |
-| 6 | Mostrar el botón **«Ir a la tienda»** y tocarlo. | Se abre la página real de la tienda en otra pestaña. La conversación termina sola y el micrófono se apaga. |
+| 5 | Decir: **«La primera, y guíeme para pagar»**. | Javiera lee el resumen y abre la guía para comprar, con el primer paso. |
+| 5b | Tocar **«Practicar primero en la tienda de prueba»**. | La tienda de prueba del equipo: carro, despacho, total y un pago de prueba. En el pago, el micrófono se apaga. |
+| 5c | Tocar **«Confirmar el pago de prueba»** y después **«Terminar la práctica»**. | El comprobante de prueba. Vuelve a la guía. |
+| 6 | Mostrar el botón **«Abrir la tienda»** y tocarlo. | Se abre la página real de la tienda en otra pestaña. La conversación termina sola y el micrófono se apaga. |
 | 7 | Volver, tocar **«Inicio»**, **«Prefiero escribir»**, escribir **«hervidor»** y tocar **«Buscar»**. | La misma comparación, sin voz y sin enviar nada fuera del aparato. |
 
 Frases que también sirven: «¿Cuánto cuesta una estufa?», «Busco audífonos», «Tengo 20 lucas para un
