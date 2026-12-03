@@ -224,6 +224,9 @@ export default function App() {
     if (effect.kind === 'product') {
       openProduct(effect.productId);
     } else if (effect.kind === 'offer') {
+      // Si la asistente acaba de abrir la guía de esta misma oferta, el resumen no la tapa.
+      const opened = guideOpened.current;
+      if (opened && opened.offerId === effect.offerId && Date.now() - opened.at < 20_000) return;
       setProductId(effect.productId);
       setOfferId(effect.offerId);
       clearSearch();
@@ -254,9 +257,13 @@ export default function App() {
   };
 
   // ----- Guía para comprar -----
+  /** Última guía abierta. Evita que otra herramienta de la asistente la tape en el mismo turno. */
+  const guideOpened = useRef<{ offerId: string; at: number } | null>(null);
+
   const openGuide = (forProduct: CatalogProduct, offerIdToGuide: string, step?: GuideState['step']) => {
     const chosen = rankOffers(forProduct, stores).find((item) => item.id === offerIdToGuide);
     if (!chosen) return;
+    guideOpened.current = { offerId: offerIdToGuide, at: Date.now() };
     const fresh = startGuide(forProduct, chosen);
     // Si la guía de esta misma compra ya estaba abierta, se conserva lo anotado.
     const base = guide && guide.url === fresh.url ? guide : fresh;

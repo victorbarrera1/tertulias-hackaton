@@ -23,10 +23,10 @@ provisorio: se cambia en `src/data/index.ts`.
 | **Limitaciones** | Los precios son de una revisión guardada, no en vivo. El despacho no está: cada tienda lo calcula según la comuna. |
 | **Falta** | Probar con personas mayores. Publicar esta versión. El total con despacho. Mercado Libre. Lector de pantalla real. |
 
-**Sitio publicado:** <https://tertulias-hackaton.vercel.app> muestra esta versión desde el 2 de
-diciembre a las 23:00. Esa versión todavía no trae la portada de un solo botón ni la guía para comprar. Las dos
-variables de ElevenLabs están guardadas en Vercel y Javiera conecta ahí por escrito. La voz con
-micrófono sigue sin comprobar.
+**Sitio publicado:** <https://tertulias-hackaton.vercel.app> muestra esta versión desde el 3 de
+diciembre a las 00:55, con la portada de un botón, la guía para comprar y la tienda de prueba. Las 12
+pruebas de punta a punta pasan contra el sitio publicado, y Javiera abre ahí la guía por escrito. La
+voz con micrófono sigue sin comprobar.
 
 ## Cómo correrlo
 
