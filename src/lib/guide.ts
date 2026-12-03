@@ -71,7 +71,7 @@ export const STEP_TEXT: Record<'antes' | 'carro' | 'despacho' | 'pago', StepText
   antes: {
     title: 'Antes de abrir la tienda',
     instruction: 'Al abrir la tienda, revise que sea el modelo que eligió. Después busque cómo agregarlo al carro.',
-    detail: 'La tienda se abre en otra pestaña. Para volver aquí, busque la pestaña Dónde Conviene.',
+    detail: 'La tienda se abre en otra pestaña. Para volver aquí, busque la pestaña Nieto App.',
   },
   carro: {
     title: 'En el carro',

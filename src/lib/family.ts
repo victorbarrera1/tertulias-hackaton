@@ -154,7 +154,7 @@ export function orderNumber(seed: number): string {
 export function permissionMessage(plan: FamilyPlan, quote: Pick<Quote, 'product' | 'storeName' | 'total'>, reason: string): string {
   return (
     `Hola ${plan.familyName}, soy ${plan.personName}. Quiero comprar ${quote.product} en ${quote.storeName} ` +
-    `por ${formatPrice(quote.total)}. ${reason} ¿Me das permiso? Lo puedes cambiar en Dónde Conviene, en Compras en familia.`
+    `por ${formatPrice(quote.total)}. ${reason} ¿Me das permiso? Lo puedes cambiar en Nieto App, en Compras en familia.`
   );
 }
 

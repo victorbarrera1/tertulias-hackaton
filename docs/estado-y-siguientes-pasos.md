@@ -23,7 +23,7 @@ presentación 10%. Primer premio: práctica en Falabella.com.
 
 ## Qué es el proyecto hoy
 
-**Dónde Conviene** (el nombre puede cambiar: está en `src/data/index.ts`, `APP_NAME`). Una persona
+**Nieto App** (antes «Dónde Conviene»; el nombre está en `src/data/index.ts`, `APP_NAME`). Una persona
 mayor conversa con Javiera (agente de voz de ElevenLabs), ve dónde conviene comprar y, con un «sí»,
 compra sin salir de la página, dentro de un **permiso de compras** que pone su familia (mes, máximo
 por compra, tiendas, pausa). Las reglas las aplica el código (`src/lib/family.ts`,
@@ -73,12 +73,10 @@ Después: `E2E_BASE_URL=https://tertulias-hackaton.vercel.app npm run test:e2e`.
 
 ## Pendientes, en orden
 
-1. **Hacer público el repositorio** (solo Víctor puede: GitHub, Settings, Danger Zone, Change
-   visibility). El one pager enlaza al repositorio: si sigue privado, el jurado ve un 404. Actualizar
-   también la descripción («About») y el sitio web del repositorio.
-2. **Decidir el nombre** de la app, si se cambia. Lugares: `APP_NAME` en `src/data/index.ts`,
-   `index.html`, `src/lib/family.ts` (mensaje de WhatsApp), `src/lib/guide.ts`, las pruebas que
-   buscan «Dónde Conviene», el README, el one pager y el pitch.
+Hecho: el repositorio es público (3 de diciembre) y la app se llama **Nieto App**. Los mensajes de
+commit no llevan líneas de coautoría de Claude (se quitaron a pedido de Víctor); el uso de Claude
+Code sí está declarado en el README y en el one pager, como piden las reglas.
+
 3. **Probar con 1 a 3 personas mayores** en la mañana, con la hoja de prueba (`/?equipo`). Pegar el
    resultado, tal cual, en el one pager (sección 3) y regenerar el PDF. Si no hay prueba, reemplazar
    la marca `[PENDIENTE…]` por «La prueba con personas mayores está pendiente».

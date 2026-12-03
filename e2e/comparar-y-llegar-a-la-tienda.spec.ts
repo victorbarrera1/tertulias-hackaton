@@ -104,7 +104,7 @@ test('la portada cabe entera también en horizontal, y no bloquea el desplazamie
     await page.setViewportSize(size)
     await page.goto('/')
     const label = `${size.width} × ${size.height}`
-    await expect(page.getByRole('heading', { level: 1, name: 'Dónde Conviene' }), label).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('heading', { level: 1, name: 'Nieto App' }), label).toBeInViewport({ ratio: 1 })
     await expect(page.getByRole('button', { name: TALK }), label).toBeInViewport({ ratio: 1 })
     await expect(page.getByText('Su voz no se graba'), label).toBeInViewport({ ratio: 1 })
     await expect(page.getByRole('button', { name: 'Prefiero escribir' }), label).toBeInViewport({ ratio: 1 })
@@ -117,7 +117,7 @@ test('la portada cabe entera también en horizontal, y no bloquea el desplazamie
 test('la portada tiene un solo botón grande y todo se alcanza con el teclado', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1, name: 'Dónde Conviene' })).toBeFocused()
+  await expect(page.getByRole('heading', { level: 1, name: 'Nieto App' })).toBeFocused()
   await expect(page.getByText('Toque para hablar', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: /Hervidor/ })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Hoja de prueba/ })).toHaveCount(0)
@@ -269,7 +269,7 @@ test('la guía se retoma al volver y anota solo lo que la persona informa', asyn
   await write(page, 'hervidor')
   await page.getByRole('button', { name: 'La quiero' }).click()
   await expect(page.getByText('revise que sea el modelo que eligió')).toBeVisible()
-  await expect(page.getByText('Para volver aquí, busque la pestaña Dónde Conviene')).toBeVisible()
+  await expect(page.getByText('Para volver aquí, busque la pestaña Nieto App')).toBeVisible()
 
   const [storeTab] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', { name: /Abrir/ }).click()])
   await storeTab.close()

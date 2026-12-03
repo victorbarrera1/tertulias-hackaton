@@ -1,4 +1,7 @@
-# Dónde Conviene
+# Nieto App
+
+**Hoy, para comprar por internet, muchas personas mayores le piden ayuda a un nieto. Nieto App hace
+ese trabajo, sin quitarles la decisión.**
 
 **Javiera, una asistente con voz chilena, le dice a una persona mayor dónde conviene comprar y le
 enseña por qué. Si la persona dice «sí», compra ahí mismo, sin salir de la página, con un permiso de

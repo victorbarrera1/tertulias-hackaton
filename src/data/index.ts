@@ -19,7 +19,7 @@ export const stores = snapshot.stores;
 export const uiTexts = uiTextsJson as UiTexts;
 
 /** Nombre de la app. Es provisorio: el equipo puede cambiarlo aquí. */
-export const APP_NAME = 'Dónde Conviene';
+export const APP_NAME = 'Nieto App';
 
 export function findProduct(id: string | null): CatalogProduct | undefined {
   return id === null ? undefined : products.find((product) => product.id === id);
