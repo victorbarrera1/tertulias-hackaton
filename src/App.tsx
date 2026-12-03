@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Comparison } from './components/Comparison.tsx';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
 import { GoToStore } from './components/GoToStore.tsx';
 import { HelpDialog } from './components/HelpDialog.tsx';
 import { Home } from './components/Home.tsx';
+import { ListenButton } from './components/ListenButton.tsx';
+import { MicConsent } from './components/MicConsent.tsx';
 import { Privacy } from './components/Privacy.tsx';
 import { TestSheet, type TestStart } from './components/TestSheet.tsx';
+import { VoiceBoundary } from './components/VoiceBoundary.tsx';
 import { APP_NAME, findProduct, products, snapshot, stores, uiTexts } from './data/index.ts';
 import { durationText } from './lib/attempts.ts';
 import { rankOffers } from './lib/compare.ts';
@@ -13,7 +16,22 @@ import { parseBudget, searchCatalog } from './lib/search.ts';
 import { stopSpeaking } from './lib/speech.ts';
 import { clearState, loadState, saveState } from './lib/storage.ts';
 import { VoiceAutoContext } from './lib/useSpeech.ts';
+import type { ToolEffect } from './lib/voiceTools.ts';
 import type { Attempt, CatalogProduct, Screen } from './types.ts';
+
+// La asistente de voz se carga solo cuando la persona acepta usarla.
+const VoiceAssistant = lazy(() => import('./components/VoiceAssistant.tsx'));
+
+/** «?javiera=texto» abre la asistente por escrito, sin micrófono. Sirve para probar sin audio. */
+function textModeFromUrl(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get('javiera') === 'texto';
+  } catch {
+    return false;
+  }
+}
+
+const catalog = { products, stores, capturedAt: snapshot.capturedAt };
 
 /** Intento de la prueba que está en curso. */
 interface TestRun extends TestStart {
@@ -36,6 +54,10 @@ export default function App() {
   const [budget, setBudget] = useState<number | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
+  const [micConsent, setMicConsent] = useState(false);
+  /** La persona aceptó hablar con la asistente. Vale solo para esta visita. */
+  const [voice, setVoice] = useState<null | 'voz' | 'texto'>(null);
+  const [textMode] = useState(textModeFromUrl);
   const [run, setRun] = useState<TestRun | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const runRef = useRef<TestRun | null>(null);
@@ -150,15 +172,64 @@ export default function App() {
     goHome();
   };
 
+  // La página muestra lo mismo que dice la asistente.
+  const applyEffect = (effect: ToolEffect) => {
+    if (effect.kind === 'product') {
+      openProduct(effect.productId);
+    } else if (effect.kind === 'offer') {
+      setProductId(effect.productId);
+      setOfferId(effect.offerId);
+      setMatches([]);
+      setNotFound(null);
+      go('tienda');
+    } else if (effect.kind === 'screen') {
+      if (effect.screen === 'inicio') goHome();
+      else go(effect.screen);
+    }
+  };
+
+  const voiceOffer = voice === null && (shown === 'inicio' || shown === 'comparacion') && (
+    <section className="card assistant" aria-labelledby="javiera-oferta">
+      <h2 id="javiera-oferta">
+        <span aria-hidden="true">🎤 </span>Hablar con Javiera
+      </h2>
+      <p>{uiTexts.voice.offer}</p>
+      <p className="mic-state mic-state--off">
+        <span aria-hidden="true">🔇</span>
+        Micrófono apagado.
+      </p>
+      <div className="btn-stack">
+        <button
+          type="button"
+          className="btn btn--wide btn--big"
+          onClick={() => {
+            stopSpeaking();
+            setMicConsent(true);
+          }}
+        >
+          Hablar con Javiera
+        </button>
+        {textMode && (
+          <button type="button" className="btn btn--secondary btn--wide" onClick={() => setVoice('texto')}>
+            Escribirle a Javiera, sin micrófono
+          </button>
+        )}
+        <ListenButton id="voice-offer" texts={[uiTexts.voice.offer]} className="btn btn--secondary btn--wide" />
+      </div>
+    </section>
+  );
+
   const clearAll = () => {
     clearState();
     setAttempts([]);
     setVoiceAuto(false);
     setRun(null);
+    setVoice(null);
   };
 
   return (
-    <VoiceAutoContext.Provider value={voiceAuto}>
+    // Con la asistente activa, la página no lee sola: hablarían dos voces a la vez.
+    <VoiceAutoContext.Provider value={voiceAuto && voice === null}>
       <a className="skip-link" href="#contenido">
         Saltar al contenido
       </a>
@@ -211,6 +282,26 @@ export default function App() {
       </header>
 
       <main id="contenido" tabIndex={-1} className="page stack">
+        {voice !== null && (
+          <VoiceBoundary onClose={() => setVoice(null)}>
+            <Suspense
+              fallback={
+                <p className="mic-state mic-state--off" role="status">
+                  <span aria-hidden="true">⏳</span>
+                  Cargando a Javiera… El micrófono está apagado.
+                </p>
+              }
+            >
+              <VoiceAssistant
+                catalog={catalog}
+                textOnly={voice === 'texto'}
+                onEffect={applyEffect}
+                onClose={() => setVoice(null)}
+              />
+            </Suspense>
+          </VoiceBoundary>
+        )}
+
         {shown === 'inicio' && (
           <Home
             products={products}
@@ -221,6 +312,7 @@ export default function App() {
             onVoiceAuto={setVoiceAuto}
             onSearch={search}
             onPick={(id) => openProduct(id)}
+            voice={voiceOffer}
           />
         )}
 
@@ -235,6 +327,7 @@ export default function App() {
             onBack={goHome}
           />
         )}
+        {shown === 'comparacion' && voiceOffer}
 
         {shown === 'tienda' && product && offer && (
           <GoToStore
@@ -267,6 +360,20 @@ export default function App() {
         </div>
         <p className="soft">Prototipo del equipo «hola mundo», Hackathon Tertulias 2026. No tiene alianzas con las tiendas.</p>
       </footer>
+
+      {micConsent && (
+        <MicConsent
+          onAccept={() => {
+            stopSpeaking();
+            setMicConsent(false);
+            setVoice('voz');
+          }}
+          onDecline={() => {
+            stopSpeaking();
+            setMicConsent(false);
+          }}
+        />
+      )}
 
       {helpOpen && <HelpDialog screen={shown} onClose={() => setHelpOpen(false)} />}
 

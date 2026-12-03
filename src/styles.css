@@ -1537,3 +1537,32 @@ html {
   display: block;
   font-weight: 800;
 }
+
+/* El estado del micrófono sigue a la vista al bajar por la página. */
+.mic-state--sticky {
+  position: sticky;
+  top: 0.4rem;
+  z-index: 50;
+}
+
+.assistant__last {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.assistant__last p {
+  margin: 0;
+}
+
+.assistant__more summary {
+  min-height: var(--tap);
+  padding: 0.8rem 0;
+  font-weight: 700;
+  color: var(--c-brand);
+  cursor: pointer;
+}
+
+.assistant__more[open] {
+  display: grid;
+  gap: var(--gap);
+}
