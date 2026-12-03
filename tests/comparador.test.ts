@@ -1,0 +1,232 @@
+import { describe, expect, it } from 'vitest';
+import {
+  allShippingKnown,
+  costSummary,
+  explain,
+  formatDay,
+  isStoreUrl,
+  MAX_OPTIONS,
+  rankOffers,
+  shareMessage,
+  shippingText,
+  spokenDomain,
+  spokenOptions,
+  spokenSummary,
+} from '../src/lib/compare.ts';
+import { formatPrice } from '../src/lib/format.ts';
+import { numberToWords, priceInWords } from '../src/lib/priceWords.ts';
+import { editDistance, normalize, parseBudget, searchCatalog, searchTokens } from '../src/lib/search.ts';
+import type { CatalogProduct, StoreInfo } from '../src/types.ts';
+
+const stores: Record<string, StoreInfo> = {
+  uno: { name: 'Tienda Uno', domain: 'uno.cl' },
+  dos: { name: 'Tienda Dos', domain: 'dos.cl' },
+  tres: { name: 'Tienda Tres', domain: 'tres.cl' },
+  cuatro: { name: 'Tienda Cuatro', domain: 'cuatro.cl' },
+};
+
+function offer(store: string, price: number, shipping: number | null = null) {
+  return {
+    id: `p-${store}`,
+    store,
+    title: `Producto de ${store}`,
+    price,
+    shipping,
+    url: `https://www.${store}.cl/producto`,
+    capturedAt: '2026-12-03T01:30:00.000Z',
+  };
+}
+
+function product(offers: ReturnType<typeof offer>[]): CatalogProduct {
+  return { id: 'p', name: 'Hervidor', icon: '🫖', keywords: ['hervidor', 'tetera'], offers };
+}
+
+describe('precios en palabras', () => {
+  it.each([
+    [0, 'cero'],
+    [1, 'uno'],
+    [16, 'dieciséis'],
+    [21, 'veintiuno'],
+    [30, 'treinta'],
+    [45, 'cuarenta y cinco'],
+    [100, 'cien'],
+    [101, 'ciento uno'],
+    [990, 'novecientos noventa'],
+    [1000, 'mil'],
+    [1001, 'mil uno'],
+    [19990, 'diecinueve mil novecientos noventa'],
+    [21000, 'veintiún mil'],
+    [31500, 'treinta y un mil quinientos'],
+    [100000, 'cien mil'],
+    [179990, 'ciento setenta y nueve mil novecientos noventa'],
+    [1000000, 'un millón'],
+    [2500000, 'dos millones quinientos mil'],
+  ])('escribe %i como «%s»', (value, words) => {
+    expect(numberToWords(value)).toBe(words);
+  });
+
+  it('dice los precios con «pesos»', () => {
+    expect(priceInWords(19990)).toBe('diecinueve mil novecientos noventa pesos');
+    expect(priceInWords(1)).toBe('un peso');
+    expect(priceInWords(21)).toBe('veintiún pesos');
+    expect(priceInWords(101)).toBe('ciento un pesos');
+    expect(priceInWords(2000000)).toBe('dos millones de pesos');
+    expect(priceInWords(0)).toBe('cero pesos');
+  });
+
+  it('no deja dígitos ni signos en el texto para la voz', () => {
+    for (const value of [990, 11990, 28990, 43990, 179990]) {
+      expect(priceInWords(value)).not.toMatch(/[\d$.]/);
+    }
+  });
+});
+
+describe('buscador', () => {
+  const catalog = [
+    { id: 'tostador', name: 'Tostador de pan de 2 rebanadas', keywords: ['tostador', 'tostadora', 'pan'] },
+    { id: 'hervidor', name: 'Hervidor eléctrico de 1,7 litros', keywords: ['hervidor', 'tetera', 'agua'] },
+    { id: 'estufa', name: 'Estufa eléctrica (termoventilador)', keywords: ['estufa', 'calefactor', 'termoventilador'] },
+  ];
+  const ids = (query: string) => searchCatalog(catalog, query).map((item) => item.id);
+
+  it('ignora tildes, mayúsculas y signos', () => {
+    expect(normalize('¡Hervidor Eléctrico!')).toBe('hervidor electrico');
+  });
+
+  it('entiende una frase hablada', () => {
+    expect(ids('ando buscando el tostador más barato')).toEqual(['tostador']);
+    expect(ids('quiero comprar una tetera')).toEqual(['hervidor']);
+  });
+
+  it('perdona un error de tipeo y acepta plurales', () => {
+    expect(ids('tostadro')).toEqual(['tostador']);
+    expect(ids('estufas')).toEqual(['estufa']);
+  });
+
+  it('devuelve varios productos si la búsqueda es amplia', () => {
+    expect(ids('electrico').sort()).toEqual(['estufa', 'hervidor']);
+  });
+
+  it('no adivina: sin coincidencias devuelve una lista vacía', () => {
+    expect(ids('refrigerador')).toEqual([]);
+    expect(ids('')).toEqual([]);
+    expect(ids('quiero comprar')).toEqual([]);
+  });
+
+  it('quita las palabras de relleno y los números', () => {
+    expect(searchTokens('busco un hervidor de menos de 20 lucas')).toEqual(['hervidor']);
+  });
+
+  it('calcula la distancia entre palabras', () => {
+    expect(editDistance('estufa', 'estufa')).toBe(0);
+    expect(editDistance('tostadro', 'tostador')).toBe(2);
+  });
+
+  it('entiende el presupuesto en lucas, en miles y en pesos', () => {
+    expect(parseBudget('un hervidor de menos de 20 lucas')).toBe(20000);
+    expect(parseBudget('tengo una luca')).toBe(1000);
+    expect(parseBudget('hasta 15 mil')).toBe(15000);
+    expect(parseBudget('máximo $19.990')).toBe(19990);
+    expect(parseBudget('máximo 25000 pesos')).toBe(25000);
+    expect(parseBudget('tostador de 2 rebanadas')).toBeNull();
+  });
+});
+
+describe('comparación', () => {
+  it('ordena de menor a mayor total y muestra 3 opciones como máximo', () => {
+    const ranked = rankOffers(product([offer('uno', 30000), offer('dos', 20000), offer('tres', 25000), offer('cuatro', 22000)]), stores);
+    expect(MAX_OPTIONS).toBe(3);
+    expect(ranked.map((item) => item.store)).toEqual(['dos', 'cuatro', 'tres']);
+    expect(ranked[0].storeName).toBe('Tienda Dos');
+    expect(ranked[0].domain).toBe('dos.cl');
+  });
+
+  it('suma el despacho al total cuando se conoce', () => {
+    const ranked = rankOffers(product([offer('uno', 20000, 4000), offer('dos', 22000, 0)]), stores);
+    expect(ranked.map((item) => item.total)).toEqual([22000, 24000]);
+    expect(ranked[0].store).toBe('dos');
+    expect(allShippingKnown(ranked)).toBe(true);
+    expect(explain(ranked)).toContain('porque el despacho es gratis');
+  });
+
+  it('no inventa el despacho: si no se conoce, lo dice', () => {
+    const ranked = rankOffers(product([offer('uno', 21990), offer('dos', 18990)]), stores);
+    expect(ranked[0].total).toBe(18990);
+    expect(ranked[0].shippingKnown).toBe(false);
+    expect(allShippingKnown(ranked)).toBe(false);
+    expect(shippingText(ranked[0])).toBe('Lo calcula la tienda según su comuna');
+    expect(explain(ranked)).toBe(
+      'La opción de Tienda Dos cuesta $3.000 menos que la segunda. El despacho se suma en la tienda: revise el total antes de pagar.',
+    );
+  });
+
+  it('explica el empate y la opción única', () => {
+    expect(explain(rankOffers(product([offer('uno', 19990), offer('dos', 19990)]), stores))).toContain('el mismo precio');
+    expect(explain(rankOffers(product([offer('uno', 19990)]), stores))).toContain('única opción');
+    expect(explain([])).toBe('');
+  });
+
+  it('deja fuera las tiendas desconocidas y los enlaces que no son de la tienda', () => {
+    const fake = { ...offer('uno', 1000), url: 'https://uno.cl.ofertas-falsas.shop/producto' };
+    const unknown = offer('otra', 500);
+    const ranked = rankOffers(product([fake, unknown, offer('dos', 20000)]), stores);
+    expect(ranked.map((item) => item.store)).toEqual(['dos']);
+  });
+
+  it('reconoce solo enlaces https del dominio de la tienda', () => {
+    expect(isStoreUrl('https://www.falabella.com/falabella-cl/product/1', 'falabella.com')).toBe(true);
+    expect(isStoreUrl('https://falabella.com/x', 'falabella.com')).toBe(true);
+    expect(isStoreUrl('http://www.falabella.com/x', 'falabella.com')).toBe(false);
+    expect(isStoreUrl('https://falabella.com.ofertas.shop/x', 'falabella.com')).toBe(false);
+    expect(isStoreUrl('https://mifalabella.com/x', 'falabella.com')).toBe(false);
+    expect(isStoreUrl('javascript:alert(1)', 'falabella.com')).toBe(false);
+    expect(isStoreUrl('no es un enlace', 'falabella.com')).toBe(false);
+  });
+
+  it('escribe la fecha de la revisión en hora de Chile', () => {
+    expect(formatDay('2026-12-03T01:30:00.000Z')).toBe('2 de diciembre de 2026');
+    expect(formatDay('no es fecha')).toBe('fecha desconocida');
+  });
+
+  it('arma el resumen de costos y lo dice con los precios en palabras', () => {
+    const item = product([offer('uno', 19990, 3990)]);
+    const [ranked] = rankOffers(item, stores);
+    const summary = costSummary(item, ranked);
+    expect(summary.total).toBe(23980);
+    expect(summary.totalIsFinal).toBe(true);
+    const spoken = spokenSummary(summary);
+    expect(spoken).toContain('diecinueve mil novecientos noventa pesos');
+    expect(spoken).toContain('veintitrés mil novecientos ochenta pesos');
+    expect(spoken).not.toMatch(/\$|\d/);
+  });
+
+  it('el resumen hablado no da un total si el despacho no se conoce', () => {
+    const item = product([offer('uno', 19990)]);
+    const [ranked] = rankOffers(item, stores);
+    const spoken = spokenSummary(costSummary(item, ranked));
+    expect(spoken).toContain('El despacho lo calcula la tienda');
+    expect(spoken).not.toContain('El total es');
+  });
+
+  it('lee las opciones en voz alta, con la frase que enseña al final', () => {
+    const item = product([offer('uno', 21990), offer('dos', 18990)]);
+    const ranked = rankOffers(item, stores);
+    const lines = spokenOptions(item, ranked);
+    expect(lines[0]).toBe('Hervidor.');
+    expect(lines[1]).toBe('Opción 1: Tienda Dos, dieciocho mil novecientos noventa pesos.');
+    expect(lines[lines.length - 1]).toBe(explain(ranked));
+  });
+
+  it('dice el dominio de la tienda para la voz', () => {
+    expect(spokenDomain('falabella.com')).toBe('falabella punto com');
+  });
+
+  it('el mensaje para alguien de confianza no lleva datos personales', () => {
+    const item = product([offer('uno', 19990)]);
+    const [ranked] = rankOffers(item, stores);
+    const message = shareMessage(costSummary(item, ranked), ranked.url);
+    expect(message).toContain(formatPrice(19990));
+    expect(message).toContain('https://www.uno.cl/producto');
+    expect(message).not.toMatch(/rut|clave|tarjeta/i);
+  });
+});

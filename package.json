@@ -10,8 +10,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "research": "node --env-file=.env scripts/research.mjs",
-    "audio": "node --env-file=.env scripts/generate-audio.mjs"
+    "research": "node --env-file-if-exists=.env scripts/research.mjs",
+    "audio": "node --env-file-if-exists=.env scripts/generate-audio.mjs",
+    "prices": "node --env-file-if-exists=.env scripts/capture-prices.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

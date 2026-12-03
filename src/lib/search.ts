@@ -1,12 +1,13 @@
-import type { Product } from '../types.ts';
-
 // Buscador simple y tolerante: ignora tildes y mayúsculas, acepta plurales y
-// perdona un error de tipeo ("frasada" encuentra "frazada").
+// perdona un error de tipeo («tostadro» encuentra «tostador»).
 
 const STOPWORDS = new Set([
   'de', 'del', 'la', 'el', 'los', 'las', 'un', 'una', 'unos', 'unas', 'para', 'con', 'sin',
-  'y', 'o', 'en', 'a', 'mi', 'me', 'por', 'favor', 'que', 'mas', 'menos',
-  'quiero', 'comprar', 'compra', 'busco', 'buscar', 'necesito',
+  'y', 'o', 'en', 'a', 'mi', 'me', 'por', 'favor', 'que', 'mas', 'menos', 'muy',
+  'quiero', 'comprar', 'compra', 'busco', 'buscar', 'necesito', 'ando', 'buscando', 'quisiera',
+  'barato', 'barata', 'baratos', 'baratas', 'economico', 'economica', 'conveniente',
+  'donde', 'esta', 'cual', 'cuanto', 'cuesta', 'vale', 'precio', 'precios', 'mejor',
+  'lucas', 'luca', 'pesos', 'mil', 'hasta', 'maximo',
 ]);
 
 /** Minúsculas, sin tildes y sin signos. */
@@ -56,37 +57,54 @@ function bestScore(token: string, candidates: string[]): number {
   return candidates.reduce((best, word) => Math.max(best, wordScore(token, word)), 0);
 }
 
-function productScore(product: Product, tokens: string[]): number {
-  const name = words(product.name);
-  const category = words(product.category);
-  const description = words(product.description);
-  return tokens.reduce(
-    (sum, token) =>
-      sum +
-      Math.max(
-        bestScore(token, name) * 3,
-        bestScore(token, category) * 2,
-        bestScore(token, description),
-      ),
-    0,
-  );
+/** Palabras útiles de la búsqueda (sin «quiero», «de», «barato», números, etc.). */
+export function searchTokens(query: string): string[] {
+  return words(query).filter((word) => word.length >= 2 && !STOPWORDS.has(word) && !/^\d+$/.test(word));
 }
 
-/** Palabras útiles de la búsqueda (sin "quiero", "de", "una", etc.). */
-export function searchTokens(query: string): string[] {
-  return words(query).filter((word) => word.length >= 2 && !STOPWORDS.has(word));
+export interface Searchable {
+  name: string;
+  keywords: string[];
 }
 
 /**
- * Busca productos. Si no se escribe nada útil, devuelve todos.
+ * Busca productos por su nombre o por otras formas de llamarlos.
+ * Si no se escribe nada útil o nada coincide, devuelve una lista vacía: no se adivina.
  * El orden va del más parecido al menos parecido.
  */
-export function searchProducts(products: Product[], query: string): Product[] {
+export function searchCatalog<T extends Searchable>(items: T[], query: string): T[] {
   const tokens = searchTokens(query);
-  if (tokens.length === 0) return products;
-  return products
-    .map((product, index) => ({ product, index, score: productScore(product, tokens) }))
+  if (tokens.length === 0) return [];
+  return items
+    .map((item, index) => {
+      const keywords = item.keywords.flatMap(words);
+      const name = words(item.name);
+      const score = tokens.reduce(
+        (sum, token) => sum + Math.max(bestScore(token, keywords) * 3, bestScore(token, name) * 2),
+        0,
+      );
+      return { item, index, score };
+    })
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || a.index - b.index)
-    .map((entry) => entry.product);
+    .map((entry) => entry.item);
+}
+
+/**
+ * Presupuesto que la persona dice en su búsqueda, en pesos.
+ * Entiende «20 lucas», «una luca», «15 mil» y «$19.990». Si no hay monto, null.
+ */
+export function parseBudget(query: string): number | null {
+  const text = query.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+  const slang = /(\d+(?:[.,]\d+)?|una?)\s*(lucas?|mil)\b/.exec(text);
+  if (slang) {
+    const amount = /^una?$/.test(slang[1]) ? 1 : Number(slang[1].replace(',', '.'));
+    return Number.isFinite(amount) && amount > 0 ? Math.round(amount * 1000) : null;
+  }
+  const plain = /\$?\s*(\d{1,3}(?:\.\d{3})+|\d{4,})/.exec(text);
+  if (plain) {
+    const amount = Number(plain[1].replace(/\./g, ''));
+    return Number.isFinite(amount) && amount > 0 ? amount : null;
+  }
+  return null;
 }

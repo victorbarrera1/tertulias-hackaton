@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { APP_NAME } from '../data/index.ts';
 
 /**
  * Título principal de cada pantalla. Al aparecer recibe el foco y la página
@@ -8,7 +9,7 @@ export function ViewTitle({ docTitle, children }: { docTitle: string; children: 
   const ref = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    document.title = `${docTitle} · Tienda Escuela`;
+    document.title = `${docTitle} · ${APP_NAME}`;
     window.scrollTo(0, 0);
     ref.current?.focus({ preventScroll: true });
   }, [docTitle]);

@@ -1,65 +1,49 @@
-import { useEffect, useState } from 'react';
-import { CallMode } from './components/CallMode.tsx';
+import { useEffect, useRef, useState } from 'react';
+import { Comparison } from './components/Comparison.tsx';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
-import { Consent } from './components/Consent.tsx';
-import { Menu } from './components/Menu.tsx';
-import { Progress } from './components/Progress.tsx';
-import { Store, type StoreResult } from './components/Store.tsx';
-import { TaskIntro } from './components/TaskIntro.tsx';
-import { momentsOf, tasks } from './data/index.ts';
-import { orderNumberFor } from './lib/practiceData.ts';
+import { GoToStore } from './components/GoToStore.tsx';
+import { HelpDialog } from './components/HelpDialog.tsx';
+import { Home } from './components/Home.tsx';
+import { Privacy } from './components/Privacy.tsx';
+import { TestSheet, type TestStart } from './components/TestSheet.tsx';
+import { APP_NAME, findProduct, products, snapshot, stores, uiTexts } from './data/index.ts';
+import { durationText } from './lib/attempts.ts';
+import { rankOffers } from './lib/compare.ts';
+import { parseBudget, searchCatalog } from './lib/search.ts';
 import { stopSpeaking } from './lib/speech.ts';
-import { loadState, saveState } from './lib/storage.ts';
+import { clearState, loadState, saveState } from './lib/storage.ts';
 import { VoiceAutoContext } from './lib/useSpeech.ts';
-import type { Screen, TaskRecord } from './types.ts';
+import type { Attempt, CatalogProduct, Screen } from './types.ts';
 
-/** Primera compra que la persona todavía no hace. -1 si ya hizo todas. */
-function nextTaskIndex(records: TaskRecord[]): number {
-  return tasks.findIndex((task) => !records.some((record) => record.taskId === task.id));
-}
-
-/**
- * Atajo para la demostración: «?compra=3» abre la compra 3 en modo repetición.
- * En ese modo no se guarda nada: el avance de la persona no cambia.
- */
-function replayIndexFromUrl(): number | null {
-  try {
-    const value = new URLSearchParams(window.location.search).get('compra');
-    const number = Number(value);
-    return value !== null && Number.isInteger(number) && number >= 1 && number <= tasks.length ? number - 1 : null;
-  } catch {
-    return null;
-  }
-}
-
-function clearReplayFromUrl(): void {
-  try {
-    window.history.replaceState(null, '', window.location.pathname);
-  } catch {
-    // Si el navegador no lo permite, la dirección queda como está.
-  }
+/** Intento de la prueba que está en curso. */
+interface TestRun extends TestStart {
+  startedAt: number;
+  helpUsed: number;
+  humanHelp: number;
 }
 
 export default function App() {
   // Lo guardado en este aparato se lee una sola vez, al abrir la app.
   const [initial] = useState(loadState);
-  const [initialReplay] = useState(() => (initial.consent ? replayIndexFromUrl() : null));
-
-  const [consent, setConsent] = useState(initial.consent);
   const [voiceAuto, setVoiceAuto] = useState(initial.voiceAuto);
-  const [records, setRecords] = useState<TaskRecord[]>(initial.records);
-  const [screen, setScreen] = useState<Screen>(
-    !initial.consent ? 'consent' : initialReplay !== null ? 'store' : 'menu',
-  );
-  const [taskIndex, setTaskIndex] = useState(initialReplay ?? 0);
-  const [replaying, setReplaying] = useState(initialReplay !== null);
-  const [shopping, setShopping] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  const [confirmRestart, setConfirmRestart] = useState(false);
+  const [attempts, setAttempts] = useState<Attempt[]>(initial.attempts);
+
+  const [screen, setScreen] = useState<Screen>('inicio');
+  const [productId, setProductId] = useState<string | null>(null);
+  const [offerId, setOfferId] = useState<string | null>(null);
+  const [matches, setMatches] = useState<CatalogProduct[]>([]);
+  const [notFound, setNotFound] = useState<string | null>(null);
+  const [budget, setBudget] = useState<number | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [run, setRun] = useState<TestRun | null>(null);
+  const [elapsed, setElapsed] = useState(0);
+  const runRef = useRef<TestRun | null>(null);
+  runRef.current = run;
 
   useEffect(() => {
-    saveState({ consent, voiceAuto, records });
-  }, [consent, voiceAuto, records]);
+    saveState({ voiceAuto, attempts });
+  }, [voiceAuto, attempts]);
 
   // La tecla Escape detiene la voz desde cualquier parte de la app.
   useEffect(() => {
@@ -70,156 +54,234 @@ export default function App() {
     return () => window.removeEventListener('keydown', stopOnEscape, true);
   }, []);
 
-  const task = tasks[taskIndex];
-  const doneCount = tasks.filter((item) => records.some((record) => record.taskId === item.id)).length;
+  // Reloj de la prueba. Solo informa: nunca corta ni apura a la persona.
+  useEffect(() => {
+    if (!run) return;
+    const tick = () => setElapsed(Math.round((Date.now() - run.startedAt) / 1000));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [run]);
+
+  const product = findProduct(productId);
+  const offers = product ? rankOffers(product, stores) : [];
+  const offerIndex = offers.findIndex((item) => item.id === offerId);
+  const offer = offerIndex >= 0 ? offers[offerIndex] : undefined;
+
+  // Si falta el producto o la oferta, se muestra la pantalla anterior que sí tiene datos.
+  let shown: Screen = screen;
+  if (shown === 'tienda' && !offer) shown = 'comparacion';
+  if (shown === 'comparacion' && (!product || offers.length === 0)) shown = 'inicio';
 
   const go = (next: Screen) => {
     stopSpeaking();
     setScreen(next);
   };
 
-  const leaveReplay = () => {
-    setReplaying(false);
-    clearReplayFromUrl();
-    go('menu');
+  const goHome = () => {
+    setMatches([]);
+    setNotFound(null);
+    go('inicio');
   };
 
-  const openTask = (index: number) => {
+  const openProduct = (id: string, withBudget: number | null = null) => {
+    setProductId(id);
+    setOfferId(null);
+    setBudget(withBudget);
+    setMatches([]);
+    setNotFound(null);
+    go('comparacion');
+  };
+
+  const search = (query: string) => {
+    const text = query.trim();
+    if (text === '') {
+      setMatches([]);
+      setNotFound(null);
+      return;
+    }
+    const found = searchCatalog(products, text);
+    if (found.length === 0) {
+      // «No sé» antes que inventar: si no está en la revisión, se dice.
+      setMatches([]);
+      setNotFound(text);
+    } else if (found.length === 1) {
+      openProduct(found[0].id, parseBudget(text));
+    } else {
+      setNotFound(null);
+      setMatches(found);
+    }
+  };
+
+  const chooseOffer = (id: string) => {
+    setOfferId(id);
+    go('tienda');
+  };
+
+  const finishRun = (completed: boolean, choseCheapest: boolean) => {
+    const current = runRef.current;
+    if (!current) return;
+    const record: Attempt = {
+      person: current.person,
+      attempt: current.attempt,
+      ageRange: current.ageRange,
+      mode: current.mode,
+      seconds: Math.round((Date.now() - current.startedAt) / 1000),
+      helpUsed: current.helpUsed,
+      humanHelp: current.humanHelp,
+      completed,
+      choseCheapest,
+    };
+    setAttempts((list) => [...list, record]);
+    setRun(null);
+  };
+
+  const openHelp = () => {
     stopSpeaking();
-    setReplaying(false);
-    setTaskIndex(index);
-    setShopping(false);
-    setAttempt((value) => value + 1);
-    setScreen('store');
+    setRun((current) => (current ? { ...current, helpUsed: current.helpUsed + 1 } : current));
+    setHelpOpen(true);
   };
 
-  const start = () => {
-    const next = nextTaskIndex(records);
-    if (next === -1) setConfirmRestart(true);
-    else openTask(next);
+  const startRun = (start: TestStart) => {
+    setRun({ ...start, startedAt: Date.now(), helpUsed: 0, humanHelp: 0 });
+    setElapsed(0);
+    setProductId(null);
+    setOfferId(null);
+    goHome();
   };
 
-  const saveRecord = (result: StoreResult): TaskRecord[] => {
-    const record: TaskRecord = { taskId: task.id, phase: task.phase, ...result };
-    const updated = [...records.filter((item) => item.taskId !== task.id), record];
-    setRecords(updated);
-    return updated;
+  const clearAll = () => {
+    clearState();
+    setAttempts([]);
+    setVoiceAuto(false);
+    setRun(null);
   };
-
-  const handleFinish = (result: StoreResult) => {
-    if (replaying) {
-      leaveReplay();
-      return;
-    }
-    const next = nextTaskIndex(saveRecord(result));
-    if (next === -1) go('results');
-    else openTask(next);
-  };
-
-  const handleExit = (result: StoreResult) => {
-    if (replaying) {
-      leaveReplay();
-      return;
-    }
-    // Una compra sin guía que se deja a medias queda registrada como no terminada.
-    // Una práctica con guía que se deja a medias se puede hacer de nuevo.
-    if (!task.guided) saveRecord(result);
-    go('menu');
-  };
-
-  const isLastTask = taskIndex === tasks.length - 1;
-
-  let continueLabel = isLastTask ? 'Ver mi avance' : 'Continuar con la compra que sigue';
-  let exitNote = task.guided
-    ? 'Si sale ahora, tendrá que empezar esta compra de nuevo.'
-    : 'Si sale ahora, esta compra queda como no terminada y después seguirá con la que viene.';
-  if (replaying) {
-    continueLabel = 'Volver al menú';
-    exitNote = 'Esta compra es una repetición. Si sale, su avance no cambia.';
-  }
 
   return (
     <VoiceAutoContext.Provider value={voiceAuto}>
-      {screen === 'consent' && (
-        <Consent
-          voiceAuto={voiceAuto}
-          onVoiceAuto={setVoiceAuto}
-          onAccept={() => {
-            setConsent(true);
-            go('menu');
-          }}
-        />
+      <a className="skip-link" href="#contenido">
+        Saltar al contenido
+      </a>
+
+      {run && (
+        <div className="strip" role="region" aria-label="Prueba en curso">
+          <p className="strip__text">
+            Prueba: persona {run.person}, intento {run.attempt} · {durationText(elapsed)} · {run.humanHelp}{' '}
+            {run.humanHelp === 1 ? 'ayuda' : 'ayudas'}
+          </p>
+          <div className="strip__actions">
+            <button
+              type="button"
+              className="btn strip__help"
+              onClick={() => setRun((current) => (current ? { ...current, humanHelp: current.humanHelp + 1 } : current))}
+            >
+              Anotar ayuda
+            </button>
+            <button
+              type="button"
+              className="btn strip__help"
+              onClick={() => {
+                finishRun(false, false);
+                go('prueba');
+              }}
+            >
+              Terminar
+            </button>
+          </div>
+        </div>
       )}
 
-      {screen === 'menu' && (
-        <Menu
-          doneCount={doneCount}
-          totalCount={tasks.length}
-          voiceAuto={voiceAuto}
-          onVoiceAuto={setVoiceAuto}
-          onStart={start}
-          onProgress={() => go('results')}
-          onCall={() => go('call')}
-        />
-      )}
+      <header className="store-header">
+        <p className="store-logo">
+          <span className="store-logo__mark" aria-hidden="true">
+            DC
+          </span>
+          {APP_NAME}
+        </p>
+        <div className="topbar__actions">
+          {shown !== 'inicio' && (
+            <button type="button" className="btn btn--on-dark" onClick={goHome}>
+              Inicio
+            </button>
+          )}
+          <button type="button" className="btn btn--on-dark" onClick={openHelp}>
+            Ayuda
+          </button>
+        </div>
+      </header>
 
-      {screen === 'store' && task && !shopping && (
-        <TaskIntro
-          key={`intro-${task.id}-${attempt}`}
-          task={task}
-          number={taskIndex + 1}
-          total={tasks.length}
-          replay={replaying}
-          onStart={() => {
-            stopSpeaking();
-            setShopping(true);
-          }}
-          onMenu={replaying ? leaveReplay : () => go('menu')}
-        />
-      )}
+      <main id="contenido" tabIndex={-1} className="page stack">
+        {shown === 'inicio' && (
+          <Home
+            products={products}
+            capturedAt={snapshot.capturedAt}
+            matches={matches}
+            notFound={notFound}
+            voiceAuto={voiceAuto}
+            onVoiceAuto={setVoiceAuto}
+            onSearch={search}
+            onPick={(id) => openProduct(id)}
+          />
+        )}
 
-      {screen === 'store' && task && shopping && (
-        <Store
-          key={`store-${task.id}-${attempt}`}
-          goal={task.goal}
-          targetProductId={task.targetProductId}
-          orderNumber={orderNumberFor(task.id)}
-          guided={task.guided}
-          moments={momentsOf(task)}
-          explain={task.phase === 'practice'}
-          continueLabel={continueLabel}
-          exitNote={exitNote}
-          onFinish={handleFinish}
-          onExit={handleExit}
-        />
-      )}
+        {shown === 'comparacion' && product && (
+          <Comparison
+            key={product.id}
+            product={product}
+            offers={offers}
+            capturedAt={snapshot.capturedAt}
+            budget={budget}
+            onChoose={chooseOffer}
+            onBack={goHome}
+          />
+        )}
 
-      {screen === 'results' && (
-        <Progress
-          records={records}
-          onMenu={() => go('menu')}
-          onReset={() => {
-            setRecords([]);
-            go('menu');
-          }}
-        />
-      )}
+        {shown === 'tienda' && product && offer && (
+          <GoToStore
+            key={offer.id}
+            product={product}
+            offer={offer}
+            onLeave={() => finishRun(true, offerIndex === 0)}
+            onBack={() => go('comparacion')}
+            onHome={goHome}
+          />
+        )}
 
-      {screen === 'call' && <CallMode onMenu={() => go('menu')} />}
+        {shown === 'privacidad' && <Privacy onClear={clearAll} onBack={goHome} />}
 
-      {confirmRestart && (
+        {shown === 'prueba' && (
+          <TestSheet attempts={attempts} onStart={startRun} onClear={() => setConfirmClear(true)} onBack={goHome} />
+        )}
+      </main>
+
+      <footer className="site-footer">
+        <p>{uiTexts.ai}</p>
+        <p>Usted decide y usted paga, en la tienda. Esta página no cobra ni pide sus datos.</p>
+        <div className="btn-row">
+          <button type="button" className="btn btn--secondary" onClick={() => go('privacidad')}>
+            Privacidad
+          </button>
+          <button type="button" className="btn btn--secondary" onClick={() => go('prueba')}>
+            Hoja de prueba (equipo)
+          </button>
+        </div>
+        <p className="soft">Prototipo del equipo «hola mundo», Hackathon Tertulias 2026. No tiene alianzas con las tiendas.</p>
+      </footer>
+
+      {helpOpen && <HelpDialog screen={shown} onClose={() => setHelpOpen(false)} />}
+
+      {confirmClear && (
         <ConfirmDialog
-          title="¿Quiere practicar de nuevo?"
-          stayLabel="No, volver al menú"
-          goLabel="Sí, empezar de nuevo"
-          onStay={() => setConfirmRestart(false)}
+          title="¿Borrar todos los intentos?"
+          stayLabel="No, dejarlos"
+          goLabel="Sí, borrar"
+          onStay={() => setConfirmClear(false)}
           onGo={() => {
-            setConfirmRestart(false);
-            setRecords([]);
-            openTask(0);
+            setConfirmClear(false);
+            setAttempts([]);
           }}
         >
-          <p>Para empezar de nuevo se borra su avance anterior, que está guardado solo en este aparato.</p>
+          <p>Se borran los intentos anotados en este aparato. No se pueden recuperar.</p>
         </ConfirmDialog>
       )}
     </VoiceAutoContext.Provider>

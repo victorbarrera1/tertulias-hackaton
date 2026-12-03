@@ -1,47 +1,42 @@
 // Contenido de la app. Los mismos archivos JSON los leen los scripts de Node.
-import type { Answer, GuideHint, Moment, Product, StoreStep, Task, Verdict } from '../types.ts';
-import guideJson from './guide.json';
-import momentsJson from './moments.json';
-import productsJson from './products.json';
-import tasksJson from './tasks.json';
+import type { CatalogProduct, PriceSnapshot, Screen } from '../types.ts';
+import preciosJson from './precios.json';
 import uiTextsJson from './ui-texts.json';
 
-/** Clave del texto que se dice después de cada respuesta. */
-export type FeedbackKey = `${Verdict}_${Answer}`;
-
-/** Textos que se leen en voz alta fuera de los momentos. */
+/** Textos fijos que se muestran y se leen en voz alta. */
 export interface UiTexts {
-  consent: { welcome: string; what: string; practice: string; data: string };
-  taskIntros: Record<string, string>;
-  feedback: Record<FeedbackKey, string>;
-  guide: { noTarget: string; wrongProduct: string; emptyCart: string; openNotice: string };
-  progress: { empty: string; partial: string; done: string };
+  home: { intro: string; pick: string; notFound: string; several: string };
+  compare: { similar: string; shipping: string; notLive: string };
+  store: {
+    explain: string; newTab: string; check1: string; check2: string; check3: string; left: string; tip: string;
+  };
+  mic: { title: string; line1: string; line2: string; line3: string; line4: string };
+  voice: { offer: string; failed: string; ended: string };
+  help: Record<Screen, string>;
+  ai: string;
 }
 
-export const products = productsJson as Product[];
-export const guide = guideJson as GuideHint[];
-export const tasks = tasksJson as Task[];
-export const moments = momentsJson as Moment[];
+/** La «foto de precios»: la crea scripts/capture-prices.mjs. No son precios en vivo. */
+export const snapshot = preciosJson as PriceSnapshot;
+export const products: CatalogProduct[] = snapshot.products;
+export const stores = snapshot.stores;
 export const uiTexts = uiTextsJson as UiTexts;
 
-export function findProduct(id: string | null): Product | undefined {
+/** Nombre de la app. Es provisorio: el equipo puede cambiarlo aquí. */
+export const APP_NAME = 'Dónde Conviene';
+
+export function findProduct(id: string | null): CatalogProduct | undefined {
   return id === null ? undefined : products.find((product) => product.id === id);
 }
 
-export function guideHintFor(step: StoreStep): GuideHint | undefined {
-  return guide.find((hint) => hint.step === step);
+/** Producto al que pertenece una oferta. */
+export function productOfOffer(offerId: string): CatalogProduct | undefined {
+  return products.find((product) => product.offers.some((offer) => offer.id === offerId));
 }
 
-export function findMoment(id: string): Moment | undefined {
-  return moments.find((moment) => moment.id === id);
+/** Nombres de las tiendas revisadas: «Falabella, Paris y Sodimac». */
+export function storeNames(): string {
+  const names = Object.values(stores).map((store) => store.name);
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
 }
-
-/** Momentos de una tarea, en el orden en que están escritos. */
-export function momentsOf(task: Task): Moment[] {
-  return task.momentIds
-    .map((id) => findMoment(id))
-    .filter((moment): moment is Moment => moment !== undefined);
-}
-
-/** Categorías en el orden en que aparecen en products.json. */
-export const categories: string[] = [...new Set(products.map((product) => product.category))];

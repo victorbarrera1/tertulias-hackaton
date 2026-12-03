@@ -1368,3 +1368,172 @@ html {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   Comparador de precios con voz
+   ========================================================================== */
+
+.topbar__actions,
+.strip__actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+.search {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.offers,
+.notes,
+.checks {
+  display: grid;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+}
+
+.offers {
+  list-style: none;
+}
+
+.notes {
+  list-style: none;
+  color: var(--c-text-soft);
+}
+
+.checks {
+  padding-left: 1.6rem;
+}
+
+.offer {
+  display: grid;
+  gap: 0.3rem;
+}
+
+/* La primera opción se distingue con borde grueso y con texto, no solo con color. */
+.offer--best {
+  border: 5px solid var(--c-brand-dark);
+  background: var(--c-brand-soft);
+}
+
+.offer__rank {
+  margin: 0;
+  font-weight: 800;
+  color: var(--c-brand);
+}
+
+.offer__store {
+  margin: 0;
+}
+
+.offer__title {
+  margin: 0;
+}
+
+.offer dl,
+.card dl {
+  margin: 0.4rem 0;
+}
+
+.offer dd,
+.card dd {
+  margin: 0;
+  text-align: right;
+}
+
+.why {
+  background: var(--c-brand-soft);
+}
+
+.where {
+  border: 5px solid var(--c-brand-dark);
+}
+
+.fieldset {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.cleared {
+  min-height: 1.5rem;
+  margin: 0;
+  font-weight: 700;
+  color: var(--c-ok-text);
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.site-footer {
+  width: 100%;
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: 1rem 0.8rem 2.4rem;
+  border-top: 2px solid var(--c-border);
+}
+
+.btn:disabled {
+  color: var(--c-text-soft);
+  background: var(--c-bubble-bg);
+  border-color: var(--c-border);
+  cursor: not-allowed;
+}
+
+/* Asistente de voz */
+.assistant {
+  display: grid;
+  gap: var(--gap);
+}
+
+/* El estado del micrófono se dice siempre con texto, no solo con color. */
+.mic-state {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  font-weight: 800;
+  color: var(--c-strip-text);
+  background: var(--c-strip-bg);
+  border: 3px solid var(--c-strip-text);
+  border-radius: var(--radius);
+}
+
+.mic-state--off {
+  color: var(--c-text);
+  background: var(--c-bubble-bg);
+  border-color: var(--c-border);
+}
+
+.transcript {
+  display: grid;
+  gap: 0.5rem;
+  max-height: 22rem;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.transcript__line {
+  padding: 0.6rem 0.8rem;
+  background: var(--c-bubble-bg);
+  border-radius: var(--radius);
+}
+
+.transcript__line--user {
+  background: var(--c-wa-bg);
+}
+
+.transcript__who {
+  display: block;
+  font-weight: 800;
+}

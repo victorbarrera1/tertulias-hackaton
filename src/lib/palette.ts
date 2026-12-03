@@ -73,6 +73,13 @@ export const textPairs: ColorPair[] = [
   { use: 'Texto de ayuda de cada respuesta', fg: 'c-text-soft', bg: 'c-surface' },
   { use: 'Aviso que llegó después de comprar', fg: 'c-strip-text', bg: 'c-strip-bg' },
   { use: 'Encabezado de la tabla de avance', fg: 'c-text', bg: 'c-brand-soft' },
+  { use: 'Rótulo «Opción 1» sobre verde claro', fg: 'c-brand', bg: 'c-brand-soft' },
+  { use: 'Botón apagado', fg: 'c-text-soft', bg: 'c-bubble-bg' },
+  { use: 'Micrófono apagado', fg: 'c-text', bg: 'c-bubble-bg' },
+  { use: 'Micrófono encendido', fg: 'c-strip-text', bg: 'c-strip-bg' },
+  { use: 'Aviso «Listo» sobre el fondo', fg: 'c-ok-text', bg: 'c-bg' },
+  { use: 'Aviso «Listo» sobre tarjetas', fg: 'c-ok-text', bg: 'c-surface' },
+  { use: 'Lo que dijo la persona, en la conversación', fg: 'c-text', bg: 'c-wa-bg' },
 ];
 
 /** Pares de bordes y foco. Mínimo 3:1. */

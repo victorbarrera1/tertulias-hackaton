@@ -1,57 +1,48 @@
-import type { MomentAnswer, TaskRecord } from '../types.ts';
+import type { AgeRange, Attempt, AttemptMode } from '../types.ts';
 
-// El avance se guarda solo en este aparato, con localStorage. No hay datos
-// personales: solo qué compras hizo la persona y qué respondió. Nada se envía
-// a un servidor. Si el navegador no deja guardar, la app sigue sin romperse.
+// Lo único que se guarda queda en este aparato, con localStorage: la preferencia de
+// voz y la hoja de la prueba (sin nombres). Nada se envía a un servidor. Si el
+// navegador no deja guardar, la app sigue sin romperse.
 
-const KEY = 'tienda-escuela:v1';
+const KEY = 'comparador-voz:v1';
+/** Clave de la versión anterior de la app. «Borrar mis datos» también la limpia. */
+const OLD_KEYS = ['tienda-escuela:v1'];
 
 export interface SavedState {
-  /** La persona tocó «Sí, quiero practicar». */
-  consent: boolean;
-  /** La app lee sola las instrucciones. */
+  /** La app lee sola los textos. */
   voiceAuto: boolean;
-  records: TaskRecord[];
+  attempts: Attempt[];
 }
 
 export function defaultState(): SavedState {
-  return { consent: false, voiceAuto: true, records: [] };
+  return { voiceAuto: false, attempts: [] };
 }
 
-const PHASES = ['pre', 'practice', 'post'];
-const ANSWERS = ['continue', 'suspicious', 'unsure'];
-const VERDICTS = ['scam', 'legit'];
+const AGE_RANGES: AgeRange[] = ['60 a 69', '70 a 79', '80 o más'];
+const MODES: AttemptMode[] = ['texto', 'voz'];
 
 function isObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
-}
-
-function isMomentAnswer(value: unknown): value is MomentAnswer {
-  return (
-    isObject(value) &&
-    typeof value.momentId === 'string' &&
-    typeof value.answer === 'string' &&
-    ANSWERS.includes(value.answer) &&
-    typeof value.verdict === 'string' &&
-    VERDICTS.includes(value.verdict)
-  );
 }
 
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value) && value >= 0;
 }
 
-function isTaskRecord(value: unknown): value is TaskRecord {
+function isAttempt(value: unknown): value is Attempt {
   return (
     isObject(value) &&
-    typeof value.taskId === 'string' &&
-    typeof value.phase === 'string' &&
-    PHASES.includes(value.phase) &&
-    typeof value.completed === 'boolean' &&
+    isCount(value.person) &&
+    isCount(value.attempt) &&
+    typeof value.ageRange === 'string' &&
+    (AGE_RANGES as string[]).includes(value.ageRange) &&
+    isCount(value.seconds) &&
     isCount(value.helpUsed) &&
-    isCount(value.steps) &&
-    Array.isArray(value.answers) &&
-    value.answers.every(isMomentAnswer)
+    isCount(value.humanHelp) &&
+    typeof value.completed === 'boolean' &&
+    typeof value.choseCheapest === 'boolean' &&
+    typeof value.mode === 'string' &&
+    (MODES as string[]).includes(value.mode)
   );
 }
 
@@ -62,9 +53,8 @@ export function parseState(raw: string | null): SavedState {
   try {
     const data: unknown = JSON.parse(raw);
     if (!isObject(data)) return state;
-    if (typeof data.consent === 'boolean') state.consent = data.consent;
     if (typeof data.voiceAuto === 'boolean') state.voiceAuto = data.voiceAuto;
-    if (Array.isArray(data.records)) state.records = data.records.filter(isTaskRecord);
+    if (Array.isArray(data.attempts)) state.attempts = data.attempts.filter(isAttempt);
     return state;
   } catch {
     return defaultState();
@@ -87,9 +77,11 @@ export function saveState(state: SavedState): void {
   }
 }
 
+/** «Borrar mis datos»: quita todo lo que esta página guardó en el aparato. */
 export function clearState(): void {
   try {
     window.localStorage.removeItem(KEY);
+    for (const key of OLD_KEYS) window.localStorage.removeItem(key);
   } catch {
     // Nada que borrar.
   }
