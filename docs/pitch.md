@@ -34,14 +34,17 @@ celular o el notebook, y la tercera cierra con impacto y viabilidad. Ensayen con
 >
 > ¿Y quién paga? La familia. Una vez, la hija pone las reglas: cuánto al mes, el máximo por compra y
 > en qué tiendas. Es como la tarjeta adicional que muchos hijos les dan a sus papás, pero con reglas
-> claras. **La familia acompaña; Rosa decide.**
+> claras. **La familia acompaña; Rosa decide.** Y Rosa nunca sale de la página: ni a la tienda, ni a
+> WhatsApp, ni a ningún lado.
 >
-> Y lo más importante: las reglas no las cuida la inteligencia artificial, las cuida el código.
-> Aunque alguien engañe a Javiera, no puede pagar fuera del permiso.»
+> Lo más importante: las reglas no las cuida la inteligencia artificial. Las revisa la página y otra
+> vez un programa público en la blockchain, que guarda el permiso de la familia y paga solo dentro de
+> él. Aunque alguien engañe a Javiera, no se paga fuera del permiso, y la familia puede verificar
+> cada pago.»
 
 ## 1:30 a 3:30 · Demo en vivo
 
-Seguir `docs/demo.md`. Dos pestañas abiertas: la de Rosa (`/?demo`) y la de la familia (`/?familia`).
+Seguir `docs/demo.md`. Dos pestañas abiertas: la de Rosa (`/`) y la de la familia (`/?familia`).
 Mientras se hace, decir:
 
 1. **Portada.** «Un solo botón grande: hablar. Y dos cuadros para quien prefiere tocar o escribir.»
@@ -50,11 +53,13 @@ Mientras se hace, decir:
 3. **Elegir:** «Quiero el de Paris». «Javiera lee el total con despacho y quién paga, y pregunta:
    ¿Lo compro?»
 4. **Decir «Sí».** «Listo, quedó comprado. Número de pedido y cuándo llega. Rosa nunca salió de la
-   página.»
+   página, y el pago quedó registrado en la blockchain.»
 5. **La regla:** «Ahora quiero una estufa, la de Falabella». «Pasa del máximo que puso Camila. Javiera
-   no la puede comprar: no hay botón de pagar, hay uno para pedirle permiso por WhatsApp.»
-6. **La familia:** cambiar a la pestaña de la familia. «Camila ve el gasto del mes y la compra. Puede
-   subir el tope o pausar todo.»
+   no la puede comprar: no hay botón de pagar, hay uno para pedir permiso.» Tocar **Pedirle permiso a
+   Camila**.
+6. **La familia:** cambiar a la pestaña de la familia. «Camila ve el pedido de permiso, el gasto del
+   mes y la compra, con su comprobante.» Tocar **Aprobar**, volver a la pestaña de Rosa: «Ahora sí
+   puede comprarla.»
 7. **Contra estafas** (si queda tiempo): «Me llamaron del banco y me dijeron que comprara una estufa
    urgente». «Javiera no compra: dice que puede ser una estafa y que lo hable con su familia.»
 8. **Sin voz** (si queda tiempo): «Ver productos». «Un cuadro grande por producto. Se toca y listo.»
@@ -66,22 +71,28 @@ Mientras se hace, decir:
 > compran solas en menos de 5 minutos. **[Decir el resultado real de la prueba de esta mañana, tal
 > como salió. Si no hubo prueba, decirlo.]**
 >
-> **Viabilidad.** El pago real es Webpay Oneclick: la familia inscribe su tarjeta una vez y el servicio
-> cobra solo dentro de sus reglas. No guardamos saldo, que exigiría inscribirse en la CMF. A Rosa no le
-> pedimos ningún dato y su voz no se graba. La voz cuesta cerca de 8 centavos de dólar por minuto.
+> **Datos.** A Rosa no le pedimos ningún dato y su voz no se graba. La blockchain es pública y no se
+> puede borrar: por eso ahí solo van montos, tiendas y un código del producto. Nos da integridad, no
+> privacidad: lo personal queda fuera, como pide la Ley 21.719.
+>
+> **Escala y quién paga.** Cada pago en la cadena cuesta una fracción de centavo, y un permiso por
+> familia es barato. Lo financian la comisión de afiliado de las tiendas y un cargo de despacho; las
+> cajas de compensación y los municipios, por persona usuaria; y los bancos, porque prevenir fraudes a
+> personas mayores les conviene. La voz cuesta cerca de 8 centavos de dólar por minuto.
 >
 > **Innovación.** App Mayor ya simplifica el celular. Los comparadores ayudan a quien ya sabe comprar.
 > Nosotros resolvemos la tarea que hoy les piden a sus hijos: comparar y comprar, con resguardo. Un
 > agente que compra solo dentro de un permiso de la familia es lo mismo que hoy prueban Google, Visa y
 > Mastercard con los pagos con agentes, pero contado para una familia chilena.
 >
-> **Uso de IA.** Javiera conversa con un modelo de lenguaje; el código decide si se puede pagar.
-> Claude Code nos ayudó a programar. Todo es código abierto, con 210 pruebas automáticas.»
+> **Uso de IA.** Javiera conversa con un modelo de lenguaje; el código y la blockchain deciden si se
+> puede pagar. Claude Code nos ayudó a programar. Todo es código abierto, con 220 pruebas
+> automáticas.»
 
 ## 4:30 a 5:00 · Cierre
 
-> «Lo que falta, lo decimos: hoy el pago y el pedido son de prueba. Lo siguiente es Webpay, un acuerdo
-> con las tiendas y probar con más personas mayores.
+> «Lo que falta, lo decimos: hoy el dinero es de prueba y el pedido a la tienda también. Lo siguiente
+> es dinero real, acuerdos con las tiendas y probar con más personas mayores.
 >
 > Rosa no necesita que compren por ella. Necesita a alguien que le explique, con calma y en su idioma,
 > dónde conviene, y que la deje decidir. Eso es Nieto App.
@@ -96,7 +107,14 @@ Mientras se hace, decir:
 |---|---|
 | ¿Esto no le quita autonomía a la persona? | Al revés: hoy le pide a un hijo que compre por ella. Con Nieto App elige ella, entiende por qué conviene y dice que sí. La familia solo pone límites, como hace con una tarjeta adicional. |
 | ¿Qué aprende la persona? | A comparar: Javiera siempre dice por qué conviene una opción y da un consejo («fíjese en el total con despacho»). Y a comprar sin miedo, con resguardo. |
-| ¿El pago es real? | No, es de prueba y lo dice la pantalla. El camino real es Webpay Oneclick de Transbank: la familia inscribe su tarjeta una vez y la página nunca la ve. |
+| ¿El pago es real? | Se hace de verdad en la blockchain Solana, pero en su red de prueba (devnet): el dinero no tiene valor. La familia ve el comprobante en el explorador de Solana. |
+| ¿Por qué blockchain? | Porque las reglas de la familia quedan en un programa público que nadie puede cambiar a escondidas, ni nosotros ni la IA, y cada pago queda registrado para que la familia lo verifique sin confiar en nosotros. |
+| ¿La blockchain protege los datos? | No: protege la integridad, no la privacidad. Es pública y no se puede borrar. Por eso no guardamos ahí ningún dato personal: solo montos, tiendas y un código del producto. |
+| ¿Rosa tiene que saber de cripto? | No. Nunca ve una billetera ni una palabra de cripto. Para ella, paga el permiso de su familia. |
+| ¿Es legal guardar dinero de las familias? | El dinero no queda en una cuenta nuestra: queda en el permiso de la familia y vuelve a ella si lo cierra. Antes de usar dinero real hay que revisarlo con la CMF (Ley 20.950). |
+| ¿Cómo escala? | Un permiso por familia en la cadena, funciones sin estado en Vercel y el mismo lector de precios para más tiendas. El costo por pago es de fracciones de centavo. |
+| ¿Quién lo financia? | Comisión de afiliado y cargo de despacho por compra; cajas de compensación y municipios por persona usuaria; bancos y aseguradoras, por la prevención de fraudes. Es una propuesta: hoy no tenemos acuerdos. |
+| ¿El programa de la blockchain lo hicieron ustedes? | Es de Remedio Seguro, un proyecto anterior de la Dev3pack Global Hackathon en el que participó un integrante del equipo; es código abierto (MIT) y lo usamos sin cambios. Lo declaramos en el README. |
 | ¿Quién hace el pedido en la tienda? | Hoy nadie: es de prueba. En la versión real, acuerdos o afiliación con las tiendas. No tenemos alianzas hoy. |
 | ¿Y si engañan a Javiera para que compre? | No puede pagar fuera del permiso: las reglas las revisa el código, dos veces, y cada propuesta vence a los 5 minutos y se usa una sola vez. Si alguien apura a la persona, Javiera no compra y le sugiere hablar con su familia. |
 | ¿En qué se diferencia de App Mayor? | App Mayor simplifica el celular (botones grandes, accesos a servicios). Nosotros resolvemos una tarea concreta: comparar y comprar. Se complementan. |

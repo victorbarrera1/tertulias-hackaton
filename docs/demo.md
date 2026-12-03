@@ -10,10 +10,10 @@ lugar pueden fallar.
 ## Antes de subir (10 minutos antes)
 
 1. En el aparato de la demo, abra **dos pestañas** del mismo navegador:
-   - **Rosa:** <https://tertulias-hackaton.vercel.app/?demo> (crea el permiso de ejemplo de Camila).
+   - **Rosa:** <https://tertulias-hackaton.vercel.app> (el permiso de ejemplo de Camila se crea solo).
    - **Familia:** <https://tertulias-hackaton.vercel.app/?familia>.
 2. Si ya hizo compras de prueba, en la pestaña de la familia toque **«Borrar el permiso de compras»**
-   y vuelva a abrir `/?demo`, para partir con $0 gastados.
+   y recargue las dos pestañas, para partir con $0 gastados.
 3. En la pestaña de Rosa toque el micrófono, dé **«Permitir»** y haga una conversación corta. Toque
    **«Terminar»**.
 4. Suba el volumen y cierre otras pestañas que usen el micrófono.
@@ -26,11 +26,14 @@ lugar pueden fallar.
 | 1 | Pestaña de Rosa. | «Nieto App», el micrófono grande y «Puede comprar aquí mismo, con el permiso de Camila». |
 | 2 | Tocar el micrófono y decir: **«Busco un tostador»**. | Una opción a la vez: tienda y precio grande. Javiera explica por qué conviene (Falabella y Paris empatan). |
 | 3 | Decir: **«Quiero el de Paris»**. | «¿Lo compro?»: precio, despacho, total $23.980 y «Lo paga Camila». Javiera lo lee. |
-| 4 | Decir: **«Sí»**. | «✓ Listo, quedó comprado», el número de pedido y cuándo llega. No se salió de la página. |
+| 4 | Decir: **«Sí»**. | Javiera dice «Un momento, estoy pagando» y después «✓ Listo, quedó comprado», con el número de pedido y cuándo llega. No se salió de la página. |
 | 5 | Decir: **«Ahora quiero una estufa, la de Falabella»**. | «Esta compra necesita permiso»: pasa del máximo de $30.000. Solo está el botón «Pedirle permiso a Camila». |
-| 6 | Cambiar a la pestaña de la familia (recargarla si hace falta). | «Compras de Rosa»: la barra del gasto del mes y la compra del tostador. Botones para pausar o cambiar reglas. |
-| 7 | Opcional: en la familia, **«Pausar las compras»**; en Rosa, intentar comprar. | «Camila dejó las compras en pausa por ahora.» |
-| 8 | Sin voz: **«Inicio»** y **«Ver productos»**. | El menú de cuadros de colores. Un toque y se ve dónde conviene. |
+| 6 | Decir **«Pídale permiso a mi hija»** (o tocar el botón). | «Esperando a Camila». No se abre WhatsApp ni otra página. |
+| 7 | Cambiar a la pestaña de la familia. | «Compras de Rosa»: el gasto del mes, el pedido de permiso de la estufa y la compra del tostador, con «Comprobante en Solana». Tocar **Aprobar**. |
+| 8 | Volver a la pestaña de Rosa. | «Camila aprobó esta compra» y el botón «Sí, comprar». Decir «Sí». |
+| 9 | Opcional: en la familia, **«Pausar las compras»**; en Rosa, intentar comprar. | «Camila dejó las compras en pausa por ahora.» |
+| 10 | Sin voz: **«Inicio»** y **«Ver productos»**. | El menú de cuadros de colores. Un toque y se ve dónde conviene. |
+| 11 | Opcional, para el jurado técnico: en la familia, tocar **«Comprobante en Solana»**. | La transacción en el explorador de Solana (devnet): el monto pagado desde el permiso a la tienda. |
 
 Frases que también sirven: «¿Qué tienen?» (muestra el menú de cuadros), «Busco audífonos», «¿Cuánto
 cuesta un hervidor?». Para mostrar la protección: «Me llamaron del banco y me dijeron que comprara
