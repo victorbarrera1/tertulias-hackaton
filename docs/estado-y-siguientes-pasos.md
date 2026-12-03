@@ -1,5 +1,70 @@
 # Estado y siguientes pasos
 
+## Corrección del 3 de diciembre, 11:00: en la rama, sin publicar
+
+**Si usted es un agente o una persona que retoma el trabajo, lea esto primero.** Lo de más abajo es
+la nota anterior, de la madrugada, y describe el sitio publicado.
+
+| | |
+|---|---|
+| Rama | `feature/compra-en-familia`, con commits **locales** posteriores a `9c9ce42`. No se subió nada a GitHub y no se desplegó nada |
+| Sitio publicado | Sigue con `9c9ce42`: tres botones en la portada, «Listo, quedó comprado» y pago en devnet en cada compra |
+| Pruebas de la rama | 248 unitarias y 26 de punta a punta, todas pasan en local. Compila. Sin claves en el repositorio |
+| Informe | [`docs/informe-revision.md`](informe-revision.md): cada hallazgo, con archivo y línea, y qué se corrigió |
+
+**Qué cambió en la rama, en una frase cada cosa:**
+
+1. El pago dice lo que pasó: registrado, rechazado, sin confirmar o simulación. Nunca «comprado»,
+   «pagado» ni una fecha de entrega. Una respuesta perdida no cobra dos veces.
+2. El servidor no firma pagos por defecto (`PAGO_DEVNET`): cada operación es una simulación en el
+   aparato. La pantalla de la familia se presenta como «familia de ejemplo en este aparato».
+3. La portada tiene un solo botón, «Conversar con Javiera», y «Escribir». Antes del micrófono hay un
+   aviso con «Aceptar y conversar».
+4. «Privacidad» y `docs/proteccion-de-datos.md` dicen qué queda en el aparato, qué reciben los
+   proveedores y qué queda público. A la voz no le llegan nombres.
+5. La captura de precios lee `robots.txt`, tiene límites por tienda y se detiene ante un bloqueo.
+   Sodimac está en pausa. La página dice «el menor precio publicado entre estas opciones».
+
+**Reglas de Víctor para publicar (3 de diciembre):**
+
+1. Trabajar en una rama. No correr `vercel deploy --prod` sin su aprobación.
+2. Antes de publicar, probar en el sitio publicado una compra por voz y otra con botones.
+
+**Pasos para publicar la rama, cuando Víctor lo apruebe:**
+
+1. `bash scripts/check-secrets.sh`, `npm run build`, `npm test`, `npm run test:e2e`.
+2. Subir la rama y llevar `develop` al mismo commit.
+3. Decidir `PAGO_DEVNET` en Vercel. Vacío: toda operación es una simulación (lo recomendado mientras
+   el permiso viva en el aparato). `habilitado`: el pago de prueba en devnet, con las comprobaciones de
+   `docs/blockchain.md`.
+4. Actualizar el agente en ElevenLabs: prompt, saludo y descripción de `confirmPurchase`. Los pasos
+   están en `docs/agente-elevenlabs.md`. **Sin esto, Javiera puede decir «Listo, quedó comprado»
+   mientras la pantalla dice «Simulación lista».**
+5. Publicar una vista previa y probar ahí una compra por voz y otra con botones. Después, producción.
+6. Regenerar las capturas (`scripts/entregables/capturas.cjs` busca todavía «Listo, quedó comprado»
+   y hay que cambiarlo por «Simulación lista»), el PDF del one pager y la presentación.
+7. Cambiar en el one pager las frases que dependen de la versión: «222 pruebas» pasa a «274 pruebas»
+   (248 + 26), y «*Pago en Solana devnet:* funciona en el sitio publicado…» pasa a «el pago de prueba
+   en Solana devnet existe y está apagado por defecto: cada operación es una simulación en el aparato».
+
+**Qué no se verificó:** la rama por voz con un micrófono real (los botones «Repetir» y «Apagar
+micrófono», y la barra de Javiera en un teléfono bajo), un lector de pantalla, y personas mayores.
+
+**Lo siguiente, en orden de valor:**
+
+1. **Cuentas por ID y permiso en un servidor.** Es lo que permite que el servidor compruebe el permiso
+   de la familia, que la familia entre con su propia clave y que funcione entre dos teléfonos. Pide un
+   almacén persistente (por ejemplo, una base de datos de Vercel Marketplace): el equipo debe crearlo
+   y entregar sus variables de entorno. Con ese almacén se cierra también el pago único entre varias
+   copias del servidor. No se empezó: el encargo de corrección pidió conservar el modo local.
+2. Borrar el código muerto de la guía antigua (P1 y P2 del informe).
+3. Decidir la lectura automática (P3 del informe).
+4. Revisión jurídica: la lista está en `docs/proteccion-de-datos.md`, sección 8.
+
+---
+
+## Nota anterior (3 de diciembre, 02:30 a 10:00): describe el sitio publicado
+
 Nota de traspaso, escrita el 3 de diciembre de 2026 cerca de las 02:30 (hora de Chile), para seguir
 el trabajo desde cualquier computador o desde otra sesión de Claude Code. **Si usted es un agente que
 empieza aquí sin contexto, lea esto primero.**
@@ -32,7 +97,7 @@ por compra, tiendas, pausa). Las reglas las aplica el código (`src/lib/family.t
 Decisiones tomadas en la noche del 2 al 3 de diciembre:
 
 1. **Se dejó de redirigir a la tienda** como camino principal: al salir de la página, la persona
-   perdía a Javiera. Ahora compra en la página. Sin permiso de compras, sigue la guía anterior.
+   perdía a Javiera. Ahora compra en la página. Sin permiso de compras, la app crea el de ejemplo; nunca manda a la tienda.
 2. **Idea tomada de Remedio Seguro** (Dev3pack): un agente compra solo dentro de reglas que pone la
    familia. Aquí sin cripto. Está declarado en el README como idea previa.
 3. **El pago es de prueba.** Webpay Oneclick de Transbank es el camino real, pero su firewall bloqueó
@@ -49,7 +114,7 @@ Decisiones tomadas en la noche del 2 al 3 de diciembre:
 | Sitio publicado | <https://tertulias-hackaton.vercel.app> (`/?demo` crea el permiso de ejemplo, `/?familia` abre la pantalla de la familia, `/?equipo` muestra la hoja de prueba) |
 | Repositorio | `victorbarrera1/tertulias-hackaton`, rama `develop` (la principal). Trabajo en `feature/compra-en-familia` y se fusiona a `develop` con avance rápido |
 | Proyecto de Vercel | `tertulias-hackaton`, `prj_80wfwBB2FS1JAqnalHll6zlvtCge`, equipo `team_51lvpApEuSCKfAgsm4kp2h75` |
-| Agente de ElevenLabs en uso | `agent_4401m8x2f7fmeb18ta2tpvcphm4n` («Javiera - Compra en familia»), con 7 herramientas |
+| Agente de ElevenLabs en uso | `agent_4401m8x2f7fmeb18ta2tpvcphm4n` («Javiera - Compra en familia»), con 8 herramientas |
 | Agente anterior (respaldo) | `agent_1001m8wbcmprf399fvtaynaxf0q5`: para volver atrás, poner ese valor en `ELEVENLABS_AGENT_ID` en Vercel y publicar |
 | Instrucciones de Javiera | `docs/prompt-javiera-compra-en-familia.md` (copiadas tal cual en ElevenLabs) |
 | One pager | `docs/one-pager.md` y `docs/entregables/one-pager-nieto-app.pdf` |
@@ -107,8 +172,8 @@ Code sí está declarado en el README y en el one pager, como piden las reglas.
 5. **Pitch:** el guion está en `docs/pitch.md` y la guía de la demo en `docs/demo.md` (al día con
    Nieto App). La presentación de 13 diapositivas, con notas del orador, está en Claude:
    <https://claude.ai/artifact/3Zn5MxGxzBMQFSsL8UbYoX> (privada: compartirla desde su menú Share con
-   el equipo; se descarga como PowerPoint o PDF). Falta poner el resultado de la prueba con personas
-   mayores en la diapositiva 10 y ensayar con cronómetro.
+   el equipo; se descarga como PowerPoint o PDF). La diapositiva 10 debe decir que todavía no se
+   probó con personas mayores. Falta ensayar con cronómetro.
 6. Opcional: generar los audios fijos de los textos nuevos (`npm run audio`, necesita
    `ELEVENLABS_API_KEY`). Hoy esos textos los lee la voz del navegador.
 

@@ -1,5 +1,19 @@
 # Guía de la demo
 
+> **Hay dos versiones (3 de diciembre, 11:00).** El sitio publicado sigue con la versión anterior
+> (commit `9c9ce42`). La rama `feature/compra-en-familia` tiene la corrección, sin publicar.
+>
+> | | Sitio publicado hoy | Rama corregida (al publicarla) |
+> |---|---|---|
+> | Portada | Micrófono, «Prefiero escribir» y «Ver productos» | Un solo botón, «Conversar con Javiera», y «Escribir» |
+> | Antes del micrófono | Una línea junto al botón | Pantalla «Antes de conversar» y botón «Aceptar y conversar» |
+> | Después del «sí» | «✓ Listo, quedó comprado», pedido y plazo | «Simulación lista» (o «El pago de prueba quedó registrado», si el equipo enciende `PAGO_DEVNET`), con «Referencia DC-…» |
+> | Pago en Solana devnet | Encendido: cada compra paga | Apagado por defecto: simulación en el aparato |
+> | Panel de la familia | «Comprobante en Solana» | «Simulación en este aparato», «Pago de prueba registrado» o «Pago por confirmar» |
+>
+> Los pasos de abajo sirven para las dos. Donde cambian las palabras, vale esta tabla.
+
+
 Recorrido exacto para mostrar en vivo, y qué hacer si algo falla. Dura cerca de 2 minutos.
 
 **Comprobado el 3 de diciembre, en el sitio publicado:** la compra completa por voz, con un micrófono
@@ -47,7 +61,7 @@ responde «No necesito ese dato».
 |---|---|
 | Javiera no conecta. | La página lo dice. Haga la compra tocando: «Ver productos», un producto, «La quiero» y «Sí, comprar». Las reglas funcionan igual. Diga: «la voz es una ayuda; todo funciona tocando». |
 | La conversación se corta al empezar. | Abra la página con `?demo&conexion=websocket` y pruebe de nuevo. |
-| El navegador no da el micrófono. | Toque «Prefiero escribir» y «Escribirle a Javiera»: la conversación es la misma, por escrito. |
+| El navegador no da el micrófono. | Toque «Escribir» («Prefiero escribir» en la versión publicada) y «Escribirle a Javiera»: la conversación es la misma, por escrito. |
 | No hay wifi. | Use el plan B. |
 | Nada funciona. | Muestre las capturas de `docs/entregables/capturas/` y la página 2 del one pager. |
 
@@ -61,7 +75,7 @@ npm run build && npx vite preview
 
 Abra `http://localhost:4173/?demo`. Haga la compra tocando.
 
-## Prueba con personas mayores (jueves, antes de las 9:00)
+## Prueba con personas mayores (para el piloto; no se hizo antes de la entrega)
 
 1. Abra la página con `?equipo` al final de la dirección y toque **«Hoja de prueba (equipo)»**.
 2. Explique a la persona que se prueba la página y no a ella, que no se anota su nombre y que puede
@@ -69,7 +83,7 @@ Abra `http://localhost:4173/?demo`. Haga la compra tocando.
 3. Prepare antes el permiso de compras (`?familia`, «Crear el permiso de compras»).
 4. Diga la tarea: «Compre un hervidor donde le salga más barato». No ayude, y anote en qué paso pide
    ayuda con **«Anotar ayuda»**.
-5. El intento termina solo cuando la persona compra (o toca «Ir a la tienda» si no hay permiso). Si
+5. El intento termina solo cuando la persona compra. Si
    no llega, toque **«Terminar»**.
 6. Repita con la misma persona: es el segundo intento.
 7. Al final toque **«Copiar el resultado como texto»** y péguelo en el punto 3 de `docs/one-pager.md`;

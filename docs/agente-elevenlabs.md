@@ -3,10 +3,41 @@
 Escrito el 2 de diciembre de 2026. Los nombres de las herramientas y sus parámetros deben ser
 **idénticos** en el panel de ElevenLabs y en el código (`useConversation`, `clientTools`).
 
+## Pendiente antes de publicar la corrección del 3 de diciembre (rama `feature/compra-en-familia`)
+
+**El agente en ElevenLabs todavía tiene el prompt y el saludo anteriores.** No se cambió, porque el
+sitio publicado sigue con la versión anterior y un agente nuevo con una página vieja diría cosas que
+la pantalla no muestra. El código de la rama ya responde con los campos nuevos. Al publicar la rama,
+en este orden:
+
+1. Pegar en el agente el prompt de `docs/prompt-javiera-compra-en-familia.md`, tal cual.
+2. Cambiar el saludo por: «Hola, soy Javiera. Puedo contarle qué hay en el catálogo, comparar precios
+   o explicarle cómo funciona la compra de prueba. ¿Qué le gustaría saber primero?»
+3. En la herramienta `confirmPurchase`, actualizar la descripción: «Hace la operación de una propuesta
+   vigente, solo después de un sí claro. Responde `estado` (pago-de-prueba-registrado,
+   pago-sin-confirmar, simulacion, pago-rechazado, no-se-hizo) y `paraDecir`, la frase que Javiera
+   debe decir tal cual. Repetirla con el mismo `quoteId` no paga de nuevo.»
+4. Correr las 6 pruebas del agente y ajustar las que esperan «Listo, quedó comprado»: ahora se espera
+   la frase de `paraDecir`.
+5. Probar en el sitio publicado una compra por voz y otra con botones.
+
+Lo que cambia para Javiera:
+
+| Antes | Ahora |
+|---|---|
+| `confirmPurchase` respondía `comprado: true`, el pedido y cuándo llega | Responde `estado`, `paraDecir` y `referencia`. Nunca una fecha de entrega |
+| Javiera decía «Listo, quedó comprado» | Dice «El pago de prueba quedó registrado. Esta demostración no envía un pedido a la tienda», «Todavía no pude confirmar el pago. No hace falta que lo repita» o «Fue una simulación en este aparato…», según `estado` |
+| Las respuestas llevaban el nombre de quien puso el permiso | Ninguna respuesta ni aviso de pantalla lleva nombres: es «su familiar» |
+| «El despacho es una tarifa fija del servicio» | «Despacho de prueba, que no es la tarifa de la tienda» |
+| «El más barato entre las tiendas que revisamos» | «El menor precio publicado entre las opciones que tengo. Falta confirmar el despacho» |
+
+Privacidad del agente, verificada con la API el 3 de diciembre a las 10:20: no graba la voz
+(`record_voice: false`), borra el audio (`delete_audio: true`) y guarda la conversación escrita 1 día
+(`retention_days: 1`). Ver `docs/proteccion-de-datos.md`.
+
 ## Agente de «Compra en familia» (3 de diciembre, 01:30)
 
-Es una copia de Javiera con dos herramientas más. La versión anterior sigue igual y atiende al sitio
-publicado hasta que se cambie `ELEVENLABS_AGENT_ID`.
+Es una copia de Javiera con tres herramientas más: 8 en total. Es el agente que usa el sitio publicado.
 
 - **Nombre:** «Javiera - Compra en familia (hola mundo, Tertulias 2026)».
 - **Identificador:** `agent_4401m8x2f7fmeb18ta2tpvcphm4n`. Para usarlo, ponga este valor en
@@ -14,13 +45,12 @@ publicado hasta que se cambie `ELEVENLABS_AGENT_ID`.
 - **Prompt:** `docs/prompt-javiera-compra-en-familia.md`, copiado tal cual en el panel.
 - **Saludo:** «Hola, soy Javiera. Dígame qué necesita y le muestro dónde conviene. Si le gusta, lo
   compro por usted. ¿Qué busca hoy?»
-- **Herramientas:** las 5 de abajo, más estas dos, del tipo «Client», con «Esperar respuesta»:
+- **Herramientas:** las 5 de abajo, más estas tres, del tipo «Client», con «Esperar respuesta»:
 
 | Nombre | Parámetros | Devuelve |
 |---|---|---|
 | `proposePurchase` | `offerId` (texto, obligatorio). | Revisa el permiso de compras de la familia (pausa, tienda, máximo por compra y presupuesto del mes) y deja una propuesta que vale 5 minutos: `quoteId`, resumen para leer, quién paga, `sePuedeComprar` y, si no se puede, el motivo. No compra. |
-| `confirmPurchase` | `quoteId` (texto, obligatorio). | Solo después de un «sí» claro. Revisa las reglas otra vez, compra una sola vez y devuelve el número de pedido y cuándo llega. Una propuesta vencida, usada o inventada no compra. |
-
+| `confirmPurchase` | `quoteId` (texto, obligatorio). | Solo después de un «sí» claro. Revisa las reglas otra vez y hace la operación una sola vez. Devuelve `estado`, `paraDecir` y `referencia`. Una propuesta vencida o inventada no hace nada; repetir la misma devuelve la misma operación. |
 | `askFamilyPermission` | `quoteId` (texto, obligatorio). | Pide permiso a la familia, dentro de la app, para una compra que pasa del máximo por compra o del presupuesto. La solicitud aparece en la pantalla de la familia, que la aprueba o no. No compra. |
 
 Cambios del 3 de diciembre, 03:30 (nunca salir de la página):

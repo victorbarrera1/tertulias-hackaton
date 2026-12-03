@@ -1,5 +1,19 @@
 # Guion del pitch: 5 minutos
 
+> **Hay dos versiones (3 de diciembre, 11:00).** El sitio publicado sigue con la versión anterior
+> (commit `9c9ce42`). La rama `feature/compra-en-familia` tiene la corrección, sin publicar.
+>
+> | | Sitio publicado hoy | Rama corregida (al publicarla) |
+> |---|---|---|
+> | Portada | Micrófono, «Prefiero escribir» y «Ver productos» | Un solo botón, «Conversar con Javiera», y «Escribir» |
+> | Antes del micrófono | Una línea junto al botón | Pantalla «Antes de conversar» y botón «Aceptar y conversar» |
+> | Después del «sí» | «✓ Listo, quedó comprado», pedido y plazo | «Simulación lista» (o «El pago de prueba quedó registrado», si el equipo enciende `PAGO_DEVNET`), con «Referencia DC-…» |
+> | Pago en Solana devnet | Encendido: cada compra paga | Apagado por defecto: simulación en el aparato |
+> | Panel de la familia | «Comprobante en Solana» | «Simulación en este aparato», «Pago de prueba registrado» o «Pago por confirmar» |
+>
+> Los pasos de abajo sirven para las dos. Donde cambian las palabras, vale esta tabla.
+
+
 Hackathon Tertulias 2026, «Aprender sin barreras». Eje 01: personas mayores. Equipo «hola mundo».
 Tiempos del instructivo oficial: problema, solución, demo, impacto y cierre.
 
@@ -96,7 +110,7 @@ Mientras se hace, decir:
 ## 4:30 a 5:00 · Cierre
 
 > «Lo que falta, lo decimos: hoy el dinero es de prueba y el pedido a la tienda también. Lo siguiente
-> es dinero real, acuerdos con las tiendas y probar con más personas mayores.
+> es dinero real, acuerdos con las tiendas y probar con personas mayores.
 >
 > Rosa no necesita que compren por ella. Necesita a alguien que le explique, con calma y en su idioma,
 > dónde conviene, y que la deje decidir. Eso es Nieto App.
@@ -133,5 +147,5 @@ Mientras se hace, decir:
 | ¿Los precios son en vivo? | No: son de una revisión guardada, con la fecha a la vista. |
 | ¿Qué pasa con los datos? | A la persona mayor no le pedimos datos. La voz no se graba; la conversación escrita se borra en 1 día. El permiso vive en el aparato. Diseñado según la Ley 21.719. |
 | ¿Funciona en dos celulares, la hija en el suyo? | Todavía no: hoy el permiso vive en el aparato. Es el siguiente paso, con un servidor. |
-| ¿Lo probaron con personas mayores? | Decir la verdad: cuántas personas, qué resultó y qué cambiamos. |
+| ¿Lo probaron con personas mayores? | No, todavía no. No alcanzamos antes de la entrega. Es lo primero del piloto, con la hoja de prueba que trae la página. |
 | ¿Cumple WCAG? | La usamos como referencia. La revisión automática axe (WCAG 2.2 A y AA) da 0 fallas en las 11 pantallas del recorrido, y otras pruebas revisan contraste, teclado y pantallas chicas. No tenemos una auditoría externa ni probamos con lector de pantalla. |
