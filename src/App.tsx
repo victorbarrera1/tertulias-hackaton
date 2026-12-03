@@ -295,7 +295,9 @@ export default function App() {
               <VoiceAssistant
                 catalog={catalog}
                 textOnly={voice === 'texto'}
+                key={voice}
                 onEffect={applyEffect}
+                onWriteInstead={() => setVoice('texto')}
                 onClose={() => setVoice(null)}
               />
             </Suspense>
@@ -322,6 +324,7 @@ export default function App() {
             product={product}
             offers={offers}
             capturedAt={snapshot.capturedAt}
+            shippingNote={snapshot.shippingNote}
             budget={budget}
             onChoose={chooseOffer}
             onBack={goHome}

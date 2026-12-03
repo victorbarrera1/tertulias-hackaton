@@ -34,6 +34,8 @@ export interface CatalogProduct {
 export interface PriceSnapshot {
   capturedAt: string;
   method: string;
+  /** Para qué comuna se anotó el despacho, si una persona lo revisó a mano. */
+  shippingNote?: string;
   stores: Record<string, StoreInfo>;
   products: CatalogProduct[];
 }

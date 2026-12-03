@@ -20,6 +20,7 @@
   "Puede apagar el micrófono cuando quiera. También puede escribir en vez de hablar.": "/audio/e99f3da59eb4fe29.mp3",
   "Si prefiere, puede hablar con Javiera, la asistente de voz. Ella le pregunta qué busca y le muestra las opciones.": "/audio/5a6210217601f362.mp3",
   "No pudimos conectar con Javiera. Puede seguir escribiendo: todo funciona sin voz.": "/audio/9223f6eb3540f006.mp3",
+  "El navegador no dio permiso para usar el micrófono. Puede escribirle a Javiera o buscar escribiendo: todo funciona sin voz.": "/audio/937e2bbf9b7d9dec.mp3",
   "La conversación con Javiera terminó. Puede hablar de nuevo o seguir escribiendo.": "/audio/81b3ebbea821db3a.mp3",
   "Escriba el nombre del producto en el recuadro y toque Buscar. También puede tocar un producto de la lista.": "/audio/2f6b541b9f5cfadc.mp3",
   "Aquí ve hasta tres opciones. La primera es la de menor precio. Toque el botón Elegir de la opción que prefiera.": "/audio/76f87e48baabcfe9.mp3",

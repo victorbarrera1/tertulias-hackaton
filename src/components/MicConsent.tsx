@@ -26,18 +26,18 @@ export function MicConsent({ onAccept, onDecline }: MicConsentProps) {
       <p>{line3}</p>
       <p>{line4}</p>
       <div className="btn-stack">
-        <ListenButton
-          id="mic-consent"
-          texts={[title, line1, line2, line3, line4]}
-          label="Escuchar esta explicación"
-          className="btn btn--secondary btn--wide"
-        />
         <button type="button" className="btn btn--wide btn--big" onClick={onAccept}>
           Sí, usar el micrófono
         </button>
         <button type="button" className="btn btn--secondary btn--wide btn--big" onClick={onDecline}>
           No, prefiero escribir
         </button>
+        <ListenButton
+          id="mic-consent"
+          texts={[title, line1, line2, line3, line4]}
+          label="Escuchar esta explicación"
+          className="btn btn--secondary btn--wide"
+        />
       </div>
     </Dialog>
   );

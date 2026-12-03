@@ -11,6 +11,8 @@ interface ComparisonProps {
   /** Hasta 3 opciones, la de menor total primero. */
   offers: RankedOffer[];
   capturedAt: string;
+  /** Para qué comuna vale el despacho, si se anotó. */
+  shippingNote?: string;
   /** Presupuesto que dijo la persona, si dijo uno. */
   budget: number | null;
   onChoose: (offerId: string) => void;
@@ -18,7 +20,7 @@ interface ComparisonProps {
 }
 
 /** Comparación: como máximo 3 opciones, la más conveniente primero, con la frase que enseña. */
-export function Comparison({ product, offers, capturedAt, budget, onChoose, onBack }: ComparisonProps) {
+export function Comparison({ product, offers, capturedAt, shippingNote, budget, onChoose, onBack }: ComparisonProps) {
   const reason = explain(offers);
   const totalsKnown = allShippingKnown(offers);
   const spoken = spokenOptions(product, offers);
@@ -92,6 +94,7 @@ export function Comparison({ product, offers, capturedAt, budget, onChoose, onBa
       <ul className="notes" role="list">
         <li>{uiTexts.compare.similar}</li>
         {!totalsKnown && <li>{uiTexts.compare.shipping}</li>}
+        {totalsKnown && shippingNote && <li>{shippingNote}</li>}
         <li>{uiTexts.compare.notLive}</li>
       </ul>
 

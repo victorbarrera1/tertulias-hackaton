@@ -11,7 +11,7 @@ export interface UiTexts {
     explain: string; newTab: string; check1: string; check2: string; check3: string; left: string; tip: string;
   };
   mic: { title: string; line1: string; line2: string; line3: string; line4: string };
-  voice: { offer: string; failed: string; ended: string };
+  voice: { offer: string; failed: string; micBlocked: string; ended: string };
   help: Record<Screen, string>;
   ai: string;
 }

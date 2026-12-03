@@ -30,12 +30,27 @@ export interface VoiceAssistantProps {
   textOnly: boolean;
   /** La página muestra lo mismo que dice la asistente. */
   onEffect: (effect: ToolEffect) => void;
+  /** El micrófono no se pudo usar y la persona prefiere seguir por escrito. */
+  onWriteInstead: () => void;
   onClose: () => void;
 }
 
 type Permission = { token: string } | { signedUrl: string };
+type Transport = 'webrtc' | 'websocket';
 
-async function askPermission(mode: 'webrtc' | 'websocket'): Promise<Permission> {
+/** Si la conversación se corta antes de este tiempo y la persona no alcanzó a hablar, se reintenta. */
+const EARLY_CUT_MS = 20_000;
+
+/** «?conexion=websocket» fuerza la conexión simple. Sirve si la red del lugar bloquea la principal. */
+function forcedWebsocket(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).get('conexion') === 'websocket';
+  } catch {
+    return false;
+  }
+}
+
+async function askPermission(mode: Transport): Promise<Permission> {
   const response = await fetch(mode === 'websocket' ? '/api/permiso-voz?modo=websocket' : '/api/permiso-voz', {
     headers: { Accept: 'application/json' },
   });
@@ -49,7 +64,7 @@ async function askPermission(mode: 'webrtc' | 'websocket'): Promise<Permission> 
   throw new Error('permiso sin datos');
 }
 
-function Panel({ catalog, textOnly, onEffect, onClose }: VoiceAssistantProps) {
+function Panel({ catalog, textOnly, onEffect, onWriteInstead, onClose }: VoiceAssistantProps) {
   const { startSession, endSession, sendUserMessage } = useConversationControls();
   const { status } = useConversationStatus();
   const { isSpeaking } = useConversationMode();
@@ -57,6 +72,8 @@ function Panel({ catalog, textOnly, onEffect, onClose }: VoiceAssistantProps) {
   const [lines, setLines] = useState<Line[]>([]);
   const [failed, setFailed] = useState(false);
   const [ended, setEnded] = useState(false);
+  const [micBlocked, setMicBlocked] = useState(false);
+  const session = useRef({ transport: 'webrtc' as Transport, connectedAt: 0, userSpoke: false, retried: false });
   const [draft, setDraft] = useState('');
   const nextId = useRef(1);
   const started = useRef(false);
@@ -65,6 +82,7 @@ function Panel({ catalog, textOnly, onEffect, onClose }: VoiceAssistantProps) {
     // Un RUT, un teléfono o una tarjeta no se muestran en pantalla.
     const clean = maskPersonalData(text.trim());
     if (clean === '') return;
+    if (who === 'user') session.current.userSpoke = true;
     setLines((list) => {
       const last = list[list.length - 1];
       // El mismo texto dos veces seguidas se muestra una sola vez.
@@ -89,44 +107,70 @@ function Panel({ catalog, textOnly, onEffect, onClose }: VoiceAssistantProps) {
   useConversationClientTool('getCostSummary', tool('getCostSummary'));
   useConversationClientTool('navigateTo', tool('navigateTo'));
 
-  const connect = async () => {
-    setFailed(false);
-    setEnded(false);
-    stopSpeaking();
-    const shared = {
+  const open = async (transport: Transport) => {
+    session.current.transport = transport;
+    session.current.connectedAt = 0;
+    const permission = await askPermission(transport);
+    const options = {
       textOnly,
+      onConnect: () => {
+        session.current.connectedAt = Date.now();
+      },
       onMessage: (payload: { message?: string; role?: string; source?: string }) => {
         addLine((payload.role ?? payload.source) === 'user' ? 'user' : 'agent', payload.message ?? '');
       },
-      onDisconnect: (details: { reason?: string; message?: string }) => {
+      onDisconnect: (details: { reason?: string }) => {
         // Solo el motivo técnico. Nunca se registra lo que dijo la persona.
-        console.info('[javiera] conversación terminada:', details?.reason ?? 'sin motivo', details?.message ?? '');
-        setEnded(true);
+        console.info('[javiera] conversación terminada:', details?.reason ?? 'sin motivo');
+        const current = session.current;
+        const cutEarly = current.connectedAt > 0 && Date.now() - current.connectedAt < EARLY_CUT_MS && !current.userSpoke;
+        if (details?.reason !== 'user' && cutEarly) retryOrFail();
+        else setEnded(true);
       },
+      onError: () => retryOrFail(),
     };
-    // Respaldo: si la red no deja pasar la conexión principal, se intenta la otra una vez.
-    const fallback = async () => {
+    if ('token' in permission) {
+      startSession({ ...options, conversationToken: permission.token, connectionType: 'webrtc' });
+    } else {
+      startSession({ ...options, signedUrl: permission.signedUrl, connectionType: 'websocket' });
+    }
+  };
+
+  // Respaldo: si la conexión principal falla o se corta al empezar, se intenta la otra una vez.
+  const retryOrFail = () => {
+    const current = session.current;
+    if (!current.retried && current.transport === 'webrtc') {
+      current.retried = true;
+      void open('websocket').catch(() => setFailed(true));
+    } else {
+      setFailed(true);
+    }
+  };
+
+  const connect = async () => {
+    setFailed(false);
+    setEnded(false);
+    setMicBlocked(false);
+    stopSpeaking();
+    session.current = { transport: 'webrtc', connectedAt: 0, userSpoke: false, retried: false };
+
+    if (!textOnly) {
+      // Se pide el micrófono aquí para saber con claridad si el navegador lo permite.
       try {
-        const permission = await askPermission('websocket');
-        if ('signedUrl' in permission) {
-          startSession({ ...shared, signedUrl: permission.signedUrl, connectionType: 'websocket', onError: () => setFailed(true) });
-          return;
-        }
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        for (const track of stream.getTracks()) track.stop();
       } catch {
-        // Sigue abajo.
+        setMicBlocked(true);
+        setFailed(true);
+        return;
       }
-      setFailed(true);
-    };
+    }
+
     try {
-      // Por escrito no hace falta audio: se usa la conexión simple.
-      const permission = await askPermission(textOnly ? 'websocket' : 'webrtc');
-      if ('token' in permission) {
-        startSession({ ...shared, conversationToken: permission.token, connectionType: 'webrtc', onError: () => void fallback() });
-      } else {
-        startSession({ ...shared, signedUrl: permission.signedUrl, connectionType: 'websocket', onError: () => setFailed(true) });
-      }
+      // Por escrito no hace falta audio en tiempo real: se usa la conexión simple.
+      await open(textOnly || forcedWebsocket() ? 'websocket' : 'webrtc');
     } catch {
-      setFailed(true);
+      retryOrFail();
     }
   };
 
@@ -135,8 +179,8 @@ function Panel({ catalog, textOnly, onEffect, onClose }: VoiceAssistantProps) {
     if (started.current) return;
     started.current = true;
     void connect();
-    // Solo al abrir el panel.
-  }, []); // eslint-disable-line
+    // Solo una vez, al abrir el panel.
+  }, []);
 
   // Al cerrar el panel, la conversación se corta.
   useEffect(() => () => endSession(), [endSession]);
@@ -147,7 +191,9 @@ function Panel({ catalog, textOnly, onEffect, onClose }: VoiceAssistantProps) {
   let state = 'Micrófono apagado.';
   let icon = '🔇';
   let on = false;
-  if (failed) {
+  if (micBlocked) {
+    state = 'Micrófono apagado. El navegador no dio permiso para usarlo.';
+  } else if (failed) {
     state = 'Micrófono apagado. No hay conexión con Javiera.';
   } else if (connecting) {
     state = 'Conectando con Javiera… El micrófono todavía está apagado.';
@@ -213,7 +259,8 @@ function Panel({ catalog, textOnly, onEffect, onClose }: VoiceAssistantProps) {
       <section className="card assistant" aria-labelledby="javiera-titulo">
         <h2 id="javiera-titulo">Javiera, asistente de voz</h2>
 
-        {failed && <p className="notice">{uiTexts.voice.failed}</p>}
+        {micBlocked && <p className="notice">{uiTexts.voice.micBlocked}</p>}
+        {failed && !micBlocked && <p className="notice">{uiTexts.voice.failed}</p>}
         {ended && !failed && <p className="notice">{uiTexts.voice.ended}</p>}
 
         <div aria-live="polite" className="assistant__last">
@@ -241,7 +288,12 @@ function Panel({ catalog, textOnly, onEffect, onClose }: VoiceAssistantProps) {
           )}
           {(failed || ended) && (
             <button type="button" className="btn" onClick={() => void connect()}>
-              Hablar de nuevo
+              {textOnly ? 'Conectar de nuevo' : 'Hablar de nuevo'}
+            </button>
+          )}
+          {failed && !textOnly && (
+            <button type="button" className="btn btn--secondary" onClick={onWriteInstead}>
+              Escribirle a Javiera, sin micrófono
             </button>
           )}
           <button

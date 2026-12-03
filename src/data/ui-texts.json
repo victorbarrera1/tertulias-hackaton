@@ -29,6 +29,7 @@
   "voice": {
     "offer": "Si prefiere, puede hablar con Javiera, la asistente de voz. Ella le pregunta qué busca y le muestra las opciones.",
     "failed": "No pudimos conectar con Javiera. Puede seguir escribiendo: todo funciona sin voz.",
+    "micBlocked": "El navegador no dio permiso para usar el micrófono. Puede escribirle a Javiera o buscar escribiendo: todo funciona sin voz.",
     "ended": "La conversación con Javiera terminó. Puede hablar de nuevo o seguir escribiendo."
   },
   "help": {
