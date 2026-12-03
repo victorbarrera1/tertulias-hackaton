@@ -24,8 +24,9 @@ provisorio: se cambia en `src/data/index.ts`.
 | **Falta** | Probar con personas mayores. Publicar esta versión. El total con despacho. Mercado Libre. Lector de pantalla real. |
 
 **Sitio publicado:** <https://tertulias-hackaton.vercel.app> muestra esta versión desde el 2 de
-diciembre a las 23:00. Las 6 pruebas de punta a punta pasan contra el sitio publicado. Javiera
-todavía no conecta ahí: faltan las dos variables de ElevenLabs en Vercel (ver «Publicar»).
+diciembre a las 23:00. Las 6 pruebas de punta a punta pasan contra el sitio publicado. Las dos
+variables de ElevenLabs están guardadas en Vercel y Javiera conecta ahí por escrito. La voz con
+micrófono sigue sin comprobar.
 
 ## Cómo correrlo
 
