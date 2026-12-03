@@ -71,8 +71,8 @@ Mientras se hace, decir:
 
 > «**Cómo medimos.** La página trae una hoja de prueba: tiempo, cuántas veces pidió ayuda, si completó
 > la compra y si eligió la opción más barata, sin anotar nombres. Meta: de 3 personas mayores, 2
-> compran solas en menos de 5 minutos. **[Decir el resultado real de la prueba de esta mañana, tal
-> como salió. Si no hubo prueba, decirlo.]**
+> compran solas en menos de 5 minutos. Lo decimos con honestidad: todavía no lo probamos con personas
+> mayores. Es lo primero del piloto, con esta misma hoja.
 >
 > **Datos.** A Rosa no le pedimos ningún dato y su voz no se graba. La blockchain es pública y no se
 > puede borrar: por eso ahí solo van montos, tiendas y un código del producto. Nos da integridad, no

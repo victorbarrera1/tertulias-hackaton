@@ -95,9 +95,9 @@ pago va a la cadena, también en el sitio publicado. Los mensajes de
 commit no llevan líneas de coautoría de Claude (se quitaron a pedido de Víctor); el uso de Claude
 Code sí está declarado en el README y en el one pager, como piden las reglas.
 
-3. **Probar con 1 a 3 personas mayores** en la mañana, con la hoja de prueba (`/?equipo`). Pegar el
-   resultado, tal cual, en el one pager (sección 3) y regenerar el PDF. Si no hay prueba, reemplazar
-   la marca `[PENDIENTE…]` por «La prueba con personas mayores está pendiente».
+3. **Prueba con personas mayores: no se hizo antes de la entrega** (decisión del 3 de diciembre, por
+   tiempo). El one pager, el pitch y la presentación dicen que es lo primero del piloto, con la hoja de
+   prueba (`/?equipo`).
 4. **Subir el one pager antes de las 11:00** (portal del equipo: PDF de 1 a 2 páginas, máximo 20 MB).
    El archivo es `docs/entregables/one-pager-nieto-app.pdf`: página 1 con el texto y página 2
    con capturas. Para regenerarlo después de cambiar `docs/one-pager.md` o el sitio:

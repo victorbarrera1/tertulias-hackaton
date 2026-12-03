@@ -351,8 +351,9 @@ WCAG 2.2 es la referencia. No es una certificación.
 
 La hipótesis y la meta están en `docs/investigacion-hackatones.md`. La página trae una hoja de prueba
 (abra la página con `?equipo` al final de la dirección y toque «Hoja de prueba (equipo)»). Por cada intento anota el tiempo, las veces que la persona
-pidió ayuda y si llegó a la tienda. No anota nombres: solo un rango de edad. Antes de empezar se pide
-el consentimiento de la persona. La guía está en `docs/demo.md`.
+pidió ayuda, si compró y si eligió la opción más barata. No anota nombres: solo un rango de edad. Antes de empezar se pide
+el consentimiento de la persona. La guía está en `docs/demo.md`. **Todavía no se probó con personas mayores:** es lo primero del
+piloto.
 
 ## Uso de IA y herramientas
 

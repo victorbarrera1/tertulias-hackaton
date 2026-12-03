@@ -25,7 +25,8 @@ aprueba ahí mismo. Nadie sale nunca a otra página. Todo funciona también toca
 comparar, sin riesgo de gastar de más ni de caer en una estafa. Meta: de 3 personas de 60 años o más, al
 menos 2 compran solas la opción más barata en menos de 5 minutos, y en el segundo intento piden menos ayuda.
 La página trae una hoja de prueba que mide tiempo, ayudas, si compró y si eligió la opción más barata, sin
-anotar nombres. **Resultado:** `[PENDIENTE: pegar el resultado de la prueba de esta mañana, tal cual salga.]`
+anotar nombres. **Estado:** todavía no probamos con personas mayores; es lo
+primero del piloto, con esta misma hoja.
 
 **4. Accesibilidad.** Una sola cosa por pantalla y ninguna se desliza, desde 320 × 568 px. Cuadros grandes
 de colores con ícono y texto. Letra de 20 px o más, botones de 56 px o más y contraste de 4,5:1, comprobados
