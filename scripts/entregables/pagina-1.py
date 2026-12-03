@@ -29,7 +29,7 @@ lead = paras[0]
 cut = lead.index('Equipo «')
 style = """
 @page { size: A4; margin: 11mm 13mm; }
-body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10.6pt; line-height: 1.34; color: #142b20; margin: 0; }
+body { font-family: "Helvetica Neue", Arial, sans-serif; font-size: 10.3pt; line-height: 1.34; color: #142b20; margin: 0; }
 h1 { font-size: 24pt; margin: 0 0 1.5mm; color: #17553a; letter-spacing: -0.02em; }
 .tag { font-size: 11.6pt; line-height: 1.3; margin: 0 0 1.5mm; }
 .meta { font-size: 9pt; color: #3d5a4b; border-bottom: 1.5pt solid #17553a; padding-bottom: 2mm; margin: 0 0 2.2mm; }

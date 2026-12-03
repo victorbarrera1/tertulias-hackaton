@@ -13,10 +13,13 @@ const out = process.argv[2] || 'docs/entregables/capturas';
  await p.getByRole('button', { name: /Tostador/ }).click(); await shot('3-opcion');
  await p.getByRole('button', { name: 'Ver otra opción' }).click();
  await p.getByRole('button', { name: 'La quiero' }).click(); await shot('4-locompro');
- await p.getByRole('button', { name: 'Sí, comprar' }).click(); await shot('5-listo');
+ await p.getByRole('button', { name: 'Sí, comprar' }).click();
+ await p.getByRole('heading', { name: /Listo, quedó comprado/ }).waitFor({ timeout: 40000 }); await shot('5-listo');
  await p.goto(base + '/', { waitUntil: 'networkidle' });
  await p.getByRole('button', { name: 'Ver productos' }).click();
  await p.getByRole('button', { name: /Estufa/ }).click();
  await p.getByRole('button', { name: 'La quiero' }).click(); await shot('6-permiso');
+ // La persona pide permiso: la solicitud llega a la pantalla de la familia, en la misma app.
+ await p.getByRole('button', { name: /Pedirle permiso/ }).click(); await shot('8-esperando');
  await p.goto(base + '/?familia', { waitUntil: 'networkidle' }); await shot('7-familia');
  await b.close(); })();
