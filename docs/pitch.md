@@ -75,10 +75,12 @@ Mientras se hace, decir:
 > puede borrar: por eso ahí solo van montos, tiendas y un código del producto. Nos da integridad, no
 > privacidad: lo personal queda fuera, como pide la Ley 21.719.
 >
-> **Escala y quién paga.** Cada pago en la cadena cuesta una fracción de centavo, y un permiso por
-> familia es barato. Lo financian la comisión de afiliado de las tiendas y un cargo de despacho; las
-> cajas de compensación y los municipios, por persona usuaria; y los bancos, porque prevenir fraudes a
-> personas mayores les conviene. La voz cuesta cerca de 8 centavos de dólar por minuto.
+> **Escala y quién paga.** La persona mayor nunca paga. Pagan las tiendas, con una comisión de
+> afiliado, y sobre todo las cajas de compensación y los municipios, con una licencia por persona
+> activa. Con nuestros supuestos, cada persona deja unos 1.400 pesos al mes de margen y el equilibrio
+> está en 12.600 personas: el 0,34 % de los mayores de 60. Partimos con CORFO y un piloto de 300
+> personas. Y no guardamos dinero de nadie: el pago real va con la tarjeta de la familia, por un
+> proveedor regulado.
 >
 > **Innovación.** App Mayor ya simplifica el celular. Los comparadores ayudan a quien ya sabe comprar.
 > Nosotros resolvemos la tarea que hoy les piden a sus hijos: comparar y comprar, con resguardo. Un
@@ -112,8 +114,10 @@ Mientras se hace, decir:
 | ¿La blockchain protege los datos? | No: protege la integridad, no la privacidad. Es pública y no se puede borrar. Por eso no guardamos ahí ningún dato personal: solo montos, tiendas y un código del producto. |
 | ¿Rosa tiene que saber de cripto? | No. Nunca ve una billetera ni una palabra de cripto. Para ella, paga el permiso de su familia. |
 | ¿Es legal guardar dinero de las familias? | El dinero no queda en una cuenta nuestra: queda en el permiso de la familia y vuelve a ella si lo cierra. Antes de usar dinero real hay que revisarlo con la CMF (Ley 20.950). |
-| ¿Cómo escala? | Un permiso por familia en la cadena, funciones sin estado en Vercel y el mismo lector de precios para más tiendas. El costo por pago es de fracciones de centavo. |
-| ¿Quién lo financia? | Comisión de afiliado y cargo de despacho por compra; cajas de compensación y municipios por persona usuaria; bancos y aseguradoras, por la prevención de fraudes. Es una propuesta: hoy no tenemos acuerdos. |
+| ¿Cómo escala? | Un permiso por familia en la cadena (0,003 SOL de depósito, que se devuelve), 0,000005 SOL por pago, funciones sin estado en Vercel y el mismo lector de precios para más tiendas. La voz acepta 10 conversaciones a la vez; si se llena, la app ofrece escribir. El costo que hay que cuidar es la voz: US$0,08 por minuto. |
+| ¿Quién lo financia? | Al partir: CORFO Semilla Inicia (hasta $15 millones), FONAPI y un piloto pagado. Después: licencia por persona activa (cajas y municipios), comisión de afiliado de las tiendas (4 % a 15 %) y un plan opcional para la familia. La persona mayor nunca paga. Cuenta completa en `docs/modelo-de-negocio.md`. Hoy no tenemos acuerdos. |
+| ¿Es rentable? | Con supuestos explícitos: $1.990 de ingreso y $600 de costo por persona activa al mes; equilibrio en unas 12.600 personas (0,34 % de los mayores de 60). Sin licencia institucional, el equilibrio sube a 43.800: por eso la licencia va primero. |
+| ¿Necesitan permiso de la CMF? | No guardamos dinero (eso exige la Ley 20.950). El pago real va con la tarjeta de la familia por un proveedor regulado. Si un día iniciamos pagos desde cuentas, la Ley Fintec pide inscribirse en la CMF, o usar un proveedor ya inscrito. |
 | ¿El programa de la blockchain lo hicieron ustedes? | Es de Remedio Seguro, un proyecto anterior de la Dev3pack Global Hackathon en el que participó un integrante del equipo; es código abierto (MIT) y lo usamos sin cambios. Lo declaramos en el README. |
 | ¿Quién hace el pedido en la tienda? | Hoy nadie: es de prueba. En la versión real, acuerdos o afiliación con las tiendas. No tenemos alianzas hoy. |
 | ¿Y si engañan a Javiera para que compre? | No puede pagar fuera del permiso: las reglas las revisa el código, dos veces, y cada propuesta vence a los 5 minutos y se usa una sola vez. Si alguien apura a la persona, Javiera no compra y le sugiere hablar con su familia. |

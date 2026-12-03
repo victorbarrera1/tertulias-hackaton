@@ -114,6 +114,16 @@ Code sí está declarado en el README y en el one pager, como piden las reglas.
 6. Opcional: generar los audios fijos de los textos nuevos (`npm run audio`, necesita
    `ELEVENLABS_API_KEY`). Hoy esos textos los lee la voz del navegador.
 
+## Cambios del 3 de diciembre en la mañana
+
+- **Portada nueva** (con las guías de impeccable): en el celular, la misma columna; en el
+  computador y la tablet horizontal, dos columnas con una conversación de ejemplo que sale de los
+  precios guardados. Letra Atkinson Hyperlegible Next (para baja visión), íconos SVG en vez de emoji
+  y sombras suaves. Las 17 pruebas de punta a punta y la auditoría axe siguen pasando.
+- **Modelo de negocio** en `docs/modelo-de-negocio.md`: quién paga, la cuenta por persona activa,
+  el punto de equilibrio (unas 12.600 personas), las fases y la regulación.
+- **Voz:** de 3 a 10 conversaciones a la vez en ElevenLabs.
+
 ## Cómo se probó
 
 - 204 pruebas unitarias (`npm test`) y 17 de punta a punta (`npm run test:e2e`, incluida la revisión

@@ -22,6 +22,9 @@ y prevención de fraudes, aprendizaje acompañado). Código abierto, licencia MI
   <img src="docs/entregables/capturas/4-locompro.png" width="200" alt="Pantalla ¿Lo compro? con el total y quién paga">
   <img src="docs/entregables/capturas/5-listo.png" width="200" alt="Listo, quedó comprado, con el número de pedido">
 </p>
+<p align="center">
+  <img src="docs/entregables/capturas/9-computador.png" width="640" alt="La portada en un computador: a la izquierda una conversación de ejemplo, a la derecha el micrófono y los botones">
+</p>
 
 ## Qué es
 
@@ -133,6 +136,23 @@ Además:
 - **En la cadena hay un techo más:** el permiso de demostración paga como máximo $60.000 por compra y
   $150.000 por hora, aunque la familia apruebe más.
 
+## Quién lo paga y cómo escala
+
+**La persona mayor nunca paga.** Pagan las tiendas, con una comisión de afiliado (4 % a 15 % según la
+tienda y la categoría), y sobre todo las instituciones que ya atienden a personas mayores (cajas de
+compensación, municipios), con una licencia por persona activa. Opcional: un plan para la familia.
+
+| | Supuestos y resultado |
+|---|---|
+| Por persona activa al mes | Ingreso $1.990 (comisión $1.000 y licencia $990); costo de voz y servidores $600; margen $1.390 |
+| Punto de equilibrio | Unas 12.600 personas activas: el 0,34 % de las 3.665.028 personas de 60 años o más (Censo 2024) |
+| Para partir | CORFO Semilla Inicia (hasta $15 millones), FONAPI (hasta $10 millones) y un piloto pagado de 300 personas |
+| Costo en la cadena | 0,000005 SOL por pago; 0,003 SOL de depósito por familia, que se devuelve |
+
+Para crecer, el pago real va con la tarjeta de la familia a través de un proveedor regulado: no
+guardamos dinero de nadie (Ley 20.950). La cuenta completa, las fases, la regulación y los riesgos:
+[`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md). Todo son supuestos: hoy no tenemos acuerdos.
+
 ## Pruébelo
 
 En un celular o en un notebook, con Chrome o Safari. No necesita cuenta, tarjeta, billetera ni
@@ -227,7 +247,7 @@ Cada afirmación de este README se puede revisar sin creernos.
 |---|---|
 | Impacto en la comunidad (30%) | [Qué es](#qué-es): usuario, barrera y beneficio. [Cómo se mide el beneficio](#cómo-se-mide-el-beneficio): la hoja de prueba anota tiempo, ayudas, si completó la compra y si eligió la opción más barata |
 | Accesibilidad y usabilidad (25%) | [Accesibilidad](#accesibilidad): una sola cosa por pantalla, sin deslizar, voz y texto; 0 fallas de axe (WCAG 2.2 A y AA) en las 11 pantallas |
-| Viabilidad (20%) | [Estado](#estado-al-3-de-diciembre-de-2026-0330) (qué funciona, qué está simulado, qué falta), [Cómo se cuidan los datos](#cómo-se-cuidan-los-datos), [`docs/blockchain.md`](docs/blockchain.md) (escalabilidad, costos y quién lo financia) y `docs/investigacion-viabilidad.md` (legalidad y costos) |
+| Viabilidad (20%) | [Estado](#estado-al-3-de-diciembre-de-2026-0330) (qué funciona, qué está simulado, qué falta), [Cómo se cuidan los datos](#cómo-se-cuidan-los-datos), [Quién lo paga y cómo escala](#quién-lo-paga-y-cómo-escala), [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md) (costos por persona, punto de equilibrio, fases y regulación), [`docs/blockchain.md`](docs/blockchain.md) y `docs/investigacion-viabilidad.md` (legalidad y costos) |
 | Innovación (15%) | [Las reglas de la familia](#las-reglas-de-la-familia): un agente de voz que compra solo dentro de un permiso que pone la familia, revisado por código y por un programa en la cadena. Frente a lo que existe: App Mayor (Conecta Mayor UC) simplifica el celular; nosotros resolvemos una tarea que hoy las personas mayores les piden a sus hijos, comparar y comprar |
 | Calidad de la presentación (10%) | Este README, el diagrama, `docs/one-pager.md` y `docs/pitch.md` |
 
@@ -403,6 +423,8 @@ E2E_BASE_URL=https://tertulias-hackaton.vercel.app npm run test:e2e
 - [`docs/agente-elevenlabs.md`](docs/agente-elevenlabs.md): configuración de Javiera.
 - [`docs/prompt-javiera-compra-en-familia.md`](docs/prompt-javiera-compra-en-familia.md): las instrucciones de Javiera para la compra en familia.
 - [`docs/proteccion-de-datos.md`](docs/proteccion-de-datos.md): reglas de datos personales.
+- [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md): quién paga, la cuenta por persona, el punto de
+  equilibrio, las fases para llegar a todo el país y la regulación.
 - [`docs/investigacion-viabilidad.md`](docs/investigacion-viabilidad.md): legalidad, pago y costos.
 - [`docs/investigacion-hackatones.md`](docs/investigacion-hackatones.md): hipótesis y datos.
 

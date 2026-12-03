@@ -41,14 +41,15 @@ programar, con las instrucciones y la revisión del equipo.
 
 **6. Viabilidad.** *Datos:* a Rosa no le pedimos ningún dato y su voz no se graba. La cadena es pública y
 no se puede borrar, por eso solo guarda montos, tiendas y un código del producto: da integridad, no
-privacidad; lo personal queda fuera (Ley 21.719). *Escala:* un permiso por familia cuesta una fracción de
-centavo por pago; el catálogo crece con el mismo lector de precios. *Quién paga:* comisión de afiliado de
-las tiendas y un cargo de despacho; cajas de compensación y municipios por persona usuaria; bancos, por la
-prevención de fraudes. La voz cuesta cerca de US$0,08 por minuto; tocar o escribir es gratis.
+privacidad; lo personal queda fuera (Ley 21.719). *Quién paga:* la persona mayor, nunca. Las tiendas, una
+comisión de afiliado (4 % a 15 %); cajas de compensación y municipios, una licencia por persona activa
+(supuesto: $990 al mes). Con la voz a US$0,08 por minuto, cada persona activa deja unos $1.390 al mes: el
+equilibrio está en unas 12.600 personas, el 0,34 % de las de 60 años o más (supuestos). Para partir: CORFO
+Semilla Inicia (hasta $15 millones) y un piloto pagado de 300 personas.
 
 **7. Pendientes.** *Funciona:* voz y texto con Javiera, comparar 5 productos con 14 precios reales, el
 permiso y sus reglas, la compra con un «sí» sin salir de la página, pedir y aprobar permiso en la app y la
 pausa. *Por activar:* el pago en Solana devnet (código y pruebas listos; falta crear el permiso de prueba en
-la red; mientras, la compra queda como pago de prueba sin comprobante, y así se rotula). *De prueba:* el dinero (red de prueba), el pedido a la tienda, el
-despacho (tarifa fija) y el plazo. *Falta:* probar con más personas mayores, dinero real, acuerdos con las
-tiendas y usar dos celulares (hoy el permiso de la app vive en el aparato).
+la red; mientras, la compra se rotula «pago de prueba sin comprobante»). *De prueba:* el dinero, el pedido a
+la tienda, el despacho (tarifa fija) y el plazo. *Falta:* probar con más personas mayores, dinero real,
+acuerdos con las tiendas y usar dos celulares.

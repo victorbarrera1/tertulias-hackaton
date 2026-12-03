@@ -31,6 +31,14 @@ Cambios del 3 de diciembre, 03:30 (nunca salir de la página):
   `proposePurchase`. El prompt ya no tiene la sección «Sin permiso de compras».
 - Javiera no habla de blockchain ni de cripto con la persona.
 
+Cambios del 3 de diciembre, 08:50 (escala):
+
+- **Conversaciones a la vez: de 3 a 10**, el máximo de la cuenta (plan Creator), sin costo extra por
+  minuto. Antes, la cuarta persona quedaba en fila hasta 3 minutos. Ahora la fila dura 45 segundos;
+  si no hay lugar, la app ofrece seguir escribiendo (`VoiceAssistant.tsx`, `retryOrFail`).
+- Se mantienen: 10 minutos como máximo por conversación, 200 conversaciones al día y sin «burst»
+  (que cobra el doble). El aviso previo al corte no está disponible en este plan.
+
 Cambios del 3 de diciembre, 06:15:
 
 - La herramienta `navigateTo` en el panel quedó igual que el código: `screen` solo acepta

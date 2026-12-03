@@ -87,11 +87,11 @@ Lo que hay que decir con honestidad:
 | Permisos | Uno de demostración, compartido | Uno por familia: el programa ya lo permite (`policy_seed`) y la cuenta cuesta un depósito pequeño que se devuelve al cerrarla |
 | Pagos | Solana devnet, dinero de prueba | Solana mainnet con un dólar o peso digital, o la cadena como registro del permiso y el cobro en pesos con Webpay Oneclick |
 | Servidor | Funciones de Vercel sin estado | Igual: cada pago es independiente; la cadena es el registro |
-| Voz | Un agente de ElevenLabs | El mismo agente para todas las familias; el costo crece por minuto de conversación |
+| Voz | Un agente de ElevenLabs, hasta 10 conversaciones a la vez (antes 3) | El mismo agente para todas las familias; el costo crece por minuto de conversación |
 | Familia en otro celular | El permiso vive en el aparato (dos pestañas en la demo) | Guardar el permiso en un servidor con inicio de sesión de la familia |
 
-Costos por compra, aproximados: la comisión de la red Solana es de fracciones de centavo de dólar
-por pago; la voz cuesta cerca de US$0,08 por minuto (ElevenLabs); escribir o tocar no cuesta nada.
+Costos por compra, aproximados: cada pago en Solana cuesta 0,000005 SOL y el permiso de una familia
+pide un depósito de 0,003 SOL que se devuelve al cerrarlo; la voz cuesta cerca de US$0,08 por minuto (ElevenLabs); escribir o tocar no cuesta nada.
 
 ## 4. Quién lo financia
 
@@ -104,7 +104,8 @@ La persona mayor no paga una suscripción. Proponemos tres fuentes, de la más d
 3. **Bancos y aseguradoras:** les interesa prevenir fraudes a personas mayores. Un permiso con
    reglas y un registro verificable baja ese riesgo.
 
-Todo esto es una propuesta para validar, no un contrato.
+Todo esto es una propuesta para validar, no un contrato. La cuenta completa (costos por persona,
+punto de equilibrio, fases y regulación) está en [`modelo-de-negocio.md`](modelo-de-negocio.md).
 
 ## 5. Cómo probarlo y cómo se configuró
 

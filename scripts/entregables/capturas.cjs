@@ -22,4 +22,8 @@ const out = process.argv[2] || 'docs/entregables/capturas';
  // La persona pide permiso: la solicitud llega a la pantalla de la familia, en la misma app.
  await p.getByRole('button', { name: /Pedirle permiso/ }).click(); await shot('8-esperando');
  await p.goto(base + '/?familia', { waitUntil: 'networkidle' }); await shot('7-familia');
+ // La portada en un computador: dos columnas, con la conversación de ejemplo.
+ const wide = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, locale: 'es-CL' });
+ await wide.goto(base + '/?demo', { waitUntil: 'networkidle' }); await wide.evaluate(() => document.fonts.ready);
+ await wide.waitForTimeout(400); await wide.screenshot({ path: `${out}/9-computador.png` });
  await b.close(); })();
