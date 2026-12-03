@@ -5,7 +5,7 @@ import uiTextsJson from './ui-texts.json';
 
 /** Textos fijos que se muestran y se leen en voz alta. */
 export interface UiTexts {
-  home: { hint: string; intro: string; notFound: string; several: string };
+  home: { intro: string; notFound: string; several: string };
   compare: { similar: string; shipping: string; notLive: string };
   store: {
     explain: string; newTab: string; check1: string; check2: string; check3: string; left: string; tip: string;

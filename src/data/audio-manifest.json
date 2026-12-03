@@ -1,5 +1,4 @@
 {
-  "Puede preguntarle: ¿Qué tienen en el catálogo?": "/audio/b4ef13821819d90b.mp3",
   "Escriba el producto que busca. Esta búsqueda se hace en su aparato: no envía nada a Javiera ni a otra empresa.": "/audio/849d6bc66ecb2e29.mp3",
   "No tenemos ese producto en nuestra revisión de precios. Toque el botón para ver qué productos puede comparar.": "/audio/d2c3cd167d8844b4.mp3",
   "Encontramos más de un producto. Elija el que busca.": "/audio/4c085b2d22a44b8e.mp3",
@@ -25,7 +24,9 @@
   "La conversación con Javiera terminó y el micrófono quedó apagado. Puede hablar de nuevo o buscar escribiendo.": "/audio/f5da692d2f1b152b.mp3",
   "Toque Hablar con Javiera y pregúntele qué tienen. Si prefiere no hablar, toque Prefiero escribir y escriba el nombre del producto.": "/audio/0df02477b161b02e.mp3",
   "Aquí ve hasta tres opciones. La primera es la de menor precio. Si dos cuestan lo mismo, hay un empate. Toque el botón Elegir de la opción que prefiera.": "/audio/31b9c592ed3e0708.mp3",
-  "Aquí ve el resumen de costos. Si está de acuerdo, toque Ir a la tienda. La tienda se abre en otra pestaña, y usted paga allá.": "/audio/d0e78a5629b56b93.mp3",
+  "Aquí ve el resumen de costos. Si quiere ayuda para pagar, toque Guíeme para comprar. Si no, toque Ir a la tienda. Usted paga allá.": "/audio/6620136c090de5f4.mp3",
+  "Esta guía le da un paso a la vez para comprar en la tienda. Abra la tienda, haga el paso y vuelva a esta pestaña. Usted nos cuenta dónde va.": "/audio/3449707326af7f47.mp3",
+  "Esta es una tienda de prueba. Sirve para ensayar una compra completa. No se cobra dinero y no se pide ningún dato.": "/audio/f471fcb29328bf63.mp3",
   "Aquí se explica qué datos usa esta página. Abajo está el botón para borrar lo que guardó este aparato.": "/audio/3338f3f4d902c62a.mp3",
   "Esta hoja es para el equipo. Sirve para anotar cuánto se demora cada persona y cuántas veces pide ayuda.": "/audio/a8dc2e5b2cd18589.mp3",
   "Esta página usa inteligencia artificial: la voz de Javiera y sus respuestas las genera un programa. Los precios no se inventan: vienen de una revisión guardada de las tiendas.": "/audio/ef36ed5485ab3535.mp3"

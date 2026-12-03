@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { durationText, nextAttemptNumber, nextPersonNumber, summaryText, totalHelp } from '../lib/attempts.ts';
+import { purchaseSummary, type PurchaseRecord } from '../lib/guide.ts';
 import type { AgeRange, Attempt, AttemptMode } from '../types.ts';
 import { ViewTitle } from './ViewTitle.tsx';
 
@@ -14,6 +15,8 @@ export interface TestStart {
 
 interface TestSheetProps {
   attempts: Attempt[];
+  /** Compras guiadas anotadas en este aparato. */
+  purchases: PurchaseRecord[];
   onStart: (start: TestStart) => void;
   onClear: () => void;
   onBack: () => void;
@@ -23,7 +26,7 @@ interface TestSheetProps {
  * Hoja de prueba, para el equipo. Anota por cada intento: tiempo, ayudas y si terminó.
  * Sin nombres: solo un rango de edad. Antes de empezar se pide el consentimiento.
  */
-export function TestSheet({ attempts, onStart, onClear, onBack }: TestSheetProps) {
+export function TestSheet({ attempts, purchases, onStart, onClear, onBack }: TestSheetProps) {
   const lastPerson = attempts.length > 0 ? attempts[attempts.length - 1].person : null;
   const lastRange = attempts.length > 0 ? attempts[attempts.length - 1].ageRange : null;
   const [agreed, setAgreed] = useState(false);
@@ -172,6 +175,17 @@ export function TestSheet({ attempts, onStart, onClear, onBack }: TestSheetProps
             </table>
           </div>
         )}
+      </section>
+
+      <section aria-labelledby="t-compras" className="section">
+        <h2 id="t-compras">Compras guiadas</h2>
+        {purchaseSummary(purchases).map((line) => (
+          <p key={line}>{line}</p>
+        ))}
+        <p className="soft">
+          Son tres medidas distintas: salir por el enlace, lo que la persona informa y la confirmación de la tienda. La
+          tercera solo existe en la tienda de prueba.
+        </p>
       </section>
 
       <div className="btn-stack">

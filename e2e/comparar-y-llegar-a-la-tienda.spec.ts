@@ -22,17 +22,28 @@ async function write(page: Page, text: string) {
   await page.getByRole('button', { name: 'Buscar' }).click()
 }
 
+test('la portada cabe entera en la primera vista, en vertical y en horizontal', async ({ page }) => {
+  for (const size of [{ width: 320, height: 568 }, { width: 360, height: 740 }, { width: 640, height: 320 }, { width: 844, height: 390 }]) {
+    await page.setViewportSize(size)
+    await page.goto('/')
+    const label = `${size.width} × ${size.height}`
+    await expect(page.getByRole('heading', { level: 1, name: 'Dónde Conviene' }), label).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: 'Hablar con Javiera' }), label).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: 'Prefiero escribir' }), label).toBeInViewport({ ratio: 1 })
+    await noSideScroll(page)
+    // La página se puede desplazar: no se bloquea el documento.
+    const overflow = await page.evaluate(() => [getComputedStyle(document.documentElement).overflowY, getComputedStyle(document.body).overflowY])
+    expect(overflow, label).not.toContain('hidden')
+  }
+})
+
 test('la portada tiene un solo botón grande y los productos aparecen al pedirlos', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Dónde Conviene' })).toBeFocused()
-  await expect(page.getByRole('button', { name: 'Hablar con Javiera' })).toBeInViewport()
-  await expect(page.getByText('¿Qué tienen en el catálogo?')).toBeVisible()
-  await expect(page.getByText('El micrófono está apagado')).toBeVisible()
+  await expect(page.locator('main').getByRole('button')).toHaveCount(2)
   await expect(page.getByRole('button', { name: /Hervidor/ })).toHaveCount(0)
-  await expect(page.getByRole('button', { name: /Escuchar/ })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Hoja de prueba/ })).toHaveCount(0)
-  await noSideScroll(page)
 
   // Con Tab se llega al botón de voz y después a «Prefiero escribir».
   await page.keyboard.press('Tab')
@@ -181,4 +192,87 @@ test('la hoja de prueba cuenta el empate como menor precio y no anota nombres', 
   const saved = await page.evaluate(() => window.localStorage.getItem('comparador-voz:v1') ?? '')
   expect(saved).toContain('"choseCheapest":true')
   expect(saved).not.toMatch(/nombre|rut|correo/i)
+})
+
+test('la guía acompaña después del enlace, se retoma al volver y anota solo lo que la persona informa', async ({ page, context }) => {
+  await page.goto('/')
+  await write(page, 'hervidor')
+  await page.getByRole('button', { name: /Elegir esta opción/ }).first().click()
+  await page.getByRole('button', { name: 'Guíeme para comprar' }).click()
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Guía para comprar' })).toBeFocused()
+  await expect(page.getByText('revise que sea el modelo que eligió')).toBeVisible()
+  await expect(page.getByText('Para volver aquí, busque la pestaña que dice Dónde Conviene')).toBeVisible()
+
+  const [storeTab] = await Promise.all([context.waitForEvent('page'), page.getByRole('link', { name: /Abrir la tienda/ }).click()])
+  await storeTab.close()
+  await expect(page.getByRole('heading', { name: '¿En qué parte quedó?' })).toBeVisible()
+
+  // Al recargar, la página retoma la guía donde quedó.
+  await page.reload()
+  await expect(page.getByRole('heading', { name: '¿En qué parte quedó?' })).toBeVisible()
+
+  await page.getByRole('button', { name: 'En el despacho' }).click()
+  await expect(page.getByText('Retiro en tienda: usted lo va a buscar')).toBeVisible()
+  await page.getByRole('button', { name: 'Listo, ¿qué sigue?' }).click()
+  await expect(page.getByText('Los datos de pago se escriben únicamente en la página oficial')).toBeVisible()
+  await expect(page.getByText('El micrófono está apagado mientras usted paga')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Hablar con Javiera' })).toHaveCount(0)
+
+  await page.getByRole('button', { name: 'Ya pasé por el pago' }).click()
+  await page.getByRole('button', { name: 'Quedó pendiente' }).click()
+  await expect(page.getByText('No pague de nuevo todavía')).toBeVisible()
+
+  const saved = JSON.parse(await page.evaluate(() => window.localStorage.getItem('comparador-voz:v1') ?? '{}'))
+  expect(saved.purchases).toEqual([
+    expect.objectContaining({ test: false, clickedOut: true, declared: 'pendiente', confirmedByStore: null }),
+  ])
+  expect(JSON.stringify(saved)).not.toMatch(/tarjeta|clave|rut/i)
+})
+
+test('en la tienda de prueba se ensaya un pago rechazado, uno pendiente y uno aprobado, sin dinero real', async ({ page }) => {
+  await page.goto('/')
+  await write(page, 'tostador hasta 20 lucas')
+  await page.getByRole('button', { name: /Elegir esta opción/ }).first().click()
+  await page.getByRole('button', { name: 'Guíeme para comprar' }).click()
+  await page.getByRole('button', { name: 'Practicar primero en la tienda de prueba' }).click()
+
+  await expect(page.getByText('Tienda de prueba del equipo.')).toBeVisible()
+  await expect(page.locator('input[type="text"], input[type="tel"], input[type="number"], input[type="password"]')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Agregar al carro' }).click()
+  await page.getByRole('button', { name: 'Continuar con la compra' }).click()
+  // Con despacho, el total pasa del presupuesto que dijo la persona.
+  await expect(page.getByText(/El total pasa de los \$20\.000 que usted dijo/)).toBeVisible()
+  await page.getByRole('radio', { name: /Retiro en tienda/ }).check()
+  await expect(page.getByText(/El total pasa de los/)).toHaveCount(0)
+  await page.getByRole('button', { name: 'Ir al pago' }).click()
+  await expect(page.getByText('El micrófono está apagado mientras usted paga')).toBeVisible()
+
+  await page.getByRole('button', { name: 'Probar un pago rechazado' }).click()
+  await expect(page.getByRole('heading', { name: /Pago de prueba rechazado/ })).toBeFocused()
+  await page.getByRole('button', { name: 'Intentar el pago de nuevo' }).click()
+  await page.getByRole('button', { name: 'Probar un pago que queda pendiente' }).click()
+  await expect(page.getByText('no pague de nuevo todavía')).toBeVisible()
+  await page.getByRole('button', { name: 'Intentar el pago de nuevo' }).click()
+  await page.getByRole('button', { name: 'Confirmar el pago de prueba' }).click()
+  await expect(page.getByText('Pedido confirmado por la tienda de prueba')).toBeVisible()
+
+  const saved = JSON.parse(await page.evaluate(() => window.localStorage.getItem('comparador-voz:v1') ?? '{}'))
+  expect(saved.purchases.map((item: { confirmedByStore: boolean }) => item.confirmedByStore)).toEqual([false, false, true])
+  expect(saved.purchases.every((item: { test: boolean }) => item.test)).toBe(true)
+})
+
+test('se puede dejar la compra de prueba antes de autorizar el pago', async ({ page }) => {
+  await page.goto('/')
+  await write(page, 'hervidor')
+  await page.getByRole('button', { name: /Elegir esta opción/ }).first().click()
+  await page.getByRole('button', { name: 'Guíeme para comprar' }).click()
+  await page.getByRole('button', { name: 'Practicar primero en la tienda de prueba' }).click()
+  await page.getByRole('button', { name: 'Agregar al carro' }).click()
+  await page.getByRole('button', { name: 'Continuar con la compra' }).click()
+  await page.getByRole('button', { name: 'Ir al pago' }).click()
+  await page.getByRole('button', { name: 'Dejar la compra: no se cobra nada' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Guía para comprar' })).toBeVisible()
+  const saved = JSON.parse(await page.evaluate(() => window.localStorage.getItem('comparador-voz:v1') ?? '{}'))
+  expect(saved.purchases).toEqual([])
 })

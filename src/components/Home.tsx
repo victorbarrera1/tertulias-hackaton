@@ -18,6 +18,10 @@ interface HomeProps {
   writing: boolean;
   /** Hay una conversación con Javiera abierta: el botón grande no se repite. */
   voiceActive: boolean;
+  /** El navegador no dio el micrófono: se avisa y se sigue por escrito. */
+  micBlocked: boolean;
+  /** Cambia cuando el buscador debe recibir el foco. */
+  focusSearch: number;
   onTalk: () => void;
   onWrite: () => void;
   onSearch: (query: string) => void;
@@ -37,6 +41,8 @@ export function Home({
   showCatalog,
   writing,
   voiceActive,
+  micBlocked,
+  focusSearch,
   onTalk,
   onWrite,
   onSearch,
@@ -47,11 +53,13 @@ export function Home({
   const inputRef = useRef<HTMLInputElement>(null);
   const wasWriting = useRef(writing);
 
-  // Al tocar «Prefiero escribir», el buscador se abre y recibe el foco.
+  // Al tocar «Prefiero escribir», o si el micrófono no se pudo usar, el buscador se abre y recibe el foco.
+  const lastFocus = useRef(focusSearch);
   useEffect(() => {
-    if (writing && !wasWriting.current) inputRef.current?.focus();
+    if (writing && (!wasWriting.current || lastFocus.current !== focusSearch)) inputRef.current?.focus();
     wasWriting.current = writing;
-  }, [writing]);
+    lastFocus.current = focusSearch;
+  }, [writing, focusSearch]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -71,8 +79,6 @@ export function Home({
             <span aria-hidden="true">🎙</span>
             Hablar con Javiera
           </button>
-          <p className="cover__hint">{uiTexts.home.hint}</p>
-          <p className="soft cover__mic">El micrófono está apagado. Antes de encenderlo, le explicamos qué pasa con su voz.</p>
         </div>
       )}
 
@@ -85,6 +91,7 @@ export function Home({
       {writing && (
         <section aria-labelledby="escribir-titulo" className="stack">
           <h2 id="escribir-titulo">Buscar escribiendo</h2>
+          {micBlocked && <p className="notice">{uiTexts.voice.micBlocked}</p>}
           <p>{uiTexts.home.intro}</p>
           <form className="search" onSubmit={submit} role="search">
             <div className="field">
@@ -147,9 +154,11 @@ export function Home({
         </section>
       )}
 
-      <p className="soft">
-        Precios de {storeNames()}, revisados el {formatDay(capturedAt)}. No son precios en vivo.
-      </p>
+      {writing && (
+        <p className="soft">
+          Precios de {storeNames()}, revisados el {formatDay(capturedAt)}. No son precios en vivo.
+        </p>
+      )}
     </>
   );
 }

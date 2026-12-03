@@ -86,7 +86,7 @@ describe('textos fijos (src/data/ui-texts.json)', () => {
   });
 
   it('tiene ayuda para cada pantalla', () => {
-    expect(Object.keys(uiTexts.help).sort()).toEqual(['comparacion', 'inicio', 'privacidad', 'prueba', 'tienda']);
+    expect(Object.keys(uiTexts.help).sort()).toEqual(['comparacion', 'guia', 'inicio', 'privacidad', 'prueba', 'tienda', 'tienda-prueba']);
   });
 });
 
@@ -147,7 +147,7 @@ describe('hoja de prueba', () => {
 
 describe('guardado en el aparato', () => {
   it('parte con todo apagado', () => {
-    expect(defaultState()).toEqual({ voiceAuto: false, attempts: [] });
+    expect(defaultState()).toEqual({ voiceAuto: false, attempts: [], guide: null, purchases: [] });
   });
 
   it('ignora datos dañados o con forma desconocida', () => {

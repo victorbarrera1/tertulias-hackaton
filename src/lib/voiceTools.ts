@@ -21,6 +21,8 @@ export type ToolEffect =
   | { kind: 'none' }
   | { kind: 'product'; productId: string }
   | { kind: 'offer'; productId: string; offerId: string }
+  | { kind: 'guide'; productId: string; offerId: string }
+  | { kind: 'practice'; productId: string; offerId: string }
   | { kind: 'screen'; screen: Screen };
 
 export interface ToolOutcome {
@@ -30,7 +32,7 @@ export interface ToolOutcome {
 }
 
 const NO_EFFECT: ToolEffect = { kind: 'none' };
-const SCREENS: Screen[] = ['inicio', 'comparacion', 'privacidad', 'tienda'];
+const SCREENS: Screen[] = ['inicio', 'comparacion', 'privacidad', 'tienda', 'guia', 'tienda-prueba'];
 const SHIPPING_UNKNOWN = 'No se conoce. Lo calcula la tienda según la comuna y se suma al final.';
 
 function reply(data: unknown, effect: ToolEffect = NO_EFFECT): ToolOutcome {
@@ -163,6 +165,7 @@ export function getCostSummaryTool(catalog: Catalog, params: Record<string, unkn
       resumenParaLeer: spokenName(spokenSummary(summary)),
       consejo: TIP,
       nota: 'La persona paga en la tienda. Usted no paga ni abre la tienda.',
+      siguiente: 'Pregunte si quiere que la guíe para comprar. Si dice que sí, use navigateTo con screen "guia" y este mismo offerId.',
     },
     { kind: 'offer', productId: match.product.id, offerId: match.offer.id },
   );
@@ -172,6 +175,20 @@ export function navigateToTool(catalog: Catalog, params: Record<string, unknown>
   const screen = text(params.screen) as Screen;
   if (!SCREENS.includes(screen)) {
     return reply({ error: 'Pantalla desconocida.', pantallas: SCREENS });
+  }
+  if (screen === 'guia' || screen === 'tienda-prueba') {
+    const match = findByOffer(catalog, text(params.offerId));
+    if (!match) return reply({ error: `Para la pantalla «${screen}» falta un offerId válido.` });
+    return reply(
+      {
+        ok: true,
+        mensaje:
+          screen === 'guia'
+            ? 'En pantalla está la guía para comprar, con un paso a la vez. Usted no ve la tienda: pregunte dónde va la persona.'
+            : 'En pantalla está la tienda de prueba del equipo. No es una tienda real y no se cobra dinero.',
+      },
+      { kind: screen === 'guia' ? 'guide' : 'practice', productId: match.product.id, offerId: match.offer.id },
+    );
   }
   if (screen === 'tienda') {
     const match = findByOffer(catalog, text(params.offerId));

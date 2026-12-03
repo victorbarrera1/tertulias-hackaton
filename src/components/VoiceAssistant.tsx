@@ -30,6 +30,10 @@ export interface VoiceAssistantProps {
   textOnly: boolean;
   /** La página muestra lo mismo que dice la asistente. */
   onEffect: (effect: ToolEffect) => void;
+  /** Lo que hay en pantalla, para que la asistente lo sepa. Sin datos personales. */
+  context: string;
+  /** El navegador no dio el micrófono: se sigue por escrito, sin Javiera. */
+  onMicBlocked: () => void;
   /** La voz falló y la persona prefiere buscar escribiendo, sin Javiera. */
   onSearchLocal: () => void;
   onClose: () => void;
@@ -64,8 +68,8 @@ async function askPermission(mode: Transport): Promise<Permission> {
   throw new Error('permiso sin datos');
 }
 
-function Panel({ catalog, textOnly, onEffect, onSearchLocal, onClose }: VoiceAssistantProps) {
-  const { startSession, endSession, sendUserMessage } = useConversationControls();
+function Panel({ catalog, textOnly, onEffect, context, onMicBlocked, onSearchLocal, onClose }: VoiceAssistantProps) {
+  const { startSession, endSession, sendUserMessage, sendContextualUpdate } = useConversationControls();
   const { status } = useConversationStatus();
   const { isSpeaking } = useConversationMode();
   const { isMuted, setMuted } = useConversationInput();
@@ -166,8 +170,8 @@ function Panel({ catalog, textOnly, onEffect, onSearchLocal, onClose }: VoiceAss
         for (const track of stream.getTracks()) track.stop();
         if (!alive.current) return;
       } catch {
-        setMicBlocked(true);
-        setFailed(true);
+        // Sin permiso para el micrófono: la persona sigue por escrito y puede volver a intentarlo después.
+        if (alive.current) onMicBlocked();
         return;
       }
     }
@@ -199,6 +203,11 @@ function Panel({ catalog, textOnly, onEffect, onSearchLocal, onClose }: VoiceAss
 
   const connected = status === 'connected';
   const connecting = status === 'connecting' && !failed;
+
+  // La asistente sabe qué pantalla ve la persona. Así puede dar una instrucción a la vez.
+  useEffect(() => {
+    if (connected && context !== '') sendContextualUpdate(context);
+  }, [connected, context, sendContextualUpdate]);
 
   let state = 'Micrófono apagado.';
   let icon = '🔇';

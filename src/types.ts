@@ -1,4 +1,4 @@
-export type Screen = 'inicio' | 'comparacion' | 'tienda' | 'privacidad' | 'prueba';
+export type Screen = 'inicio' | 'comparacion' | 'tienda' | 'guia' | 'tienda-prueba' | 'privacidad' | 'prueba';
 
 /** Tienda conocida. Solo se enlaza a tiendas de esta lista. */
 export interface StoreInfo {

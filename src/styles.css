@@ -1567,12 +1567,26 @@ html {
   gap: var(--gap);
 }
 
-/* Portada: un solo botón grande y un enlace para escribir. */
+/* Portada: título, un botón grande y un enlace. Todo cabe en la primera vista, en vertical y
+   en horizontal. Usa la altura visible y respeta las áreas seguras. Con zoom o letra grande la
+   página se puede desplazar: no se fija overflow en el documento. */
+.page--cover {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  padding-left: max(0.8rem, env(safe-area-inset-left));
+  padding-right: max(0.8rem, env(safe-area-inset-right));
+  text-align: center;
+}
+
 .cover {
   display: grid;
   gap: var(--gap);
   justify-items: center;
-  text-align: center;
 }
 
 .btn--huge {
@@ -1580,13 +1594,16 @@ html {
   font-size: 1.5rem;
 }
 
-.cover__hint {
-  margin: 0;
-  font-size: 1.15rem;
-}
+/* Teléfono en horizontal: el botón baja de alto para que el enlace siga a la vista.
+   Ojo: en una media query, 1rem son 16 px. */
+@media (max-height: 26rem) {
+  .btn--huge {
+    min-height: 4rem;
+  }
 
-.cover__mic {
-  margin: 0;
+  .page--cover h1 {
+    margin-bottom: 0.2rem;
+  }
 }
 
 /* Enlace secundario con alto de botón: se alcanza con el dedo y con el teclado. */

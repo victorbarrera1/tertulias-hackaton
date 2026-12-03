@@ -14,6 +14,8 @@ interface GoToStoreProps {
   onLeave: () => void;
   /** La persona tocó «Enviar este resumen»: también sale de la página. */
   onShare: () => void;
+  /** La persona pidió la guía para comprar. */
+  onGuide: () => void;
   onBack: () => void;
   onHome: () => void;
 }
@@ -22,7 +24,7 @@ interface GoToStoreProps {
  * «Ir a la tienda»: resumen de costos, la dirección real de la tienda y el botón que la abre.
  * La persona decide y paga ella, en la tienda. Esta página no cobra ni pide datos.
  */
-export function GoToStore({ product, offer, onLeave, onShare, onBack, onHome }: GoToStoreProps) {
+export function GoToStore({ product, offer, onLeave, onShare, onGuide, onBack, onHome }: GoToStoreProps) {
   const [left, setLeft] = useState(false);
   const summary = costSummary(product, offer);
   const safeUrl = isStoreUrl(offer.url, offer.domain);
@@ -86,6 +88,16 @@ export function GoToStore({ product, offer, onLeave, onShare, onBack, onHome }: 
           <p className="notice">No tenemos un enlace confiable para esta tienda. Elija otra opción.</p>
         )}
       </section>
+
+      {safeUrl && (
+        <section className="card stack" aria-labelledby="guia-titulo">
+          <h2 id="guia-titulo">¿Quiere ayuda para pagar?</h2>
+          <p>Si nunca ha pagado por internet, le explicamos cada paso: el carro, el despacho y el pago.</p>
+          <button type="button" className="btn btn--secondary btn--wide btn--big" onClick={onGuide}>
+            Guíeme para comprar
+          </button>
+        </section>
+      )}
 
       <div aria-live="polite">
         {left && (

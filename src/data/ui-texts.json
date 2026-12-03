@@ -1,6 +1,5 @@
 {
   "home": {
-    "hint": "Puede preguntarle: ¿Qué tienen en el catálogo?",
     "intro": "Escriba el producto que busca. Esta búsqueda se hace en su aparato: no envía nada a Javiera ni a otra empresa.",
     "notFound": "No tenemos ese producto en nuestra revisión de precios. Toque el botón para ver qué productos puede comparar.",
     "several": "Encontramos más de un producto. Elija el que busca."
@@ -36,7 +35,9 @@
   "help": {
     "inicio": "Toque Hablar con Javiera y pregúntele qué tienen. Si prefiere no hablar, toque Prefiero escribir y escriba el nombre del producto.",
     "comparacion": "Aquí ve hasta tres opciones. La primera es la de menor precio. Si dos cuestan lo mismo, hay un empate. Toque el botón Elegir de la opción que prefiera.",
-    "tienda": "Aquí ve el resumen de costos. Si está de acuerdo, toque Ir a la tienda. La tienda se abre en otra pestaña, y usted paga allá.",
+    "tienda": "Aquí ve el resumen de costos. Si quiere ayuda para pagar, toque Guíeme para comprar. Si no, toque Ir a la tienda. Usted paga allá.",
+    "guia": "Esta guía le da un paso a la vez para comprar en la tienda. Abra la tienda, haga el paso y vuelva a esta pestaña. Usted nos cuenta dónde va.",
+    "tienda-prueba": "Esta es una tienda de prueba. Sirve para ensayar una compra completa. No se cobra dinero y no se pide ningún dato.",
     "privacidad": "Aquí se explica qué datos usa esta página. Abajo está el botón para borrar lo que guardó este aparato.",
     "prueba": "Esta hoja es para el equipo. Sirve para anotar cuánto se demora cada persona y cuántas veces pide ayuda."
   },
