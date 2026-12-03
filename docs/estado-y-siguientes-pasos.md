@@ -86,9 +86,11 @@ Code sí está declarado en el README y en el one pager, como piden las reglas.
    `node scripts/entregables/capturas.cjs` (capturas nuevas del sitio publicado),
    `python3 scripts/entregables/pagina-1.py` y `node scripts/entregables/pdf.mjs`. En la nube,
    anteponga `CHROMIUM=/opt/pw-browsers/chromium` a los comandos de Node.
-5. **Actualizar `docs/pitch.md` y `docs/demo.md`** al flujo nuevo, y armar la presentación de 5
-   minutos (problema, solución, demo, impacto, cierre). Plan B de la demo: `/?demo` y escribir en
-   vez de hablar, o el botón «Sí, comprar».
+5. **Pitch:** el guion está en `docs/pitch.md` y la guía de la demo en `docs/demo.md` (al día con
+   Nieto App). La presentación de 13 diapositivas, con notas del orador, está en Claude:
+   <https://claude.ai/artifact/3Zn5MxGxzBMQFSsL8UbYoX> (privada: compartirla desde su menú Share con
+   el equipo; se descarga como PowerPoint o PDF). Falta poner el resultado de la prueba con personas
+   mayores en la diapositiva 10 y ensayar con cronómetro.
 6. Opcional: generar los audios fijos de los textos nuevos (`npm run audio`, necesita
    `ELEVENLABS_API_KEY`). Hoy esos textos los lee la voz del navegador.
 
