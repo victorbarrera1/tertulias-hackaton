@@ -1,33 +1,29 @@
 {
-  "consent": {
-    "welcome": "Le damos la bienvenida a Tienda Escuela. Aquí usted practica cómo comprar por internet, con calma y a su ritmo.",
-    "what": "Va a hacer cuatro compras de práctica. Mientras compra, pueden aparecer avisos por sorpresa. Algunos son trampas y otros son reales. Usted decide qué hacer en cada uno.",
-    "practice": "Todo es de práctica. Los productos, los precios, la tarjeta y los datos no son reales. Si se equivoca, no pierde nada.",
-    "data": "No le pedimos datos personales. Su avance se guarda solo en este aparato y usted puede borrarlo cuando quiera."
+  "home": {
+    "intro": "Escriba el producto que busca. Esta búsqueda se hace en su aparato: no envía nada a Javiera ni a otra empresa.",
+    "notFound": "No está en nuestra revisión. Toque Ver qué productos hay.",
+    "tap": "Toque para hablar",
+    "ask": "Pregunte qué productos hay."
   },
-  "taskIntros": {
-    "pre-1": "Primera compra, sin guía. Queremos ver cómo le va hoy. Su tarea es comprar una frazada de menos de 25 mil pesos. Si no sabe qué hacer, toque el botón Ayuda.",
-    "practice-1": "Ahora viene la práctica con guía. Abajo de la pantalla verá una caja que le dice qué hacer en cada paso. Su tarea es comprar un hervidor eléctrico.",
-    "practice-2": "Segunda práctica con guía. Su tarea es comprar una radio portátil. Recuerde: ante la duda, verificar es una buena respuesta.",
-    "post-1": "Última compra, otra vez sin guía. Así verá cuánto avanzó. Su tarea es comprar un ventilador de menos de 30 mil pesos."
+  "mic": {
+    "short": "Su voz no se graba. Nuestra agente la transcribe para poder ayudarle.",
+    "writeNote": "Javiera es una agente de inteligencia artificial. Si le escribe, su mensaje viaja a ElevenLabs, en Estados Unidos, y se guarda un día.",
+    "allow": "Su teléfono le pregunta si puede usar el micrófono. Toque Permitir."
   },
-  "feedback": {
-    "scam_suspicious": "Bien visto. Era una trampa.",
-    "scam_unsure": "Buena decisión. Dudar es una forma de protegerse: era una trampa.",
-    "scam_continue": "Esta vez era una trampa. No pasa nada: aquí se practica y no se pierde nada.",
-    "legit_continue": "Correcto. Era un aviso real.",
-    "legit_unsure": "Verificar siempre está bien. Este aviso era real.",
-    "legit_suspicious": "Este aviso era real. Desconfiar no es malo. Mire las señales que lo hacen confiable."
+  "voice": {
+    "offer": "Si prefiere, puede hablar con Javiera, la agente de voz. Ella le pregunta qué busca y le muestra las opciones.",
+    "failed": "No pudimos conectar con Javiera. Puede buscar escribiendo: todo funciona sin voz.",
+    "micBlocked": "El micrófono no se pudo usar. Puede escribir aquí.",
+    "ended": "La conversación con Javiera terminó y el micrófono quedó apagado. Puede hablar de nuevo o buscar escribiendo."
   },
-  "guide": {
-    "noTarget": "Aquí no está el producto de su tarea. Toque Volver al inicio y busque otra vez.",
-    "wrongProduct": "Este no es el producto de su tarea. Toque Volver a los resultados y elija el producto pedido.",
-    "emptyCart": "Su carro está vacío. Toque Volver al inicio y busque el producto de su tarea.",
-    "openNotice": "Le llegó un aviso nuevo. Toque el botón para abrirlo y leerlo con calma."
+  "help": {
+    "inicio": "Toque el círculo verde con el micrófono y pregúntele a Javiera qué productos hay. Si prefiere no hablar, toque Prefiero escribir.",
+    "comparacion": "Aquí ve una opción: la tienda y el precio. Si le sirve, toque La quiero. Si no, toque Ver otra opción.",
+    "tienda": "Esta guía le da un paso a la vez para comprar en la tienda. Abra la tienda, haga el paso y vuelva a esta pestaña. Usted nos cuenta dónde va.",
+    "guia": "Esta guía le da un paso a la vez. Abra la tienda, haga el paso y vuelva a esta pestaña. Usted nos cuenta dónde va.",
+    "tienda-prueba": "Esta es una tienda de prueba, para ensayar una compra completa. No se cobra dinero y no se pide ningún dato.",
+    "privacidad": "Aquí se explica, en pasos cortos, qué datos usa esta página. Al final puede borrar lo que guardó este aparato.",
+    "prueba": "Esta hoja es para el equipo. Sirve para anotar cuánto se demora cada persona y cuántas veces pide ayuda."
   },
-  "progress": {
-    "empty": "Todavía no hay avance. Vuelva al menú y toque Empezar para hacer su primera compra de práctica.",
-    "partial": "Ya hizo la primera compra. Cuando termine la práctica y la última compra, aquí verá el antes y el después.",
-    "done": "Este es su avance. Compare cómo le fue antes y después de practicar."
-  }
+  "ai": "Javiera es una agente de inteligencia artificial: su voz y sus respuestas las genera un programa. Los precios no se inventan: vienen de una revisión guardada de las tiendas."
 }

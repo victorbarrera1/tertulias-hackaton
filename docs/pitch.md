@@ -1,87 +1,75 @@
 # Guion del pitch: 5 minutos
 
-Hackathon Tertulias 2026, «Aprender sin barreras». Eje 01: personas mayores.
+Hackathon Tertulias 2026, «Aprender sin barreras». Eje 01: personas mayores. Equipo «hola mundo».
 
-**Regla del guion:** decir solo lo que es verdad hoy. Lo que no está hecho se dice que no está
-hecho. Las cifras se leen tal como están en `docs/fuentes.md`.
+**Regla del guion:** decir solo lo que es verdad hoy. Lo que no está hecho se dice que no está hecho.
+Las cifras se leen tal como están en `docs/investigacion-hackatones.md`.
 
 ---
 
 ## 0:00 a 0:45 · El problema
 
-> «Rosa tiene 71 años y tiene celular. Cuando necesita una frazada, se la pide a su nieta. No es
-> porque no pueda. Es porque tiene miedo: miedo de apretar donde no es y miedo de que la estafen.
+> «Rosa tiene 71 años. Tiene celular, usa WhatsApp y ve videos. Pero cuando necesita un hervidor, le
+> pide a su nieta que se lo compre por internet.
 >
-> Ese miedo tiene base. En 2020, los reclamos por fraudes en compras por internet ante el SERNAC
-> subieron 246%: de 355 a 1.230 casos. Y el mismo SERNAC advierte que las tiendas falsas copian el
-> diseño de las reales y usan direcciones parecidas.
+> No es la conexión: el 88% de los hogares con personas mayores tiene internet. Es comprar. En Chile,
+> 8 de cada 10 jóvenes que usan internet compran en línea. Entre las personas de 60 años o más, solo
+> 4 de cada 10. Son cifras de la SUBTEL, de 2025.
 >
-> La barrera no es el celular. La barrera es que nadie le dio a Rosa un lugar para equivocarse sin
-> perder nada.»
-
-*Fuente de la cifra: Gobierno de Chile, campaña «No hagas click» (noviembre de 2020). Decir el año.*
+> Comparar precios significa abrir varias tiendas, usar filtros y entender carros de compra. Rosa no
+> necesita que compren por ella. Necesita poder hacerlo sola.»
 
 ## 0:45 a 1:30 · La solución
 
-> «Hicimos Tienda Escuela. Es una tienda en línea de práctica. Nada es real: ni los productos, ni
-> la tarjeta, ni los datos.
+> «Hicimos Dónde Conviene. Rosa dice lo que busca, con sus palabras. Javiera, una asistente con voz
+> chilena, le muestra como máximo 3 opciones en tiendas que ella conoce, la más barata primero, y le
+> explica en una frase por qué conviene. Después la acompaña hasta la página de la tienda.
 >
-> Rosa compra de verdad, paso a paso, con un guía que le dice dónde tocar y se lo lee en voz alta.
-> Y mientras compra, le aparecen por sorpresa las estafas que circulan en Chile: la oferta
-> demasiado buena, el correo del paquete retenido, el falso ejecutivo que pide la clave. También le
-> aparecen avisos reales, para que no aprenda a desconfiar de todo.
->
-> La app no decide por Rosa. La entrena para que decida ella. Y nunca le dice "esto es seguro".»
+> Javiera sugiere. Rosa decide y Rosa paga, en la tienda. Nosotros nunca cobramos, nunca vemos una
+> tarjeta y no le pedimos ningún dato.»
 
 ## 1:30 a 3:30 · Demo en vivo
 
 Seguir `docs/demo.md`. Mientras se toca, decir:
 
-1. **Menú.** «Rosa ya hizo su primera compra sola y una práctica. Ahora sigue.»
-2. **El guía.** «Abajo está el guía. Arriba, la barra de dirección: aquí se aprende a mirarla.»
-3. **Primer momento (el chat que pide la clave).** «Rosa tiene tres respuestas: seguir, esto es
-   sospechoso, o no estoy seguro. Dudar también cuenta como una buena respuesta.»
-4. **La explicación.** «Las señales quedan subrayadas y con un número. No depende del color. Y
-   tiene un botón para preguntarle a alguien de confianza por WhatsApp.»
-5. **Segundo momento (el correo del arancel), respondiendo mal a propósito.** «Si se equivoca, no
-   pierde nada y no la retamos. Le mostramos por qué.»
-6. **Mi avance.** Leer en voz alta las dos frases de «Antes» y «Ahora».
+1. **Inicio.** «Un solo botón grande: Hablar con Javiera. Y un enlace para quien prefiere escribir.»
+2. **Consentimiento.** «El micrófono parte apagado. Antes de encenderlo, la página explica qué pasa
+   con la voz, y decir que no es igual de fácil que decir que sí.»
+3. **Hablar.** Preguntar: «¿Qué tienen?». Después: «Un tostador. Tengo veinte lucas».
+   «Fíjense: hay un empate, y Javiera no dice que alcanza, porque falta el despacho.» «Lo que dice Javiera también queda escrito.
+   Y el estado del micrófono se ve siempre, con palabras.»
+4. **Comparación.** «Tres opciones como máximo. Arriba, la frase que enseña: por qué conviene la
+   primera. Los precios son reales, de una revisión guardada, con la fecha y la hora.»
+5. **Guía para comprar.** «Rosa nunca ha pagado por internet. La guía le da un paso a la vez y se
+   retoma al volver de la tienda. En el pago, el micrófono se apaga: los datos se escriben solo en la
+   página oficial. Aquí lo ensayamos en una tienda de prueba, sin dinero real.»
+6. **Sin voz.** Volver al inicio, tocar «Prefiero escribir» y buscar «hervidor». «Si la voz falla, todo sigue
+   funcionando.»
 
 ## 3:30 a 4:30 · Impacto, viabilidad e IA
 
-> «**Cómo medimos.** Antes y después de practicar, Rosa hace una compra sin guía. Medimos cuatro
-> cosas: si terminó, cuántas veces pidió ayuda, cuántas trampas detectó y cuántos avisos reales
-> tomó por trampa. Eso es lo que acaban de ver en "Mi avance". Todavía no lo probamos con personas
-> mayores: ese es nuestro siguiente paso.
+> «**Cómo medimos.** Nuestra meta: de 3 personas mayores, al menos 2 llegan solas a la opción más
+> barata en menos de 5 minutos, y la segunda vez piden menos ayuda. **[Decir el resultado real de la
+> prueba de esta mañana, tal como salió.]**
 >
-> **Accesibilidad.** Letra de 20 píxeles o más, botones grandes, todo funciona con teclado, la voz
-> nunca reemplaza al texto y no hay límites de tiempo. Usamos WCAG como referencia. No es una
-> certificación.
+> **Datos.** No pedimos nombre, RUT, correo ni tarjeta. La voz no se graba. Diseñamos la página según
+> la nueva ley de datos personales, la 21.719, que empieza a regir en octubre de 2027.
 >
-> **Viabilidad.** Es una página web sin servidor. No pide ni guarda datos personales: el avance
-> queda solo en el celular. Cuesta casi cero mantenerla. Sirve para municipios, centros de personas
-> mayores y cajas de compensación. Y cualquier tienda podría sumarla como un "modo asistido" para
-> sus clientes mayores.
+> **Viabilidad.** Solo leemos páginas de producto de tiendas que lo permiten, sin saltar bloqueos. La
+> voz cuesta 8 centavos de dólar por minuto, y buscar escribiendo no cuesta nada. Quien paga no es la
+> persona mayor: son las cajas de compensación, los municipios y la comisión de las tiendas.
 >
-> **Uso de IA.** Lo declaramos: construimos el código con Claude Code y buscamos las fuentes
-> oficiales con Firecrawl. **[Elegir una frase sobre la voz, ver abajo.]** No hay IA en vivo dentro
-> de la app. Cada momento cita una fuente oficial, y una persona del equipo tiene que revisarla
-> antes de marcarla como verificada.»
-
-**Frase sobre la voz, según lo que sea verdad ese día:**
-
-- Si ya corrieron `npm run audio`: «La voz son audios generados una sola vez con ElevenLabs.»
-- Si no lo corrieron: «Hoy la voz es la del navegador. El script para generarla con ElevenLabs
-  está listo.»
-
-*Antes de subir al escenario: revisar en `README.md` qué quedó pendiente y decirlo si preguntan.*
+> **Uso de IA.** Lo declaramos: Claude Code escribió el código, ElevenLabs da la voz y un modelo de
+> Google escribe las respuestas. La IA no inventa precios: solo puede leer nuestra revisión. Y si no
+> sabe, dice que no sabe.»
 
 ## 4:30 a 5:00 · Cierre
 
-> «Rosa no necesita que alguien compre por ella. Necesita un lugar para practicar.
+> «Lo que falta lo decimos: hoy comparamos precios, y el despacho todavía lo calcula cada tienda. Ese
+> es nuestro siguiente paso.
 >
-> Tienda Escuela es ese lugar: se entra sin miedo, y se sale sabiendo mirar la dirección, dudar del
-> apuro y preguntar antes de pagar.
+> Rosa no necesita que alguien compre por ella. Necesita que alguien le explique, con calma y en su
+> idioma, dónde conviene. Y después, decidir ella.
 >
 > Gracias.»
 
@@ -91,10 +79,13 @@ Seguir `docs/demo.md`. Mientras se toca, decir:
 
 | Pregunta | Respuesta corta y honesta |
 |---|---|
-| ¿Lo probaron con personas mayores? | Todavía no. La medición de antes y después ya está construida para hacerlo. |
-| ¿Las estafas son reales? | Los textos son inventados. Los patrones vienen de alertas de SERNAC, ANCI, Correos de Chile, ChileAtiende y el Gobierno de Chile. Están en `docs/fuentes.md`. |
-| ¿Quién revisó el contenido? | Decir la verdad sobre el estado de la columna «Verificado por» de `docs/fuentes.md`. |
-| ¿Qué datos guardan? | Ninguno personal. Solo qué respondió, y solo en el aparato. Se puede borrar desde «Mi avance». |
-| ¿Usa IA en vivo? | No. El contenido es fijo y revisable. La voz son audios ya grabados o la voz del navegador. |
-| ¿Por qué no dice si un mensaje real es seguro? | Porque una app que se equivoca una vez deja a la persona más expuesta. Enseñamos señales, no damos veredictos. |
-| ¿Cumple WCAG? | Usamos WCAG 2.2 como referencia y probamos contraste, teclado y pantallas angostas. No tenemos una auditoría externa. |
+| ¿En qué se diferencia de Knasta o SoloTodo? | Ellos comparan precios para quien ya sabe comprar. Nosotros acompañamos a quien no compra sola: voz chilena, máximo 3 opciones, una explicación por opción y el camino hasta la tienda. |
+| ¿Es legal leer los precios? | Leemos solo páginas de producto de tiendas cuyo `robots.txt` lo permite, sin saltar bloqueos, y guardamos solo nombre, precio, enlace y hora. Los términos de las tiendas reservan sus datos: para un producto real, el camino son los programas de afiliados y los acuerdos. No tenemos alianzas hoy. |
+| ¿Los precios son en vivo? | No. Son de una revisión guardada, con fecha y hora a la vista. La página pide confirmar el precio en la tienda. |
+| ¿Incluye el despacho? | Todavía no. Las tiendas lo calculan según la comuna. La página lo avisa y enseña a mirar el total antes de pagar. |
+| ¿Cómo se paga? | En la tienda, con el medio que la persona ya usa. No guardamos tarjetas ni saldo. No usamos gift cards: son el medio favorito de los estafadores. |
+| ¿Qué pasa con la voz? | Viaja a ElevenLabs solo si la persona enciende el micrófono. No se graba. La conversación escrita se borra en 1 día. |
+| ¿Y si Javiera se equivoca? | No puede inventar precios: los lee de nuestra revisión. Si no tiene el dato, lo dice. Y no puede pagar ni abrir la tienda. |
+| ¿Lo probaron con personas mayores? | Decir la verdad: cuántas personas, qué resultó y qué cambiamos. |
+| ¿Cumple WCAG? | La usamos como referencia y probamos contraste, teclado y pantallas angostas. No tenemos una auditoría externa. |
+| ¿Tienen alianza con Falabella? | No. Enlazamos a su página pública, igual que a Paris y Sodimac. |

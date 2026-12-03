@@ -1,36 +1,72 @@
-export type Screen = 'consent' | 'menu' | 'store' | 'results' | 'call';
-export type Phase = 'pre' | 'practice' | 'post';
-export type StoreStep = 'home' | 'results' | 'product' | 'cart' | 'shipping' | 'payment' | 'done';
-export type Verdict = 'scam' | 'legit';
-export type Answer = 'continue' | 'suspicious' | 'unsure';
-export type MomentChannel = 'popup' | 'email' | 'whatsapp' | 'chat' | 'page';
-export type SignalKind =
-  | 'urgency' | 'too_good' | 'fake_domain' | 'off_site_payment'
-  | 'asks_code' | 'asks_data' | 'unknown_sender' | 'impersonation' | 'trust_sign';
+export type Screen = 'inicio' | 'comparacion' | 'tienda' | 'guia' | 'tienda-prueba' | 'privacidad' | 'prueba';
 
-export interface Product {
-  id: string; name: string; category: string; price: number; oldPrice?: number;
-  shippingDays: number; rating: number; description: string; icon: string;
+/** Tienda conocida. Solo se enlaza a tiendas de esta lista. */
+export interface StoreInfo {
+  name: string;
+  /** Dominio real de la tienda, por ejemplo «falabella.com». */
+  domain: string;
 }
-export interface Task {
-  id: string; phase: Phase; goal: string; targetProductId: string;
-  guided: boolean; momentIds: string[];
+
+/** Un precio de la revisión guardada. Solo nombre, precio, enlace y hora. */
+export interface Offer {
+  id: string;
+  store: string;
+  /** Nombre del producto tal como lo publica la tienda. */
+  title: string;
+  /** Precio para cualquier medio de pago, en pesos chilenos. */
+  price: number;
+  /** Costo de despacho. null si la tienda lo calcula según la comuna. */
+  shipping: number | null;
+  url: string;
+  /** Cuándo se revisó el precio (fecha ISO). */
+  capturedAt: string;
 }
-export interface Signal { kind: SignalKind; quote: string; explanation: string }
-export interface Moment {
-  id: string; atStep: StoreStep; channel: MomentChannel; sender?: string;
-  title: string; body: string; fakeDomain?: string; verdict: Verdict;
-  signals: Signal[]; summary: string; whatToDo: string;
-  source: { name: string; url: string }; verified: boolean;
+
+export interface CatalogProduct {
+  id: string;
+  name: string;
+  icon: string;
+  /** Otras palabras con las que una persona pide este producto. */
+  keywords: string[];
+  offers: Offer[];
 }
-export interface GuideHint { step: StoreStep; instruction: string; target: string }
-export interface MomentAnswer { momentId: string; answer: Answer; verdict: Verdict }
-export interface TaskRecord {
-  taskId: string; phase: Phase; completed: boolean;
-  helpUsed: number; steps: number; answers: MomentAnswer[];
+
+export interface PriceSnapshot {
+  capturedAt: string;
+  method: string;
+  /** Para qué comuna se anotó el despacho, si una persona lo revisó a mano. */
+  shippingNote?: string;
+  stores: Record<string, StoreInfo>;
+  products: CatalogProduct[];
 }
-export interface PhaseScore {
-  completed: boolean; helpUsed: number; steps: number;
-  scamsTotal: number; scamsDetected: number; scamsUnsure: number; scamsMissed: number;
-  legitTotal: number; falseAlarms: number;
+
+/** Una oferta con todo lo necesario para mostrarla. */
+export interface RankedOffer extends Offer {
+  storeName: string;
+  domain: string;
+  /** Precio más despacho. null si el despacho no se conoce: nunca se muestra el precio como total. */
+  total: number | null;
+  shippingKnown: boolean;
+}
+
+export type AgeRange = '60 a 69' | '70 a 79' | '80 o más';
+export type AttemptMode = 'texto' | 'voz';
+
+/** Un intento de la prueba con personas. No guarda nombres: solo un rango de edad. */
+export interface Attempt {
+  /** Número de la persona en la hoja: 1, 2, 3… */
+  person: number;
+  /** Número del intento de esa persona: 1, 2… */
+  attempt: number;
+  ageRange: AgeRange;
+  seconds: number;
+  /** Veces que tocó «Ayuda» en la página. */
+  helpUsed: number;
+  /** Veces que le pidió ayuda a otra persona. Lo anota quien acompaña. */
+  humanHelp: number;
+  /** Llegó hasta «Ir a la tienda». */
+  completed: boolean;
+  /** Abrió el enlace de una opción de menor precio. Con empate, todas las empatadas cuentan. */
+  choseCheapest: boolean;
+  mode: AttemptMode;
 }

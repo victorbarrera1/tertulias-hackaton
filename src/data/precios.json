@@ -1,0 +1,220 @@
+{
+  "capturedAt": "2026-12-03T01:37:30.807Z",
+  "method": "Una visita a cada página de producto, con Firecrawl en modo básico. Se guarda solo nombre, precio, enlace y hora.",
+  "stores": {
+    "falabella": {
+      "name": "Falabella",
+      "domain": "falabella.com"
+    },
+    "paris": {
+      "name": "Paris",
+      "domain": "paris.cl"
+    },
+    "sodimac": {
+      "name": "Sodimac",
+      "domain": "sodimac.cl"
+    }
+  },
+  "products": [
+    {
+      "id": "tostador",
+      "name": "Tostador de pan de 2 rebanadas",
+      "icon": "🍞",
+      "keywords": [
+        "tostador",
+        "tostadora",
+        "tostadores",
+        "pan",
+        "tostar"
+      ],
+      "offers": [
+        {
+          "id": "tostador-falabella",
+          "store": "falabella",
+          "title": "Tostador eléctrico 2 rebanadas 800 W",
+          "price": 19990,
+          "shipping": null,
+          "url": "https://www.falabella.com/falabella-cl/product/110010028/tostador-electrico-2-rebanadas-800-w/110010032",
+          "capturedAt": "2026-12-03T01:35:13.408Z"
+        },
+        {
+          "id": "tostador-paris",
+          "store": "paris",
+          "title": "Tostador de Pan 2 Rebanadas TMB8052",
+          "price": 19990,
+          "shipping": null,
+          "url": "https://www.paris.cl/tostador-de-pan-2-rebanadas-tmb8052-856708999.html",
+          "capturedAt": "2026-12-03T01:35:22.033Z"
+        },
+        {
+          "id": "tostador-sodimac",
+          "store": "sodimac",
+          "title": "Tostador de Pan 2 rebanadas Thomas TH-117",
+          "price": 33990,
+          "shipping": null,
+          "url": "https://www.sodimac.cl/sodimac-cl/articulo/138598537/Tostador-de-Pan-2-rebanadas-Thomas-TH-117/138598538",
+          "capturedAt": "2026-12-03T01:35:30.964Z"
+        }
+      ]
+    },
+    {
+      "id": "hervidor",
+      "name": "Hervidor eléctrico de 1,7 litros",
+      "icon": "🫖",
+      "keywords": [
+        "hervidor",
+        "hervidores",
+        "tetera",
+        "agua",
+        "hervir"
+      ],
+      "offers": [
+        {
+          "id": "hervidor-falabella",
+          "store": "falabella",
+          "title": "Hervidor Eléctrico Target 1,7 Litros TT-H3058B",
+          "price": 18990,
+          "shipping": null,
+          "url": "https://www.falabella.com/falabella-cl/product/158725786/hervidor-electrico-target-1-7-litros-tt-h3058b/158725787",
+          "capturedAt": "2026-12-03T01:35:39.526Z"
+        },
+        {
+          "id": "hervidor-paris",
+          "store": "paris",
+          "title": "Hervidor Eléctrico 1,7L Panel Digital MEK60",
+          "price": 28990,
+          "shipping": null,
+          "url": "https://www.paris.cl/hervidor-electrico-17l-panel-digital-mek60-MK09VISQ8N.html",
+          "capturedAt": "2026-12-03T01:35:48.048Z"
+        },
+        {
+          "id": "hervidor-sodimac",
+          "store": "sodimac",
+          "title": "Hervidor eléctrico 1,7 litros negro",
+          "price": 21990,
+          "shipping": null,
+          "url": "https://www.sodimac.cl/sodimac-cl/articulo/110559543/Hervidor-electrico-1,7-litros-negro/110559544",
+          "capturedAt": "2026-12-03T01:35:56.991Z"
+        }
+      ]
+    },
+    {
+      "id": "estufa",
+      "name": "Estufa eléctrica (termoventilador)",
+      "icon": "🔥",
+      "keywords": [
+        "estufa",
+        "estufas",
+        "calefactor",
+        "termoventilador",
+        "calefaccion",
+        "calentar",
+        "frio"
+      ],
+      "offers": [
+        {
+          "id": "estufa-falabella",
+          "store": "falabella",
+          "title": "Estufa eléctrica Calefactor Digital PTC ELEGANT",
+          "price": 29990,
+          "shipping": null,
+          "url": "https://www.falabella.com/falabella-cl/product/142237777/estufa-electrica-calefactor-digital-ptc-elegant/142237778",
+          "capturedAt": "2026-12-03T01:36:05.562Z"
+        },
+        {
+          "id": "estufa-paris",
+          "store": "paris",
+          "title": "Estufa Electrica Calefactor Termoventilador Sindelen + Timer",
+          "price": 32990,
+          "shipping": null,
+          "url": "https://www.paris.cl/estufa-electrica-calefactor-termoventilador-sindelen-timer-MK2DU99TQP.html",
+          "capturedAt": "2026-12-03T01:36:14.032Z"
+        },
+        {
+          "id": "estufa-sodimac",
+          "store": "sodimac",
+          "title": "Termoventilador Eléctrico 2000 W HTC 2013 Multicolor",
+          "price": 39990,
+          "shipping": null,
+          "url": "https://www.sodimac.cl/sodimac-cl/articulo/110009100/Termoventilador-Electrico-2000-W-HTC-2013-Multicolor/110009113",
+          "capturedAt": "2026-12-03T01:36:22.720Z"
+        }
+      ]
+    },
+    {
+      "id": "frazada",
+      "name": "Frazada de 2 plazas",
+      "icon": "🛏️",
+      "keywords": [
+        "frazada",
+        "frazadas",
+        "manta",
+        "cobija",
+        "cama",
+        "abrigo"
+      ],
+      "offers": [
+        {
+          "id": "frazada-paris",
+          "store": "paris",
+          "title": "Frazada 2 Plazas Rosado",
+          "price": 15190,
+          "shipping": null,
+          "url": "https://www.paris.cl/frazada-2-plazas-rosado-684270999.html",
+          "capturedAt": "2026-12-03T01:36:54.267Z"
+        },
+        {
+          "id": "frazada-sodimac",
+          "store": "sodimac",
+          "title": "Frazada 2 Plazas Térmica Polar Con Borde Raso 200x210 Cms Beige",
+          "price": 43990,
+          "shipping": null,
+          "url": "https://www.sodimac.cl/sodimac-cl/articulo/151912463/frazada-2-plazas-termica-polar-con-borde-raso-200x210-cms/151912465",
+          "capturedAt": "2026-12-03T01:37:03.013Z"
+        }
+      ]
+    },
+    {
+      "id": "audifonos",
+      "name": "Audífonos inalámbricos",
+      "icon": "🎧",
+      "keywords": [
+        "audifonos",
+        "audifono",
+        "auriculares",
+        "bluetooth",
+        "musica",
+        "escuchar"
+      ],
+      "offers": [
+        {
+          "id": "audifonos-falabella",
+          "store": "falabella",
+          "title": "Audífonos Inalámbricos Bluetooth Recargables con Funda de Carga",
+          "price": 34990,
+          "shipping": null,
+          "url": "https://www.falabella.com/falabella-cl/product/157778209/audifonos-inalambricos-bluetooth-recargables-con-funda-de-carga/157778259",
+          "capturedAt": "2026-12-03T01:37:11.965Z"
+        },
+        {
+          "id": "audifonos-paris",
+          "store": "paris",
+          "title": "Audífonos Bluetooth In-Ear Inalámbricos Blancos con Estuche de Carga",
+          "price": 11990,
+          "shipping": null,
+          "url": "https://www.paris.cl/audifonos-bluetooth-in-ear-inalambricos-blancos-con-estuche-de-carga-MK92H5B84X.html",
+          "capturedAt": "2026-12-03T01:37:20.445Z"
+        },
+        {
+          "id": "audifonos-sodimac",
+          "store": "sodimac",
+          "title": "Audífonos Inalámbricos TWS Fineblue C10 Blanco Bluetooth In-Ear Con Estuche De Carga Y Micrófono",
+          "price": 19990,
+          "shipping": null,
+          "url": "https://www.sodimac.cl/sodimac-cl/articulo/158015532/audifonos-inalambricos-tws-fineblue-c10-blanco-bluetooth-in-ear-con-estuche-de-carga-y-microfono/158015534",
+          "capturedAt": "2026-12-03T01:37:29.226Z"
+        }
+      ]
+    }
+  ]
+}

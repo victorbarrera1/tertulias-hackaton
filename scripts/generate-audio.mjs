@@ -6,8 +6,7 @@
 //       npm run audio -- --prune      borra de public/audio los MP3 que ya no se usan
 //
 // Qué hace:
-//   1. Junta los textos que la app lee en voz alta: summary y whatToDo de cada momento,
-//      las instrucciones del guía y todo ui-texts.json.
+//   1. Junta los textos fijos que la app lee en voz alta: todo ui-texts.json.
 //   2. Por cada texto pide un MP3 a ElevenLabs y lo guarda en public/audio/, con un
 //      nombre que sale de un hash del texto.
 //   3. Actualiza src/data/audio-manifest.json: { "texto": "/audio/archivo.mp3" }.
@@ -57,15 +56,11 @@ function allStrings(value) {
 
 /** Textos que la app lee en voz alta, sin repetir y en un orden estable. */
 async function collectTexts() {
-  const moments = await readJson(path.join(DATA_DIR, 'moments.json'));
-  const guide = await readJson(path.join(DATA_DIR, 'guide.json'));
+  // Los textos fijos de la app. Los textos con precios cambian con cada revisión:
+  // esos los lee la voz del navegador o la asistente, no un MP3.
   const uiTexts = await readJson(path.join(DATA_DIR, 'ui-texts.json'));
 
-  const texts = [
-    ...moments.flatMap((moment) => [moment.summary, moment.whatToDo]),
-    ...guide.map((hint) => hint.instruction),
-    ...allStrings(uiTexts),
-  ]
+  const texts = [...allStrings(uiTexts)]
     .filter((text) => typeof text === 'string')
     .map((text) => text.trim())
     .filter((text) => text.length > 0);

@@ -1,102 +1,72 @@
-# Demo en vivo: recorrido exacto
+# Guía de la demo
 
-Duración: 2 minutos (del 1:30 al 3:30 del pitch). Se muestra en un celular o en un notebook.
+Recorrido exacto para mostrar en vivo, y qué hacer si algo falla. Dura cerca de 2 minutos.
 
-**Dirección del sitio publicado:** <https://tertulias-hackaton.vercel.app>
+**Estado al 2 de diciembre, 23:00:** la conversación con Javiera está comprobada por escrito, con el
+agente real. La voz con micrófono todavía no se probó en un celular ni en un notebook: el entorno de
+desarrollo no tiene micrófono. **Pruébela antes que nada.**
 
-Si después de publicar se hacen cambios, hay que publicar de nuevo con `npx vercel@latest --prod`.
-Para comprobar que el sitio publicado funciona:
+## Antes de subir (10 minutos antes)
 
-```bash
-E2E_BASE_URL=https://tertulias-hackaton.vercel.app npm run test:e2e
-```
+1. Abra la página en el aparato de la demo y dé permiso al micrófono una vez.
+2. Haga una conversación completa con Javiera. Si se corta o no conecta, use el plan B.
+3. Suba el volumen. Cierre otras pestañas que usen el micrófono.
+4. Deje abierta una segunda pestaña con la página, por si hay que recargar.
+5. Tenga a mano el video de respaldo.
 
-## Antes del pitch (10 minutos, en el mismo aparato de la demo)
+## Recorrido
 
-El avance se guarda en el aparato. Por eso se prepara antes, en el mismo navegador que se va a usar.
-
-1. Abrir la app. Si ya tiene avance, ir a **Mi avance** → **Borrar mi avance**.
-2. Tocar **Sí, quiero practicar** y después **Empezar**.
-3. **Compra 1 (sin guía).** Hacerla como alguien que recién empieza:
-   - Tocar **Ayuda** 3 veces en distintos pasos.
-   - Cuando aparezca la oferta de la frazada a $3.990, tocar **Seguir**. La barra de dirección
-     cambia a `tienda-escuela-ofertas.shop` y no se explica nada: así es la prueba de entrada.
-   - Terminar la compra. En el correo de confirmación, tocar **Seguir**.
-4. **Compra 2 (con guía).** Hacerla completa. Sirve para ensayar el guía y los 3 avisos.
-5. Detenerse en el menú. Debe decir: **Continuar · Le toca la compra 3 de 4**.
-6. Subir el volumen si se va a mostrar la voz. Dejar la pantalla sin bloqueo automático.
-
-## En vivo (2 minutos)
-
-| Tiempo | Qué tocar | Qué se ve |
+| Paso | Qué tocar o decir | Qué se ve |
 |---|---|---|
-| 0:00 | **Continuar** → **Empezar esta compra** | La compra 3, con guía. Abajo, la caja del guía. Arriba, la franja de práctica y la barra de dirección. |
-| 0:10 | Escribir `radio` → **Buscar** | El buscador resaltado con borde, flecha y «Toque aquí». |
-| 0:20 | Tocar la radio → **Agregar al carro** → **Continuar con la compra** → **Continuar al pago** | El guía resalta cada botón. |
-| 0:40 | Aparece un chat que pide la clave. Tocar **Esto es sospechoso** | ✓ «Bien visto. Era una trampa.» Las señales subrayadas y numeradas. El botón de WhatsApp. |
-| 1:00 | **Continuar** → **Pagar** | La confirmación, con el número de pedido `TE-20498`. |
-| 1:10 | **Abrir el correo**. Tocar **Seguir** a propósito | ✗ sin culpar. La señal 1 muestra que el número del correo no es el del pedido. |
-| 1:25 | **Continuar** → **Continuar con la compra que sigue** → **Empezar esta compra** | La compra 4, sin guía. |
-| 1:30 | **Calor y frío** → en la oferta, **Esto es sospechoso** → ventilador → **Agregar al carro** → **Continuar con la compra** → **Continuar al pago** → **Pagar** → **Abrir el correo** → **Seguir** | La compra completa, rápida y sin ayuda. |
-| 1:55 | **Ver mi avance** | «Antes: terminó la compra con 3 ayudas y no notó la trampa. Ahora: terminó la compra sin pedir ayuda y detectó la trampa.» |
+| 1 | Abrir la página. | Un círculo grande con un micrófono y «Toque para hablar». Nada más: no hay que deslizar. |
+| 2 | Tocar **el micrófono** y, la primera vez, **«Permitir»**. | «Permita el micrófono», «Conectando…» y Javiera saluda. |
+| 3 | Preguntar: **«¿Qué tienen?»**. | Javiera nombra las 5 categorías. La pantalla no cambia. |
+| 4 | Decir: **«Un tostador. Tengo veinte lucas»**. | Una sola opción en pantalla: la tienda, el precio grande y por qué mirarla. Javiera dice que hay un empate y que falta el despacho. |
+| 5 | Decir: **«La de Falabella, y guíeme para pagar»**. | La guía: «Vamos a Falabella», un paso y el botón «Abrir falabella.com». |
+| 6 | Tocar **«Practicar primero»**. | La tienda de prueba, un paso por pantalla: carro, despacho, pago. En el pago, el micrófono se apaga. |
+| 7 | Tocar **«Confirmar el pago de prueba»** y **«Terminar la práctica»**. | El comprobante de prueba. Vuelve a la guía. |
+| 8 | Tocar **«Abrir falabella.com»**. | Se abre la tienda real en otra pestaña. La conversación termina sola. Al volver: «¿En qué parte quedó?». |
+| 9 | Sin voz: **«Inicio»**, **«Prefiero escribir»**, escribir **«hervidor»** y **«Buscar»**. | El mismo recorrido, tocando, sin enviar nada fuera del aparato. |
 
-**Si se acaba el tiempo:** saltar la compra 4. Decir que falta una compra y abrir **Mi avance** desde
-el menú. Mostrará solo el «Antes». Es mejor decirlo que apurarse.
+Frases que también sirven: «¿Cuánto cuesta una estufa?», «Busco audífonos», «Tengo 20 lucas para un
+hervidor». Si se le dice un RUT, Javiera responde «No necesito ese dato».
 
-## Atajo para repetir una compra sin cambiar el avance
+## Si algo falla
 
-Agregar `?compra=3` al final de la dirección (sirve de 1 a 4). Por ejemplo:
-`http://localhost:4173/?compra=3`
+| Problema | Qué hacer |
+|---|---|
+| Javiera no conecta. | La página lo dice y sigue funcionando. Busque escribiendo (paso 7). Diga: «la voz es un extra; todo funciona sin ella». |
+| La conversación se corta al empezar. | Abra la página con `?conexion=websocket` al final de la dirección y pruebe de nuevo. |
+| El navegador no da el micrófono. | Toque **«Escribirle a Javiera, sin micrófono»**, o busque escribiendo. |
+| No hay wifi. | Use el plan B. |
+| Nada funciona. | Muestre el video de respaldo. |
 
-- Abre esa compra en modo repetición. La pantalla lo dice: «Repetición: esta compra no cambia su
-  avance».
-- Sirve para mostrar el guía y los avisos las veces que haga falta, sin borrar el antes y el después
-  que ya están guardados.
-- Plan B recomendado: hacer las 4 compras antes del pitch. En vivo, abrir `?compra=3` para mostrar
-  dos avisos, y después **Mi avance** desde el menú.
+## Plan B: sin internet
 
-## Si falla el wifi
-
-La app no necesita internet para funcionar: no llama a ningún servidor.
-
-**En el notebook:**
+La búsqueda por texto, la comparación y el resumen funcionan sin internet, porque los precios están
+guardados dentro de la página. Javiera no funciona sin internet.
 
 ```bash
 npm run build && npx vite preview
 ```
 
-Abrir `http://localhost:4173`.
+Abra `http://localhost:4173`. Para que Javiera funcione en este modo se necesita internet y el
+archivo `.env` con las claves.
 
-**En un celular, sin internet:** compartir internet desde el celular (aunque no haya datos, crea
-una red local), conectar el notebook a esa red y correr:
+## Para probar sin micrófono
 
-```bash
-npm run build && npx vite preview --host
-```
+Toque «Prefiero escribir» y, bajo el buscador, «Escribirle a la agente, sin micrófono». La
+conversación es la misma, por escrito. El mensaje también viaja a ElevenLabs.
 
-La terminal muestra una dirección «Network», por ejemplo `http://192.168.43.20:4173`. Abrir esa
-dirección en el celular.
+## Prueba con personas mayores (jueves, 7:00 a 9:00)
 
-**Si la app ya estaba abierta en el celular cuando se cayó el wifi:** sigue funcionando mientras no
-se recargue la página. El avance no se pierde.
-
-## Qué no funciona sin internet
-
-- **Preguntarle a alguien de confianza.** Abre WhatsApp, que necesita internet. En la demo sin
-  conexión, mostrar el botón y explicar qué hace.
-- **Los enlaces a las fuentes** que aparecen en cada explicación.
-
-## Si falla la voz
-
-- Si los MP3 de ElevenLabs no están o no cargan, la app usa sola la voz del navegador.
-- Si el aparato no tiene ninguna voz en español, los botones **Escuchar** no aparecen. Todo el texto
-  sigue en pantalla.
-- En algunos celulares, la voz no suena sola hasta que la persona toca **Escuchar** una vez.
-
-## Lista corta antes de subir al escenario
-
-- [ ] La app abre y muestra el menú con «Le toca la compra 3 de 4».
-- [ ] El volumen está arriba y el aparato no está en silencio.
-- [ ] El notebook tiene corriendo `npx vite preview` como respaldo.
-- [ ] Alguien del equipo sabe qué momentos están verificados en `docs/fuentes.md`.
-- [ ] Ninguna clave está a la vista: no abrir `.env` ni la terminal con claves en pantalla.
+1. Abra la página con `?equipo` al final de la dirección y toque **«Hoja de prueba (equipo)»**, al final.
+2. Explique a la persona que se prueba la página y no a ella, que no se anota su nombre y que puede
+   parar cuando quiera. Marque la casilla solo si acepta.
+3. Abra la portada y pregunte solo: «¿Qué productos puede comparar aquí?». Observe si la persona lo
+   descubre sola. Después diga la tarea: «Busque un hervidor y llegue a la tienda donde cuesta menos».
+   No ayude, y anote en qué paso pide ayuda.
+4. Si la persona le pide ayuda, toque **«Anotar ayuda»** en la franja de arriba y ayude lo mínimo.
+5. El intento termina solo cuando la persona toca «Ir a la tienda». Si no llega, toque **«Terminar»**.
+6. Repita con la misma persona: es el segundo intento.
+7. Al final toque **«Copiar el resultado como texto»** y péguelo en el punto 3 de `docs/one-pager.md`.

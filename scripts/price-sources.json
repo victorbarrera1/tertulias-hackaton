@@ -1,0 +1,72 @@
+{
+  "note": "Páginas de producto que visita scripts/capture-prices.mjs. Solo tiendas cuyo robots.txt lo permite: Falabella, Paris y Sodimac. Las alternativas se usan si la primera página no sirve o no tiene stock.",
+  "products": [
+    {
+      "id": "tostador",
+      "name": "Tostador de pan de 2 rebanadas",
+      "icon": "🍞",
+      "keywords": ["tostador", "tostadora", "tostadores", "pan", "tostar"],
+      "sources": [
+        { "store": "falabella", "url": "https://www.falabella.com/falabella-cl/product/110010028/tostador-electrico-2-rebanadas-800-w/110010032" },
+        { "store": "paris", "url": "https://www.paris.cl/tostador-de-pan-2-rebanadas-tmb8052-856708999.html" },
+        { "store": "sodimac", "url": "https://www.sodimac.cl/sodimac-cl/articulo/138598537/Tostador-de-Pan-2-rebanadas-Thomas-TH-117/138598538" }
+      ]
+    },
+    {
+      "id": "hervidor",
+      "name": "Hervidor eléctrico de 1,7 litros",
+      "icon": "🫖",
+      "keywords": ["hervidor", "hervidores", "tetera", "agua", "hervir"],
+      "sources": [
+        { "store": "falabella", "url": "https://www.falabella.com/falabella-cl/product/158725786/hervidor-electrico-target-1-7-litros-tt-h3058b/158725787" },
+        { "store": "paris", "url": "https://www.paris.cl/hervidor-electrico-17l-panel-digital-mek60-MK09VISQ8N.html" },
+        { "store": "sodimac", "url": "https://www.sodimac.cl/sodimac-cl/articulo/110559543/Hervidor-electrico-1,7-litros-negro/110559544" }
+      ]
+    },
+    {
+      "id": "estufa",
+      "name": "Estufa eléctrica (termoventilador)",
+      "icon": "🔥",
+      "keywords": ["estufa", "estufas", "calefactor", "termoventilador", "calefaccion", "calentar", "frio"],
+      "sources": [
+        {
+          "store": "falabella",
+          "url": "https://www.falabella.com/falabella-cl/product/142237777/estufa-electrica-calefactor-digital-ptc-elegant/142237778",
+          "alternatives": ["https://www.falabella.com/falabella-cl/product/120609028/Estufas-Electricas-Termoventilador-Estufa-Electrica-2000watt/120609031"]
+        },
+        { "store": "paris", "url": "https://www.paris.cl/estufa-electrica-calefactor-termoventilador-sindelen-timer-MK2DU99TQP.html" },
+        {
+          "store": "sodimac",
+          "url": "https://www.sodimac.cl/sodimac-cl/articulo/110009100/Termoventilador-Electrico-2000-W-HTC-2013-Multicolor/110009113",
+          "alternatives": ["https://www.sodimac.cl/sodimac-cl/articulo/110010401/termoventilador-electrico-2000-w-curvetower-negro/110010402"]
+        }
+      ]
+    },
+    {
+      "id": "frazada",
+      "name": "Frazada de 2 plazas",
+      "icon": "🛏️",
+      "keywords": ["frazada", "frazadas", "manta", "cobija", "cama", "abrigo"],
+      "sources": [
+        {
+          "store": "falabella",
+          "url": "https://www.falabella.com/falabella-cl/product/119224371/Frazada-2-Plazas-Gris-Welife-W-36501GRS/119224374",
+          "alternatives": ["https://www.falabella.com/falabella-cl/product/144611201/frazada-2-plazas-king-manta-termica-chalon-blanca-polar-lana-az/144611203"]
+        },
+        { "store": "paris", "url": "https://www.paris.cl/frazada-2-plazas-rosado-684270999.html" },
+        { "store": "sodimac", "url": "https://www.sodimac.cl/sodimac-cl/articulo/151912463/frazada-2-plazas-termica-polar-con-borde-raso-200x210-cms/151912465" }
+      ]
+    },
+    {
+      "id": "audifonos",
+      "name": "Audífonos inalámbricos",
+      "icon": "🎧",
+      "keywords": ["audifonos", "audifono", "auriculares", "bluetooth", "musica", "escuchar"],
+      "sources": [
+        { "store": "falabella", "url": "https://www.falabella.com/falabella-cl/product/157778209/audifonos-inalambricos-bluetooth-recargables-con-funda-de-carga/157778259" },
+        { "store": "paris", "url": "https://www.paris.cl/audifonos-bluetooth-in-ear-inalambricos-blancos-con-estuche-de-carga-MK92H5B84X.html" },
+        { "store": "sodimac", "url": "https://www.sodimac.cl/sodimac-cl/articulo/158015532/audifonos-inalambricos-tws-fineblue-c10-blanco-bluetooth-in-ear-con-estuche-de-carga-y-microfono/158015534" }
+      ]
+    }
+  ]
+}
