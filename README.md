@@ -456,10 +456,6 @@ Lo declaramos, como piden las reglas del evento.
   proyecto de un integrante del equipo para la Dev3pack Global Hackathon (27 a 29 de noviembre de
   2026), donde un agente de voz compra medicamentos dentro de límites guardados en la blockchain de
   Solana.
-- **Lo que se reutiliza de ese proyecto:** su programa de Solana `remedio_seguro`, ya desplegado en
-  devnet y con licencia MIT, sin cambios, y su interfaz (`api/_cadena/remedio_seguro.json`, con su
-  licencia en `api/_cadena/LICENSE-remedio-seguro.txt`). El cliente que firma los pagos
-  (`api/_cadena/pago.js`) sigue el mismo patrón. Todo lo demás se escribió en esta hackathon.
 
 ## Licencia
 
