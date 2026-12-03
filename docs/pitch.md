@@ -22,7 +22,10 @@ celular o el notebook, y la tercera cierra con impacto y viabilidad. Ensayen con
 >
 > Comprar es comparar tiendas, entender el total con despacho, pagar en una página desconocida y no
 > caer en una estafa. Y si la mandamos a la página de la tienda para que compre sola, la perdemos:
-> otro diseño, crear una cuenta, la tarjeta, la clave del banco. Y el nieto ya no está al lado.»
+> otro diseño, crear una cuenta, la tarjeta, la clave del banco. Y el nieto ya no está al lado.
+>
+> Y cada vez habrá menos nietos. Según el INE, desde 2028 en Chile habrá más personas de 65 años o
+> más que niños menores de 15. En 2070 habrá casi 600 personas mayores por cada 100 niños.»
 
 ## 0:45 a 1:30 · La solución
 
@@ -108,7 +111,7 @@ Mientras se hace, decir:
 |---|---|
 | ¿Esto no le quita autonomía a la persona? | Al revés: hoy le pide a un hijo que compre por ella. Con Nieto App elige ella, entiende por qué conviene y dice que sí. La familia solo pone límites, como hace con una tarjeta adicional. |
 | ¿Qué aprende la persona? | A comparar: Javiera siempre dice por qué conviene una opción y da un consejo («fíjese en el total con despacho»). Y a comprar sin miedo, con resguardo. |
-| ¿El pago es real? | Va por la blockchain Solana, en su red de prueba (devnet): el dinero no tiene valor, pero la transacción es real. La app ya pagó un hervidor de $22.980 desde el permiso de la familia a la dirección de la tienda, y la familia ve el comprobante en el explorador de Solana. Si el servidor no tiene la clave del agente, la compra queda rotulada «Pago de prueba sin comprobante»: nunca decimos que pagó en la cadena si no pagó. |
+| ¿El pago es real? | Va por la blockchain Solana, en su red de prueba (devnet): el dinero no tiene valor, pero la transacción es real. La app ya pagó un hervidor de $22.980 desde el permiso de la familia a la dirección de la tienda, y la familia ve el comprobante en el explorador de Solana. Funciona en el sitio publicado: cada compra deja su comprobante. Si la cadena no responde, la compra queda rotulada «Pago de prueba sin comprobante»: nunca decimos que pagó en la cadena si no pagó. |
 | ¿Por qué blockchain? | Porque las reglas de la familia quedan en un programa público que nadie puede cambiar a escondidas, ni nosotros ni la IA, y cada pago queda registrado para que la familia lo verifique sin confiar en nosotros. |
 | ¿La blockchain protege los datos? | No: protege la integridad, no la privacidad. Es pública y no se puede borrar. Por eso no guardamos ahí ningún dato personal: solo montos, tiendas y un código del producto. |
 | ¿Rosa tiene que saber de cripto? | No. Nunca ve una billetera ni una palabra de cripto. Para ella, paga el permiso de su familia. |

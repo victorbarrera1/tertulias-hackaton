@@ -71,7 +71,7 @@ proxy reemplaza: `npx vercel@latest deploy --prod --yes --token proxyinjected000
 Antes de publicar: `bash scripts/check-secrets.sh`, `npm run build`, `npm test` y `npm run test:e2e`.
 Después: `E2E_BASE_URL=https://tertulias-hackaton.vercel.app npm run test:e2e`.
 
-## Pago en Solana: funciona; falta encenderlo en el sitio publicado
+## Pago en Solana: funciona en el sitio publicado
 
 - **Hecho (3 de diciembre, 09:10):** con 10 SOL de devnet, `crear-permiso.mjs` creó el permiso
   [`7cbnqtAAk7ejjyVxDESrWf2jfdTjpbbsXDDKWYU9EqiT`](https://explorer.solana.com/address/7cbnqtAAk7ejjyVxDESrWf2jfdTjpbbsXDDKWYU9EqiT?cluster=devnet) con un depósito de 4.000.000 de pesos de
@@ -81,17 +81,17 @@ Después: `E2E_BASE_URL=https://tertulias-hackaton.vercel.app npm run test:e2e`.
   Falabella, $22.980. La transacción salió del permiso a la dirección de Falabella por 0,02298 SOL,
   con 0,000005 SOL de comisión: [comprobante](https://explorer.solana.com/tx/4vejsmxVvV4N1EMsfRixTRMe3MRi1kp617koCbxUSUsa1CgZZZeyopVdoSqckirMci5P697r2bG4iUXZcPxSHPsh?cluster=devnet). La pantalla de la familia mostró «Comprobante en
   Solana».
-- **Falta:** poner el contenido de `agente.json` (en la carpeta de claves de la sesión, fuera del
-  repositorio) en la variable `AGENTE_SOLANA_CLAVE` de Vercel, Production, tipo «Sensitive», y volver
-  a publicar. El asistente no pudo hacerlo: el sistema de permisos bloqueó guardar la clave.
-- Mientras tanto, en el sitio publicado la compra funciona igual y queda rotulada «Pago de prueba sin
-  comprobante». La pantalla de la familia ya enlaza al permiso en el explorador.
+- **En el sitio publicado (3 de diciembre, 10:00):** Víctor cargó `AGENTE_SOLANA_CLAVE` en Vercel
+  (Production, «Sensitive») y volvió a publicar. Una compra en el sitio pagó en la cadena:
+  [comprobante](https://explorer.solana.com/tx/2euNsQZ1grQkeD5xiuzJZUHR5ar2S4R9ntYMkx7ThE9rzqQv3xFe5PNH2qik1ymYkhT5tFwg9RrXyHDwmngxTYej?cluster=devnet). La pantalla de la familia muestra «Comprobante en Solana» y el enlace al
+  permiso.
+- Si la cadena no responde, la compra funciona igual y queda rotulada «Pago de prueba sin comprobante».
 
 ## Pendientes, en orden
 
 Hecho: el repositorio es público (3 de diciembre) y la app se llama **Nieto App**. La persona ya nunca
 sale de la página: el permiso de ejemplo se crea solo, el permiso se pide y se aprueba en la app, y el
-pago va a la cadena (probado; falta encenderlo en el sitio, ver arriba). Los mensajes de
+pago va a la cadena, también en el sitio publicado. Los mensajes de
 commit no llevan líneas de coautoría de Claude (se quitaron a pedido de Víctor); el uso de Claude
 Code sí está declarado en el README y en el one pager, como piden las reglas.
 

@@ -6,7 +6,8 @@ página, dentro de un permiso de compras que puso su familia.**
 Equipo «hola mundo» · Hackathon Tertulias 2026 · «Aprender sin barreras» · **Eje 01: personas mayores** ·
 Demo: tertulias-hackaton.vercel.app · Código abierto (MIT): github.com/victorbarrera1/tertulias-hackaton
 
-**1. Problema y usuario.** En Chile viven 3.665.028 personas de 60 años o más (Censo 2024) y el 88% de
+**1. Problema y usuario.** En Chile viven 3.665.028 personas de 60 años o más (Censo 2024); desde 2028 habrá más
+personas de 65 o más que menores de 15, y en 2070, casi 600 por cada 100 (INE). El 88% de
 sus hogares tiene internet (Observatorio del Envejecimiento UC). Pero compra en línea el 80,1% de quienes
 tienen entre 16 y 29 años y usan internet, y solo el 39,9% de quienes tienen 60 o más (SUBTEL, 2025).
 Nuestra usuaria usa el celular, pero le pide a un nieto que compre por ella: no sabe usar las páginas de
@@ -49,7 +50,7 @@ equilibrio: 14.200 compras al mes (supuestos). Para partir: CORFO Semilla Inicia
 
 **7. Pendientes.** *Funciona:* voz y texto con Javiera, comparar 5 productos con 14 precios reales, el
 permiso y sus reglas, la compra con un «sí» sin salir de la página, pedir y aprobar permiso en la app y la
-pausa. *Pago en Solana devnet:* funciona; la app ya pagó un hervidor de $22.980 del permiso a
-la tienda (comprobante en el repositorio). Sin la clave del agente, la compra se rotula «pago de prueba». *De prueba:* el dinero, el pedido a
+pausa. *Pago en Solana devnet:* funciona en el sitio publicado: cada compra paga del permiso a
+la tienda y la familia ve el comprobante. *De prueba:* el dinero, el pedido a
 la tienda, el despacho (tarifa fija) y el plazo. *Falta:* probar con más personas mayores, dinero real,
 acuerdos con las tiendas y usar dos celulares.
