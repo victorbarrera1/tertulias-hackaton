@@ -9,12 +9,14 @@ import {
   parseAmount,
   parseFamily,
   QUOTE_TTL_MS,
+  PAYMENT_WORDS,
   SERVICE_SHIPPING,
   spentThisMonth,
   type FamilyPlan,
   type Order,
 } from '../src/lib/family.ts';
-import { FamilyStore, FAMILY_KEY, type ChainOutcome, type KeyValue } from '../src/lib/familyStore.ts';
+import { readPayReply, readStatusReply, rejectionText } from '../src/lib/chainPay.ts';
+import { FamilyStore, FAMILY_KEY, localOnlyPayer, type ChainPayer, type KeyValue, type PayOutcome, type StatusOutcome } from '../src/lib/familyStore.ts';
 import { runAnyTool, type Catalog, type ToolName } from '../src/lib/voiceTools.ts';
 
 const catalog: Catalog = { products, stores, capturedAt: snapshot.capturedAt };
@@ -45,13 +47,45 @@ function offerOf(productId: string, storeId: string) {
   return { product, offer };
 }
 
-/** Pago en la cadena simulado en la prueba: nunca sale a la red. */
-const paid = async (): Promise<ChainOutcome> => ({ status: 'pagado', receipt: { signature: 'firma123', explorer: 'https://explorer.solana.com/tx/firma123?cluster=devnet' } });
-const noChain = async (): Promise<ChainOutcome> => ({ status: 'sin-cadena' });
+const RECEIPT = { signature: 'firma123', explorer: 'https://explorer.solana.com/tx/firma123?cluster=devnet' };
 
-async function call(store: FamilyStore, name: ToolName, params: unknown, pay = paid) {
-  const outcome = await runAnyTool(name, catalog, params, store, pay);
-  return { data: JSON.parse(outcome.result) as Record<string, unknown>, effect: outcome.effect };
+/**
+ * Un servidor de pagos falso, en la prueba: nunca sale a la red. Cuenta cuántas veces se le pidió
+ * pagar y recuerda qué operaciones pagó, como la cadena.
+ */
+function fakeServer(reply: (attempt: number) => PayOutcome = () => ({ status: 'confirmado', receipt: RECEIPT })) {
+  const server = {
+    quotes: 0,
+    pays: 0,
+    /** Operaciones que el servidor sí pagó, aunque la respuesta se haya perdido. */
+    paidOnChain: new Set<string>(),
+    /** true: el servidor paga, pero la respuesta no llega a la página. */
+    loseReply: false,
+    payer: null as unknown as ChainPayer,
+  };
+  server.payer = {
+    quote: async (quote) => {
+      server.quotes += 1;
+      return { id: `srv-${quote.id}`, token: `token-${quote.id}` };
+    },
+    pay: async (operation) => {
+      // El servidor no paga dos veces la misma operación.
+      if (server.paidOnChain.has(operation.id)) return { status: 'confirmado', receipt: RECEIPT };
+      server.pays += 1;
+      const outcome = reply(server.pays);
+      if (outcome.status === 'confirmado') server.paidOnChain.add(operation.id);
+      if (server.loseReply) throw new Error('la respuesta se perdió');
+      return outcome;
+    },
+    status: async (operation): Promise<StatusOutcome> =>
+      server.paidOnChain.has(operation.id) ? { status: 'confirmado', receipt: RECEIPT } : { status: 'no-pagado' },
+  };
+  return server;
+}
+
+async function call(store: FamilyStore, name: ToolName, params: unknown, payer: ChainPayer = fakeServer().payer) {
+  const outcome = await runAnyTool(name, catalog, params, store, payer);
+  return { data: JSON.parse(outcome.result) as Record<string, unknown>, effect: outcome.effect, raw: outcome.result };
 }
 
 const order = (total: number, at: string): Order => ({
@@ -64,6 +98,7 @@ const order = (total: number, at: string): Order => ({
   shipping: 0,
   total,
   at,
+  payment: 'simulado',
 });
 
 describe('reglas de la familia', () => {
@@ -162,40 +197,183 @@ describe('propuestas y pedidos', () => {
 });
 
 describe('herramientas de compra de Javiera', () => {
-  it('proposePurchase propone y confirmPurchase compra y paga en la cadena después del sí', async () => {
+  it('antes del sí, Javiera recibe producto, tienda, total y que es una prueba, sin nombres', async () => {
     const { store } = setup();
     const { offer } = offerOf('tostador', 'paris');
     const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
     expect(proposed.data.sePuedeComprar).toBe(true);
     expect(proposed.effect.kind).toBe('purchase');
+    const summary = String(proposed.data.resumenParaLeer);
+    expect(summary).toContain('Tostador');
+    expect(summary).toContain('Paris');
+    expect(summary).toContain('Total: veintitrés mil novecientos ochenta pesos');
+    expect(summary).toContain('Es una compra de prueba');
+    // Los $3.990 no se presentan como tarifa de la tienda.
+    expect(summary).toContain('despacho de prueba, que no es la tarifa de la tienda');
     expect(String(proposed.data.siguiente)).toContain('sí');
-    const bought = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId });
-    expect(bought.data.comprado).toBe(true);
-    expect(bought.effect.kind).toBe('order');
-    expect(store.getState().orders[0].receipt?.signature).toBe('firma123');
-    // Repetir el sí no compra dos veces.
-    expect((await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId })).data.comprado).toBe(false);
+    // Nada de lo que viaja al proveedor de voz lleva los nombres del permiso.
+    expect(proposed.raw).not.toMatch(/Camila|Rosa/);
+  });
+
+  it('pago confirmado: Javiera dice que el pago de prueba quedó registrado y que no hay pedido a la tienda', async () => {
+    const { store } = setup();
+    const server = fakeServer();
+    const { offer } = offerOf('tostador', 'paris');
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
+    const done = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, server.payer);
+    expect(done.data.estado).toBe('pago-de-prueba-registrado');
+    expect(done.data.paraDecir).toBe('El pago de prueba quedó registrado. Esta demostración no envía un pedido a la tienda.');
+    expect(done.effect.kind).toBe('order');
+    const [order] = store.getState().orders;
+    expect(order.payment).toBe('confirmado');
+    expect(order.receipt?.signature).toBe('firma123');
+    // Lo que dice no afirma «comprado», «pagado» ni una fecha de entrega. Y nada lleva nombres.
+    expect(String(done.data.paraDecir)).not.toMatch(/comprado|pagado|llega|días hábiles/i);
+    expect(done.data).not.toHaveProperty('llega');
+    expect(done.raw).not.toMatch(/Camila|Rosa/);
+  });
+
+  it('confirmación duplicada: un segundo sí recupera la misma operación y no paga de nuevo', async () => {
+    const { store } = setup();
+    const server = fakeServer();
+    const { offer } = offerOf('tostador', 'paris');
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
+    // Dos «sí» a la vez (la voz y el botón) y uno más después.
+    const [first, second] = await Promise.all([
+      call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, server.payer),
+      call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, server.payer),
+    ]);
+    const third = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, server.payer);
+    expect(server.pays).toBe(1);
     expect(store.getState().orders).toHaveLength(1);
+    expect(second.data.referencia).toBe(first.data.referencia);
+    expect(third.data.referencia).toBe(first.data.referencia);
+    expect(third.data.yaExistia).toBe(true);
+    expect(third.data.estado).toBe('pago-de-prueba-registrado');
+    expect(String(third.data.nota)).toContain('no se pagó de nuevo');
   });
 
-  it('sin la cadena disponible, compra como pago de prueba sin comprobante', async () => {
+  it('pago rechazado: no queda operación y Javiera recibe el motivo en una frase sencilla', async () => {
     const { store } = setup();
+    const server = fakeServer(() => ({ status: 'rechazado', error: 'OverPeriodBudget' }));
     const { offer } = offerOf('tostador', 'paris');
     const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
-    const bought = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, noChain);
-    expect(bought.data.comprado).toBe(true);
-    expect(store.getState().orders[0].receipt).toBeNull();
-  });
-
-  it('si el programa de la cadena rechaza, no hay pedido y lo dice en una frase', async () => {
-    const { store } = setup();
-    const { offer } = offerOf('tostador', 'paris');
-    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
-    const refused = async (): Promise<ChainOutcome> => ({ status: 'rechazado', error: 'OverPeriodBudget' });
-    const bought = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, refused);
-    expect(bought.data.comprado).toBe(false);
-    expect(String(bought.data.motivo)).toContain('No alcanza');
+    const refused = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, server.payer);
+    expect(refused.data.estado).toBe('pago-rechazado');
+    expect(refused.data.paraDecir).toBe('No alcanza con lo que queda del permiso por ahora. No se cobró nada.');
+    expect(refused.effect.kind).toBe('none');
     expect(store.getState().orders).toHaveLength(0);
+  });
+
+  it('pago incierto: el servidor paga, la respuesta se pierde, y nada se cobra dos veces', async () => {
+    const { store, storage } = setup();
+    const server = fakeServer();
+    server.loseReply = true;
+    const { offer } = offerOf('tostador', 'paris');
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
+    const lost = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, server.payer);
+    expect(lost.data.estado).toBe('pago-sin-confirmar');
+    expect(lost.data.paraDecir).toBe('Todavía no pude confirmar el pago. No hace falta que lo repita.');
+    expect(String(lost.data.siguiente)).toContain('No llame confirmPurchase de nuevo');
+    expect(String(lost.data.paraDecir)).not.toMatch(/comprado|pagado|quedó registrado/i);
+    expect(server.pays).toBe(1);
+    // La referencia quedó guardada en el aparato antes de pedir el pago.
+    const [pending] = store.getState().orders;
+    expect(pending.payment).toBe('sin-confirmar');
+    expect(pending.operation?.token).toContain('token-');
+
+    // Un segundo «sí» recupera la misma operación: no se le pide otro pago al servidor.
+    server.loseReply = false;
+    const again = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, server.payer);
+    expect(again.data.referencia).toBe(lost.data.referencia);
+    expect(again.data.estado).toBe('pago-sin-confirmar');
+    expect(server.pays).toBe(1);
+
+    // Una recarga: otra página lee lo guardado y consulta el estado, sin pagar.
+    const reloaded = new FamilyStore(storage, () => Date.parse('2026-12-03T15:01:00Z'));
+    expect(reloaded.pendingOrders()).toHaveLength(1);
+    const repeated = await reloaded.confirmAndPay(String(proposed.data.quoteId), server.payer);
+    expect(repeated.ok && repeated.repeated && repeated.order.id).toBe(pending.id);
+    expect(await reloaded.recheck(pending.id, server.payer)).toBe('confirmado');
+    expect(server.pays).toBe(1);
+    expect(reloaded.getState().orders).toHaveLength(1);
+    expect(reloaded.getState().orders[0].payment).toBe('confirmado');
+  });
+
+  it('pago incierto que al final no se hizo: se quita la operación y vuelve la aprobación de la familia', async () => {
+    const { store } = setup();
+    const server = fakeServer(() => ({ status: 'sin-confirmar' }));
+    const { offer } = offerOf('estufa', 'falabella');
+    const first = await call(store, 'proposePurchase', { offerId: offer.id });
+    await call(store, 'askFamilyPermission', { quoteId: first.data.quoteId });
+    store.answerRequest(store.getState().requests[0].id, true);
+    const approved = await call(store, 'proposePurchase', { offerId: offer.id });
+    const lost = await call(store, 'confirmPurchase', { quoteId: approved.data.quoteId }, server.payer);
+    expect(lost.data.estado).toBe('pago-sin-confirmar');
+    expect(store.getState().requests[0].status).toBe('usada');
+    // Mientras no se sabe, el monto cuenta en el mes: no se gasta dos veces.
+    expect(spentThisMonth(store.getState().orders, new Date('2026-12-03T15:00:00Z'))).toBe(offer.price + SERVICE_SHIPPING);
+    expect(await store.recheck(store.getState().orders[0].id, server.payer)).toBe('no-pagado');
+    expect(store.getState().orders).toHaveLength(0);
+    expect(store.getState().requests[0].status).toBe('aprobada');
+  });
+
+  it('modo local: sin servidor que firme, es una simulación y así se dice', async () => {
+    const { store } = setup();
+    const { offer } = offerOf('tostador', 'paris');
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
+    const done = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, localOnlyPayer);
+    expect(done.data.estado).toBe('simulacion');
+    expect(done.data.paraDecir).toBe(PAYMENT_WORDS.simulado);
+    expect(String(done.data.paraDecir)).toContain('simulación en este aparato');
+    expect(store.getState().orders[0].payment).toBe('simulado');
+    expect(store.getState().orders[0].receipt).toBeNull();
+    expect(String(done.data.paraDecir)).not.toMatch(/comprado|pagado|quedó registrado|llega/i);
+  });
+
+  it('cotización vencida: pasados 5 minutos no se paga y Javiera debe proponer de nuevo', async () => {
+    const { store, advance } = setup();
+    const server = fakeServer();
+    const { offer } = offerOf('tostador', 'paris');
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
+    advance(QUOTE_TTL_MS + 1);
+    const late = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, server.payer);
+    expect(late.data.estado).toBe('no-se-hizo');
+    expect(String(late.data.motivo)).toContain('venció');
+    expect(server.quotes).toBe(0);
+    expect(server.pays).toBe(0);
+    expect(store.getState().orders).toHaveLength(0);
+  });
+
+  it('permiso pausado: ni la propuesta ni el sí pagan, y el motivo no lleva nombres', async () => {
+    const { store } = setup();
+    const server = fakeServer();
+    const { offer } = offerOf('tostador', 'paris');
+    const proposed = await call(store, 'proposePurchase', { offerId: offer.id });
+    store.setPaused(true);
+    const stopped = await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId }, server.payer);
+    expect(stopped.data.estado).toBe('no-se-hizo');
+    expect(stopped.data.motivo).toBe('Su familiar dejó las compras en pausa por ahora.');
+    expect(server.pays).toBe(0);
+    const blocked = await call(store, 'proposePurchase', { offerId: offer.id });
+    expect(blocked.data.sePuedeComprar).toBe(false);
+    expect(blocked.raw).not.toMatch(/Camila|Rosa/);
+  });
+
+  it('la respuesta del servidor se lee sin suponer: sin respuesta es «sin confirmar», un rechazo es definitivo', () => {
+    expect(readPayReply(null)).toEqual({ status: 'sin-confirmar' });
+    expect(readPayReply({ status: 502, data: { estado: 'sin-confirmar' } })).toEqual({ status: 'sin-confirmar' });
+    expect(readPayReply({ status: 504, data: {} })).toEqual({ status: 'sin-confirmar' });
+    expect(readPayReply({ status: 200, data: { estado: 'confirmado', signature: 'f', explorer: 'https://explorer.solana.com/tx/f?cluster=devnet' } }).status).toBe('confirmado');
+    // Un 200 sin comprobante no se da por pagado.
+    expect(readPayReply({ status: 200, data: {} })).toEqual({ status: 'sin-confirmar' });
+    expect(readPayReply({ status: 409, data: { error: 'OverPurchaseCap' } })).toEqual({ status: 'rechazado', error: 'OverPurchaseCap' });
+    expect(readPayReply({ status: 410, data: { error: 'cotizacion-vencida' } })).toEqual({ status: 'rechazado', error: 'cotizacion-vencida' });
+    expect(readPayReply({ status: 503, data: { error: 'firma-deshabilitada' } })).toEqual({ status: 'rechazado', error: 'FirmaDeshabilitada' });
+    expect(readStatusReply(null)).toEqual({ status: 'sin-confirmar' });
+    expect(readStatusReply({ status: 200, data: { estado: 'no-pagado' } })).toEqual({ status: 'no-pagado' });
+    expect(rejectionText('Paused', 'su familiar')).toBe('Su familiar dejó las compras en pausa. No se cobró nada.');
+    expect(rejectionText('algo-nuevo', 'su familiar')).toBe('El pago de prueba no se hizo. No se cobró nada.');
   });
 
   it('sobre el tope, dice el motivo, no deja confirmar y ofrece pedir permiso', async () => {
@@ -205,7 +383,7 @@ describe('herramientas de compra de Javiera', () => {
     expect(proposed.data.sePuedeComprar).toBe(false);
     expect(String(proposed.data.motivo)).toContain('máximo por compra');
     expect(String(proposed.data.siguiente)).toContain('askFamilyPermission');
-    expect((await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId })).data.comprado).toBe(false);
+    expect((await call(store, 'confirmPurchase', { quoteId: proposed.data.quoteId })).data.estado).toBe('no-se-hizo');
     expect(store.getState().orders).toHaveLength(0);
   });
 
@@ -221,7 +399,7 @@ describe('herramientas de compra de Javiera', () => {
 
   it('confirmPurchase no acepta un quoteId inventado ni vacío', async () => {
     const { store } = setup();
-    for (const quoteId of ['', 'q123', undefined]) expect((await call(store, 'confirmPurchase', { quoteId })).data.comprado).toBe(false);
+    for (const quoteId of ['', 'q123', undefined]) expect((await call(store, 'confirmPurchase', { quoteId })).data.estado).toBe('no-se-hizo');
   });
 });
 
@@ -243,7 +421,7 @@ describe('pedir permiso dentro de la app', () => {
     const again = await call(store, 'proposePurchase', { offerId: offer.id });
     expect(again.data.sePuedeComprar).toBe(true);
     expect(again.data.aprobadaPorLaFamilia).toBe(true);
-    expect((await call(store, 'confirmPurchase', { quoteId: again.data.quoteId })).data.comprado).toBe(true);
+    expect((await call(store, 'confirmPurchase', { quoteId: again.data.quoteId })).data.estado).toBe('pago-de-prueba-registrado');
     // La aprobación se usa una sola vez.
     expect(store.getState().requests[0].status).toBe('usada');
     expect((await call(store, 'proposePurchase', { offerId: offer.id })).data.sePuedeComprar).toBe(false);

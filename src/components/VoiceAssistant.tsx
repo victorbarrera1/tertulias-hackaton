@@ -15,8 +15,10 @@ import { MicIcon } from './MicIcon.tsx';
 
 // Asistente de voz «Javiera» (ElevenLabs Agents).
 //
-// Este archivo se carga solo después de que la persona acepta usar el micrófono.
-// Antes de eso, nada de este código corre y nada viaja a ElevenLabs.
+// Este archivo se carga solo después de que la persona acepta el aviso (quién procesa la voz, para
+// qué y cuánto se guarda). Antes de eso, nada de este código corre y nada viaja a ElevenLabs.
+// Ojo: ocultar un dato en pantalla no evita que el proveedor reciba el audio. Por eso la página le
+// pide a la persona que no diga datos personales, y Javiera no los pide.
 // La conversación escrita vive en la memoria de esta pantalla: se borra al cerrarla.
 
 interface Line {
@@ -271,8 +273,21 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
   );
 
   const muteButton = connected && !textOnly && (
-    <button type="button" className="quiet-btn" onClick={() => setMuted(!isMuted)}>
+    <button type="button" className="quiet-btn" onClick={() => setMuted(!isMuted)} aria-pressed={isMuted}>
       {isMuted ? 'Encender micrófono' : 'Apagar micrófono'}
+    </button>
+  );
+
+  /** «Repetir»: Javiera dice de nuevo lo último. Sirve si la persona no alcanzó a oír. */
+  const repeatButton = connected && lastAgent && (
+    <button
+      type="button"
+      className="quiet-btn"
+      onClick={() => {
+        sendUserMessage('Repita lo último, por favor.');
+      }}
+    >
+      Repetir
     </button>
   );
 
@@ -316,6 +331,12 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
             {said}
           </p>
         )}
+        {(repeatButton || muteButton) && (
+          <div className="elder-bar__controls">
+            {repeatButton}
+            {muteButton}
+          </div>
+        )}
         {writeRow}
       </section>
     );
@@ -324,6 +345,7 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
   return (
     <section className="elder" aria-label="Conversación con Javiera">
       <div className="elder-top">
+        {!problem && !ended && repeatButton}
         {muteButton}
         {!problem && !ended && stopButton}
       </div>
@@ -363,7 +385,7 @@ function Panel({ catalog, textOnly, onEffect, context, compact, onMicBlocked, on
 
       {writeRow}
       {!textOnly && !problem && !ended && (
-        <p className="elder-hint optional">Su voz no se graba. Javiera solo compra si usted dice que sí.</p>
+        <p className="elder-hint optional">Su voz no se graba. Es una demostración: las compras son de prueba.</p>
       )}
     </section>
   );

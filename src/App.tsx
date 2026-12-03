@@ -13,10 +13,11 @@ import { TestSheet, type TestStart } from './components/TestSheet.tsx';
 import { TestStore, type TestStoreStep } from './components/TestStore.tsx';
 import { ViewTitle } from './components/ViewTitle.tsx';
 import { VoiceBoundary } from './components/VoiceBoundary.tsx';
+import { VoiceNotice } from './components/VoiceNotice.tsx';
 import { findProduct, products, snapshot, stores } from './data/index.ts';
 import { durationText } from './lib/attempts.ts';
-import { chainErrorText, payOnChain } from './lib/chainPay.ts';
-import { DELIVERY_TEXT, examplePlan, refusalText } from './lib/family.ts';
+import { chainPayer, forgetSession, rejectionText } from './lib/chainPay.ts';
+import { examplePlan, PAYMENT_WORDS, refusalText } from './lib/family.ts';
 import { familyStore, useFamily } from './lib/familyStore.ts';
 import { cheapestIds, rankOffers } from './lib/compare.ts';
 import { guideContext, micMustBeOff, startGuide, toRecord, type GuideState, type PurchaseRecord } from './lib/guide.ts';
@@ -24,6 +25,7 @@ import { isCatalogQuestion, parseBudget, searchCatalog } from './lib/search.ts';
 import { stopSpeaking } from './lib/speech.ts';
 import { clearState, loadState, saveState } from './lib/storage.ts';
 import { VoiceAutoContext } from './lib/useSpeech.ts';
+import { acceptVoiceConsent, forgetVoiceConsent, hasVoiceConsent } from './lib/voiceConsent.ts';
 import type { ToolEffect } from './lib/voiceTools.ts';
 import type { Attempt, CatalogProduct, Screen } from './types.ts';
 
@@ -97,7 +99,7 @@ export default function App() {
   const [teamEntry] = useState(teamEntryFromUrl);
 
   /** Compra guiada en curso. Queda guardada en el aparato para retomarla al volver de la tienda. */
-  const [guide, setGuide] = useState<GuideState | null>(initial.guide);
+  const [guide, setGuide] = useState<GuideState | null>(null);
   const [purchases, setPurchases] = useState<PurchaseRecord[]>(initial.purchases);
   /** Artículo de la tienda de prueba. */
   const [practice, setPractice] = useState<{ item: string; price: number } | null>(null);
@@ -107,16 +109,17 @@ export default function App() {
   const [voiceEndsSoon, setVoiceEndsSoon] = useState(false);
   const [focusSearch, setFocusSearch] = useState(0);
 
-  // Si había una compra guiada sin terminar, la página abre en la guía.
-  const [screen, setScreen] = useState<Screen>(() =>
-    familyEntryFromUrl() ? 'familia' : initial.guide && initial.guide.step !== 'fin' ? 'guia' : 'inicio',
-  );
+  // La página abre siempre en la portada (o en la pantalla de la familia). Una guía guardada por la
+  // versión anterior, que mandaba a la tienda, ya no se retoma.
+  const [screen, setScreen] = useState<Screen>(() => (familyEntryFromUrl() ? 'familia' : 'inicio'));
   /** Compra en familia: la propuesta en pantalla y el último pedido. */
   const family = useFamily();
   const [quoteId, setQuoteId] = useState<string | null>(null);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
+  /** Se está consultando un pago sin confirmar. */
+  const [checking, setChecking] = useState(false);
   const [productId, setProductId] = useState<string | null>(null);
   /** La opción que se muestra. Si no hay, la primera. */
   const [offerId, setOfferId] = useState<string | null>(null);
@@ -131,6 +134,8 @@ export default function App() {
   const [confirmClear, setConfirmClear] = useState(false);
   /** La persona está hablando o escribiendo con la agente. Vale solo hasta que termina. */
   const [voice, setVoice] = useState<null | 'voz' | 'texto'>(null);
+  /** Aviso antes del primer uso de Javiera: quién procesa la voz o el mensaje. */
+  const [notice, setNotice] = useState<null | 'voz' | 'texto'>(null);
   const [run, setRun] = useState<TestRun | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const runRef = useRef<TestRun | null>(null);
@@ -166,6 +171,12 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [voiceEndsSoon, voice]);
 
+  // Al abrir la página (también después de recargarla), se consulta cada pago que quedó sin
+  // confirmar. Consultar nunca paga de nuevo.
+  useEffect(() => {
+    for (const pending of familyStore.pendingOrders()) void familyStore.recheck(pending.id, chainPayer);
+  }, []);
+
   // Reloj de la prueba. Solo informa: nunca corta ni apura a la persona.
   useEffect(() => {
     if (!run) return;
@@ -191,6 +202,7 @@ export default function App() {
 
   const go = (next: Screen) => {
     stopSpeaking();
+    setNotice(null);
     setScreen(next);
   };
 
@@ -287,25 +299,43 @@ export default function App() {
     go('compra');
   };
 
-  /** «Sí, comprar» con el botón. Las mismas reglas que cuando lo pide Javiera, y el pago en la cadena. */
+  /**
+   * «Sí, comprar» con el botón. Las mismas reglas que cuando lo pide Javiera. Si Javiera ya pidió
+   * este mismo pago, el botón espera ese resultado: nunca se paga dos veces.
+   */
   const buy = async () => {
-    if (!quote || paying) return;
+    if (!quote || paying || payError) return;
     setPaying(true);
     setPayError(null);
-    const result = await familyStore.confirmAndPay(quote.id, payOnChain);
+    const result = await familyStore.confirmAndPay(quote.id, chainPayer);
     setPaying(false);
     if (result.ok) {
       finishRun(true, offerIsCheapest(quote.productId, quote.offerId));
       setOrderId(result.order.id);
       go('pedido');
-    } else if (result.error === 'cadena') {
-      setPayError(chainErrorText(result.chainError, family.plan?.familyName ?? 'Su familia'));
-    } else if (result.error === 'vencida' || result.error === 'usada') {
-      // La propuesta venció mientras la persona pensaba: se pide otra con el mismo producto.
-      const target = findProduct(quote.productId);
-      if (target) want(target, quote.offerId);
+    } else if (result.error === 'rechazado') {
+      setPayError(rejectionText(result.reason, family.plan?.familyName ?? 'su familia'));
+    } else if (result.error === 'vencida') {
+      // La propuesta venció mientras la persona pensaba: se dice, y la persona pide otra si quiere.
+      setPayError('Pasaron más de 5 minutos y la propuesta venció. No se cobró nada.');
+    } else if (result.error === 'usada') {
+      setPayError('Esa propuesta ya se usó. No se cobró nada de nuevo.');
     }
     // Si una regla cambió, la pantalla ya muestra el motivo y el botón para pedir permiso.
+  };
+
+  /** Consulta un pago sin confirmar. No paga de nuevo. */
+  const recheck = async (id: string) => {
+    if (checking) return;
+    setChecking(true);
+    const outcome = await familyStore.recheck(id, chainPayer);
+    setChecking(false);
+    if (outcome === 'no-pagado') {
+      // El pago no se hizo: la operación se quitó y no se cobró nada.
+      setOrderId(null);
+      setPayError('El pago de prueba no se hizo. No se cobró nada.');
+      go(quote ? 'compra' : 'inicio');
+    }
   };
 
   /** «Pedirle permiso»: la solicitud llega a la pantalla de la familia, en la misma app. */
@@ -390,12 +420,25 @@ export default function App() {
     }
   };
 
-  // Un toque en el micrófono y la conversación empieza. El aviso sobre la voz está escrito junto
-  // al botón, y el navegador pide su propio permiso para el micrófono.
-  const askToTalk = () => {
+  // Primer toque: la página avisa quién procesa la voz, para qué y cuánto se guarda. Después de que
+  // la persona acepta, el navegador pide su propio permiso para el micrófono. Antes de aceptar, el
+  // código de la asistente ni siquiera se carga.
+  const startVoice = (mode: 'voz' | 'texto') => {
     stopSpeaking();
     setMicBlocked(false);
-    setVoice('voz');
+    if (hasVoiceConsent()) {
+      setNotice(null);
+      setVoice(mode);
+    } else {
+      setNotice(mode);
+    }
+  };
+  const askToTalk = () => startVoice('voz');
+  const acceptNotice = () => {
+    if (!notice) return;
+    acceptVoiceConsent();
+    setVoice(notice);
+    setNotice(null);
   };
 
   /** Buscar escribiendo, sin Javiera. Funciona siempre, también si la voz falla. */
@@ -410,6 +453,8 @@ export default function App() {
   const clearAll = () => {
     clearState();
     familyStore.clear();
+    forgetSession();
+    forgetVoiceConsent();
     setAttempts([]);
     setPurchases([]);
     setGuide(null);
@@ -425,24 +470,27 @@ export default function App() {
   else if (shown === 'comparacion' && product)
     voiceContext = `En pantalla: una opción de ${product.name} (productId ${product.id}), offerId ${offerId ?? offers[0]?.id ?? ''}. Botones: La quiero y Ver otra opción.`;
   else if (shown === 'compra' && quote) {
+    // Lo que viaja al proveedor de voz no lleva nombres: la familia es «su familiar».
     const asked = familyStore.requestFor(quote.offerId, quote.total);
     const status =
       asked?.status === 'aprobada'
-        ? `${family.plan?.familyName ?? 'La familia'} aprobó esta compra: use proposePurchase de nuevo y pregunte «¿Lo compro?».`
+        ? 'Su familiar aprobó esta compra: use proposePurchase de nuevo, lea el resumen y pregunte «¿Lo compro?».'
         : asked?.status === 'pendiente'
-          ? `Se pidió permiso a ${family.plan?.familyName ?? 'la familia'}; todavía no responde.`
+          ? 'Se pidió permiso a su familiar; todavía no responde.'
           : asked?.status === 'rechazada'
-            ? `${family.plan?.familyName ?? 'La familia'} no aprobó esta compra.`
+            ? 'Su familiar no aprobó esta compra.'
             : '';
-    voiceContext = `En pantalla: ${quote.product} en ${quote.storeName}, total ${quote.total} pesos. quoteId: ${quote.id}. ${status}`.trim();
+    voiceContext = `En pantalla: ${quote.product} en ${quote.storeName}, total ${quote.total} pesos, compra de prueba. quoteId: ${quote.id}. ${status}`.trim();
   }
   else if (shown === 'pedido' && order)
-    voiceContext = `La compra quedó hecha. Pedido ${order.id}: ${order.product} en ${order.storeName}. Llega ${DELIVERY_TEXT}. No la repita.`;
+    voiceContext = `En pantalla: ${PAYMENT_WORDS[order.payment]} Referencia ${order.id}: ${order.product} en ${order.storeName}. No llame confirmPurchase de nuevo. No diga «comprado», «pagado» ni una fecha de entrega.`;
   else if (shown === 'tienda-prueba') voiceContext = `Tienda de prueba del equipo, paso: ${storeStep}. No es una tienda real y no se cobra dinero.`;
 
   // En el pago, el micrófono queda apagado: la persona escribe tarjeta, claves o códigos.
   const payingNow = (shown === 'guia' && guide !== null && micMustBeOff(guide.step)) || (shown === 'tienda-prueba' && storeStep === 'pago');
-  const cover = shown === 'inicio' && !writing;
+  /** El aviso de Javiera ocupa toda la pantalla: una sola cosa a la vez. */
+  const noticeOpen = notice !== null && voice === null;
+  const cover = shown === 'inicio' && !writing && !noticeOpen;
   /** Con la agente activa en el inicio, la conversación ocupa toda la pantalla. */
   const voiceFull = voice !== null && shown === 'inicio';
 
@@ -518,7 +566,9 @@ export default function App() {
           </VoiceBoundary>
         )}
 
-        {voice === null && shown !== 'inicio' && shown !== 'prueba' && shown !== 'familia' && (
+        {noticeOpen && notice !== null && <VoiceNotice mode={notice} onAccept={acceptNotice} onLocal={writeLocally} onBack={goHome} />}
+
+        {voice === null && !noticeOpen && shown !== 'inicio' && shown !== 'prueba' && shown !== 'familia' && (
           <div className="screen-top">
             <button type="button" className="quiet-btn" onClick={goHome}>
               Inicio
@@ -536,7 +586,7 @@ export default function App() {
           </div>
         )}
 
-        {shown === 'inicio' && !voiceFull && (
+        {!noticeOpen && shown === 'inicio' && !voiceFull && (
           <Home
             products={products}
             matches={matches}
@@ -556,20 +606,15 @@ export default function App() {
             }}
             onHideCatalog={clearSearch}
             onPick={(id) => openProduct(id, pendingBudget)}
-            onChat={() => {
-              stopSpeaking();
-              setVoice('texto');
-            }}
+            onChat={() => startVoice('texto')}
             onHelp={openHelp}
             onPrivacy={() => go('privacidad')}
             onTeam={() => go('prueba')}
-            familyName={family.plan && !family.plan.paused ? family.plan.familyName : null}
-            onFamily={() => go('familia')}
             onProducts={() => go('productos')}
           />
         )}
 
-        {shown === 'comparacion' && product && (
+        {!noticeOpen && shown === 'comparacion' && product && (
           <OfferScreen
             key={`${product.id}-${offerId ?? 'primera'}`}
             product={product}
@@ -582,7 +627,7 @@ export default function App() {
           />
         )}
 
-        {shown === 'guia' && guide && (
+        {!noticeOpen && shown === 'guia' && guide && (
           <PurchaseGuide
             key={guide.step}
             guide={guide}
@@ -613,7 +658,7 @@ export default function App() {
           />
         )}
 
-        {shown === 'tienda-prueba' && practice && (
+        {!noticeOpen && shown === 'tienda-prueba' && practice && (
           <TestStore
             item={practice.item}
             price={practice.price}
@@ -643,7 +688,7 @@ export default function App() {
           />
         )}
 
-        {shown === 'productos' && (
+        {!noticeOpen && shown === 'productos' && (
           <>
             <div className="screen-body">
               <ViewTitle docTitle="Productos" className="q">
@@ -654,26 +699,34 @@ export default function App() {
           </>
         )}
 
-        {shown === 'compra' && quote && family.plan && (
+        {!noticeOpen && shown === 'compra' && quote && family.plan && (
           <PurchaseScreen
             quote={quote}
             plan={family.plan}
             orders={family.orders}
             requests={family.requests}
-            paying={paying}
+            paying={paying || familyStore.isPaying(quote.id)}
             payError={payError}
             onBuy={() => void buy()}
+            onRetry={() => {
+              const target = findProduct(quote.productId);
+              if (target) want(target, quote.offerId);
+            }}
             onAsk={askFamily}
             onOther={() => {
+              if (paying || familyStore.isPaying(quote.id)) return;
+              setPayError(null);
               setQuoteId(null);
               go('comparacion');
             }}
           />
         )}
 
-        {shown === 'pedido' && order && <OrderDone order={order} plan={family.plan} onHome={goHome} />}
+        {!noticeOpen && shown === 'pedido' && order && (
+          <OrderDone order={order} plan={family.plan} checking={checking} onRecheck={() => void recheck(order.id)} onHome={goHome} />
+        )}
 
-        {shown === 'familia' && (
+        {!noticeOpen && shown === 'familia' && (
           <FamilyScreen
             plan={family.plan}
             orders={family.orders}
@@ -683,13 +736,14 @@ export default function App() {
             onPause={(paused) => familyStore.setPaused(paused)}
             onClear={() => familyStore.clear()}
             onAnswer={(id, approve) => familyStore.answerRequest(id, approve)}
+            onRecheck={(id) => void recheck(id)}
             onOpenPerson={goHome}
           />
         )}
 
-        {shown === 'privacidad' && <Privacy onClear={clearAll} onBack={goHome} />}
+        {!noticeOpen && shown === 'privacidad' && <Privacy onClear={clearAll} onBack={goHome} />}
 
-        {shown === 'prueba' && (
+        {!noticeOpen && shown === 'prueba' && (
           <TestSheet
             attempts={attempts}
             purchases={purchases}

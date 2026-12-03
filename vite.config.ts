@@ -60,6 +60,7 @@ export default defineConfig(({ mode }) => {
         ELEVENLABS_AGENT_ID: env.ELEVENLABS_AGENT_ID ?? '',
         AGENTE_SOLANA_CLAVE: env.AGENTE_SOLANA_CLAVE ?? '',
         SOLANA_RPC_URL: env.SOLANA_RPC_URL ?? '',
+        PAGO_DEVNET: env.PAGO_DEVNET ?? '',
       }),
     ],
     build: {

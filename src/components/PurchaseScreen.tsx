@@ -1,20 +1,21 @@
 import {
   approvalFor,
   checkPurchase,
-  DELIVERY_TEXT,
+  PAYMENT_TITLES,
+  PAYMENT_WORDS,
   refusalText,
+  TEST_NOTE,
   type FamilyPlan,
   type Order,
   type PermissionRequest,
   type Quote,
 } from '../lib/family.ts';
+import { latestRequest } from '../lib/familyStore.ts';
 import { formatPrice } from '../lib/format.ts';
 import { priceInWords } from '../lib/priceWords.ts';
 import { useAutoSpeak } from '../lib/useSpeech.ts';
 import { ListenButton } from './ListenButton.tsx';
 import { ViewTitle } from './ViewTitle.tsx';
-
-const TEST_NOTE = 'Compra de prueba: no se cobra dinero real ni se hace el pedido en la tienda.';
 
 interface PurchaseScreenProps {
   quote: Quote;
@@ -26,6 +27,8 @@ interface PurchaseScreenProps {
   /** El último pago no se pudo hacer, en una frase. */
   payError: string | null;
   onBuy: () => void;
+  /** Después de un pago que no se hizo: pedir una propuesta nueva. Nunca reintenta sola. */
+  onRetry: () => void;
   onAsk: () => void;
   onOther: () => void;
 }
@@ -36,12 +39,12 @@ interface PurchaseScreenProps {
  * Si una regla de la familia no se cumple, no hay botón para comprar: hay uno para pedir permiso,
  * y la solicitud llega a la pantalla de la familia. Nadie sale de la página.
  */
-export function PurchaseScreen({ quote, plan, orders, requests, paying, payError, onBuy, onAsk, onOther }: PurchaseScreenProps) {
+export function PurchaseScreen({ quote, plan, orders, requests, paying, payError, onBuy, onRetry, onAsk, onOther }: PurchaseScreenProps) {
   // Las reglas se miran con el permiso vigente: si la familia aprueba o sube el tope, la pantalla cambia sola.
   const now = new Date();
   const approval = approvalFor(requests, quote.offerId, quote.total, now);
   const check = checkPurchase(plan, orders, quote.store, quote.total, now, approval !== undefined);
-  const request = [...requests].reverse().find((item) => item.offerId === quote.offerId && item.total === quote.total && item.status !== 'usada');
+  const request = latestRequest(requests, quote.offerId, quote.total, now);
   const reason = check.refusal ? refusalText(check.refusal, plan, check, quote.storeName) : '';
   const canAsk = check.refusal === 'tope' || check.refusal === 'presupuesto';
   const waiting = !check.ok && request?.status === 'pendiente';
@@ -49,8 +52,9 @@ export function PurchaseScreen({ quote, plan, orders, requests, paying, payError
 
   const spoken = check.ok
     ? [
-        `${quote.product}, en ${quote.storeName}. Total ${priceInWords(quote.total)}, con el despacho a su casa.`,
-        approval ? `${plan.familyName} aprobó esta compra. ¿Lo compro?` : `Lo paga el permiso de compras de ${plan.familyName}. ¿Lo compro?`,
+        `${quote.product}, en ${quote.storeName}. Total ${priceInWords(quote.total)}, con el despacho${quote.serviceShipping ? ' de prueba' : ''}.`,
+        TEST_NOTE,
+        approval ? `${plan.familyName} aprobó esta compra. ¿Lo compro?` : `Usa el permiso de compras de ${plan.familyName}. ¿Lo compro?`,
       ]
     : waiting
       ? [`Le pedimos permiso a ${plan.familyName}. Cuando apruebe, aquí aparece Sí, comprar.`]
@@ -95,8 +99,13 @@ export function PurchaseScreen({ quote, plan, orders, requests, paying, payError
     <>
       <div className="screen-body">
         <ViewTitle key={`compra-${quote.id}`} docTitle="¿Lo compro?" className="q">
-          {paying ? 'Pagando…' : '¿Lo compro?'}
+          ¿Lo compro?
         </ViewTitle>
+        {paying && (
+          <p className="sr-only" role="status">
+            Un momento, estoy pidiendo el pago de prueba.
+          </p>
+        )}
         <p className="big-card__what buy-what">{quote.product}</p>
         <dl className="summary buy-summary">
           <div className="summary__row">
@@ -104,7 +113,7 @@ export function PurchaseScreen({ quote, plan, orders, requests, paying, payError
             <dd>{formatPrice(quote.price)}</dd>
           </div>
           <div className="summary__row">
-            <dt>Despacho a su casa</dt>
+            <dt>{quote.serviceShipping ? 'Despacho de prueba' : 'Despacho'}</dt>
             <dd>{formatPrice(quote.shipping)}</dd>
           </div>
           <div className="summary__row summary__row--total">
@@ -122,21 +131,30 @@ export function PurchaseScreen({ quote, plan, orders, requests, paying, payError
               <strong>{plan.familyName} aprobó esta compra.</strong>
             ) : (
               <>
-                Lo paga el permiso de <strong>{plan.familyName}</strong>. Le quedan {formatPrice(check.available)} este mes.
+                Usa el permiso de <strong>{plan.familyName}</strong>. Le quedan {formatPrice(check.available)} este mes.
               </>
             )}
           </p>
         )}
       </div>
       <div className="screen-actions">
-        <button type="button" className="yes" onClick={onBuy} disabled={paying}>
-          {paying ? 'Pagando…' : 'Sí, comprar'}
-        </button>
-        <button type="button" className="no" onClick={onOther} disabled={paying}>
+        {/* Después de un pago que no se hizo, el motivo queda a la vista y nada se reintenta solo. */}
+        {payError ? (
+          <button type="button" className="yes" onClick={onRetry}>
+            Pedir de nuevo
+          </button>
+        ) : (
+          <button type="button" className="yes" onClick={onBuy} aria-disabled={paying} data-busy={paying || undefined}>
+            {paying ? 'Un momento…' : 'Sí, comprar'}
+          </button>
+        )}
+        <button type="button" className="no" onClick={onOther} aria-disabled={paying} data-busy={paying || undefined}>
           No, volver
         </button>
-        <p className="elder-hint optional-xs">
-          {TEST_NOTE} <ListenButton id={`compra-${quote.id}`} texts={spoken} label="Escuchar" stopLabel="Detener" className="link-inline" />
+        {/* Que es una prueba se ve siempre. En el teléfono más bajo, el detalle lo dice «Escuchar». */}
+        <p className="elder-hint test-note">
+          <strong>Compra de prueba:</strong> no se cobra dinero real<span className="optional-xs"> ni se envía un pedido a la tienda</span>.{' '}
+          <ListenButton id={`compra-${quote.id}`} texts={spoken} label="Escuchar" stopLabel="Detener" className="link-inline" />
         </p>
       </div>
     </>
@@ -146,37 +164,58 @@ export function PurchaseScreen({ quote, plan, orders, requests, paying, payError
 interface OrderDoneProps {
   order: Order;
   plan: FamilyPlan | null;
+  /** Se está consultando el estado del pago. */
+  checking: boolean;
+  /** Consultar el estado de un pago sin confirmar. Nunca paga de nuevo. */
+  onRecheck: () => void;
   onHome: () => void;
 }
 
-/** «Listo, quedó comprado». La persona no salió de la página en ningún momento. */
-export function OrderDone({ order, plan, onHome }: OrderDoneProps) {
+/**
+ * Qué pasó después del «sí», con las mismas palabras que dice Javiera y que ve la familia.
+ * Nunca dice «comprado», «pagado» ni una fecha de entrega: esta demostración no envía un pedido
+ * a la tienda. La persona no salió de la página en ningún momento.
+ */
+export function OrderDone({ order, plan, checking, onRecheck, onHome }: OrderDoneProps) {
+  const words = PAYMENT_WORDS[order.payment];
+  const uncertain = order.payment === 'sin-confirmar';
   const spoken = [
-    `Listo. Quedó comprado: ${order.product}, en ${order.storeName}. Llega ${DELIVERY_TEXT} a su casa.`,
-    plan ? `${plan.familyName} ya lo ve en su pantalla.` : '',
+    words,
+    `${order.product}, en ${order.storeName}.`,
+    uncertain ? 'Guardé la referencia para consultar, sin cobrar de nuevo.' : plan ? `${plan.familyName} lo ve en su pantalla.` : '',
   ].filter((line) => line !== '');
-  useAutoSpeak(spoken, `pedido-${order.id}`);
+  useAutoSpeak(spoken, `pedido-${order.id}-${order.payment}`);
 
   return (
     <>
       <div className="screen-body">
-        <ViewTitle key={`pedido-${order.id}`} docTitle="Compra lista" className="q">
-          ✓ Listo, quedó comprado
+        <ViewTitle key={`pedido-${order.id}-${order.payment}`} docTitle={PAYMENT_TITLES[order.payment]} className="q q--state">
+          {PAYMENT_TITLES[order.payment]}
         </ViewTitle>
-        <p className="lead">
-          {order.product}, en {order.storeName}. Llega <strong>{DELIVERY_TEXT}</strong> a su casa.
+        <p className="lead" role="status">
+          {order.payment === 'confirmado' && 'Esta demostración no envía un pedido a la tienda.'}
+          {order.payment === 'sin-confirmar' && 'No hace falta que lo repita. Guardé la referencia para consultar, sin cobrar de nuevo.'}
+          {order.payment === 'simulado' && 'Fue en este aparato. No se pagó nada y no se envió un pedido a la tienda.'}
         </p>
-        <p className="order-number">Pedido {order.id}</p>
+        <p className="order-number">Referencia {order.id}</p>
         <p className="elder-hint">
-          Pagado: {formatPrice(order.total)}, con el permiso de {plan?.familyName ?? 'su familia'}.{' '}
-          {plan ? `${plan.familyName} ya lo ve en su pantalla.` : ''}
+          {order.product}, en {order.storeName}: {formatPrice(order.total)} de prueba.{' '}
+          {order.payment === 'confirmado' && plan ? `${plan.familyName} puede ver el comprobante en su pantalla.` : ''}
+          {order.payment === 'simulado' && plan ? `${plan.familyName} lo ve en su pantalla.` : ''}
         </p>
       </div>
       <div className="screen-actions">
-        <button type="button" className="yes" onClick={onHome}>
+        {uncertain && (
+          <button type="button" className="yes" onClick={onRecheck} disabled={checking}>
+            {checking ? 'Consultando…' : 'Consultar de nuevo'}
+          </button>
+        )}
+        <button type="button" className={uncertain ? 'no' : 'yes'} onClick={onHome}>
           Volver al inicio
         </button>
-        <p className="elder-hint optional-xs">{TEST_NOTE}</p>
+        <p className="elder-hint optional-xs">
+          <ListenButton id={`pedido-${order.id}-${order.payment}`} texts={spoken} label="Escuchar" stopLabel="Detener" className="link-inline" />
+        </p>
       </div>
     </>
   );

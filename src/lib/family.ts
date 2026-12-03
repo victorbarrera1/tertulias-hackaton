@@ -5,7 +5,7 @@ import { priceInWords } from './priceWords.ts';
 // Compra en familia: la familia pone las reglas y la persona mayor solo conversa.
 //
 // La familia (por ejemplo, una hija) crea un «permiso de compras»: cuánto se puede gastar en el
-// mes, el máximo por compra, en qué tiendas y con qué tarjeta. La persona mayor elige con Javiera
+// mes, el máximo por compra y en qué tiendas. La persona mayor elige con Javiera
 // y dice «sí». La compra se hace aquí mismo: nadie sale a otra página.
 //
 // Las reglas las aplica este código, no la inteligencia artificial. Javiera solo puede pedir una
@@ -13,15 +13,15 @@ import { priceInWords } from './priceWords.ts';
 // no hay forma de pagarla: la familia tiene que cambiar la regla.
 //
 // Esta versión es una prueba: no se cobra dinero real ni se hace el pedido en la tienda.
+// Por eso nunca se dice «comprado», «pagado» ni una fecha de entrega: esas palabras quedan para
+// una orden confirmada por el comercio, que esta demostración no tiene.
 
-/** Despacho a domicilio del servicio, tarifa fija de la prueba. Las tiendas no publican el suyo. */
+/** Despacho de prueba, tarifa fija de la demostración. No es la tarifa de ninguna tienda. */
 export const SERVICE_SHIPPING = 3990;
 /** Una propuesta vale 5 minutos. Después hay que pedir otra. */
 export const QUOTE_TTL_MS = 5 * 60_000;
-/** Plazo de entrega que se informa. Es de la prueba: no viene de la tienda. */
-export const DELIVERY_TEXT = 'de 3 a 5 días hábiles';
-/** Tarjeta de prueba con la que paga la familia. No se escribe ni se guarda una tarjeta real. */
-export const TEST_CARD = { brand: 'Visa', last4: '6623' } as const;
+/** Cómo se nombra a la familia ante el proveedor de voz: sin nombres. */
+export const FAMILY_SPOKEN = 'su familiar';
 const MAX_ORDERS = 100;
 
 export interface FamilyPlan {
@@ -31,8 +31,6 @@ export interface FamilyPlan {
   familyName: string;
   /** Qué es de la persona: «su hija», «su nieto». */
   relation: string;
-  /** WhatsApp de la familia, solo dígitos y con el 56. Opcional. Se guarda solo en este aparato. */
-  familyPhone: string | null;
   monthlyBudget: number;
   perPurchaseCap: number;
   /** Tiendas permitidas (ids de la revisión de precios). */
@@ -46,6 +44,49 @@ export interface Receipt {
   explorer: string;
 }
 
+/**
+ * Referencia de una operación de pago que emitió el servidor. Con ella se consulta el estado
+ * sin volver a pagar. No lleva datos de la persona.
+ */
+export interface Operation {
+  /** Id de la cotización que emitió el servidor. */
+  id: string;
+  /** La cotización firmada por el servidor, tal como llegó. */
+  token: string;
+}
+
+/**
+ * Qué se sabe del pago de una operación. La pantalla, Javiera y el panel de la familia leen esto:
+ *   confirmado: la red de prueba (Solana devnet) confirmó la transferencia. Hay comprobante.
+ *   sin-confirmar: se pidió el pago y no llegó la respuesta. No se repite: se consulta.
+ *   simulado: el servidor no firma pagos. Fue una simulación en este aparato.
+ */
+export type PaymentState = 'confirmado' | 'sin-confirmar' | 'simulado';
+
+/** Lo que se dice de cada estado. La pantalla lo muestra y Javiera lo dice con las mismas palabras. */
+export const PAYMENT_WORDS: Record<PaymentState, string> = {
+  confirmado: 'El pago de prueba quedó registrado. Esta demostración no envía un pedido a la tienda.',
+  'sin-confirmar': 'Todavía no pude confirmar el pago. No hace falta que lo repita.',
+  simulado: 'Fue una simulación en este aparato. No se pagó nada y no se envió un pedido a la tienda.',
+};
+
+/** El título de la pantalla para cada estado. */
+export const PAYMENT_TITLES: Record<PaymentState, string> = {
+  confirmado: 'El pago de prueba quedó registrado',
+  'sin-confirmar': 'Todavía no pude confirmar el pago',
+  simulado: 'Simulación lista',
+};
+
+/** Cómo lo ve la familia en su lista, en pocas palabras. */
+export const PAYMENT_LABELS: Record<PaymentState, string> = {
+  confirmado: 'Pago de prueba registrado',
+  'sin-confirmar': 'Pago por confirmar',
+  simulado: 'Simulación en este aparato',
+};
+
+/** Lo que se avisa antes de pedir el «sí». */
+export const TEST_NOTE = 'Es una compra de prueba: no se cobra dinero real ni se envía un pedido a la tienda.';
+
 export interface Order {
   id: string;
   product: string;
@@ -55,10 +96,18 @@ export interface Order {
   price: number;
   shipping: number;
   total: number;
-  /** Fecha ISO de la compra. */
+  /** Fecha ISO de la operación. */
   at: string;
-  /** Pago registrado en Solana. null: pago de prueba sin comprobante en la cadena. */
+  /** Qué se sabe del pago de prueba. */
+  payment: PaymentState;
+  /** Comprobante en Solana devnet, solo si el pago quedó confirmado. */
   receipt?: Receipt | null;
+  /** Propuesta de la que salió esta operación: un segundo «sí» recupera la misma. */
+  quoteId?: string | null;
+  /** Referencia del servidor, para consultar un pago sin confirmar. */
+  operation?: Operation | null;
+  /** Aprobación de la familia que usó esta operación, si usó una. */
+  approvalId?: string | null;
 }
 
 export type RequestStatus = 'pendiente' | 'aprobada' | 'rechazada' | 'usada';
@@ -171,7 +220,7 @@ export function refusalText(refusal: Refusal, plan: FamilyPlan | null, check: Pi
   const who = plan ? plan.familyName : 'su familia';
   switch (refusal) {
     case 'sin-permiso':
-      return 'Todavía no hay un permiso de compras de su familia en este teléfono.';
+      return 'Todavía no hay un permiso de compras de su familia en este aparato.';
     case 'pausado':
       return `${who} dejó las compras en pausa por ahora.`;
     case 'tienda':
@@ -185,26 +234,31 @@ export function refusalText(refusal: Refusal, plan: FamilyPlan | null, check: Pi
   }
 }
 
-/** Lo mismo, con los montos en palabras, para que Javiera lo diga. */
+/**
+ * Lo mismo, con los montos en palabras, para que Javiera lo diga. Este texto viaja al proveedor de
+ * voz: por eso no lleva nombres. La familia es siempre «su familiar».
+ */
 export function refusalSpoken(refusal: Refusal, plan: FamilyPlan | null, check: Pick<Check, 'available'>, storeName = 'esa tienda'): string {
-  const who = plan ? plan.familyName : 'su familia';
-  if (refusal === 'tope' && plan) return `Pasa del máximo por compra que puso ${who}: ${priceInWords(plan.perPurchaseCap)}.`;
-  if (refusal === 'presupuesto') return `No alcanza con lo que queda este mes: ${priceInWords(check.available)}.`;
-  return refusalText(refusal, plan, check, storeName);
+  const who = 'Su familiar';
+  switch (refusal) {
+    case 'sin-permiso':
+      return 'Todavía no hay un permiso de compras de su familia en este aparato.';
+    case 'pausado':
+      return `${who} dejó las compras en pausa por ahora.`;
+    case 'tienda':
+      return `${who} no dejó comprar en ${storeName}.`;
+    case 'tope':
+      return plan ? `Pasa del máximo por compra que puso ${FAMILY_SPOKEN}: ${priceInWords(plan.perPurchaseCap)}.` : 'Pasa del máximo por compra.';
+    case 'presupuesto':
+      return `No alcanza con lo que queda este mes: ${priceInWords(check.available)}.`;
+    case 'monto':
+      return 'Ese precio no es válido.';
+  }
 }
 
 /** Número de pedido corto, fácil de dictar: «DC-4821». */
 export function orderNumber(seed: number): string {
   return `DC-${String(1000 + (Math.abs(Math.floor(seed)) % 9000))}`;
-}
-
-/** Deja solo los dígitos de un número chileno y le agrega el 56 si falta. Vacío: null. */
-export function normalizePhone(raw: string): string | null {
-  const digits = raw.replace(/\D/g, '');
-  if (digits === '') return null;
-  if (digits.startsWith('56') && digits.length === 11) return digits;
-  if (digits.length === 9) return `56${digits}`;
-  return digits.length >= 8 && digits.length <= 15 ? digits : null;
 }
 
 /** Lee un monto escrito como «60.000», «$60000» o «60 mil». */
@@ -234,21 +288,25 @@ function isName(value: unknown): value is string {
 
 export function parsePlan(value: unknown): FamilyPlan | null {
   if (!isObject(value)) return null;
-  const { personName, familyName, relation, familyPhone, monthlyBudget, perPurchaseCap, stores, paused } = value;
+  const { personName, familyName, relation, monthlyBudget, perPurchaseCap, stores, paused } = value;
   if (!isName(personName) || !isName(familyName) || typeof relation !== 'string' || relation.length > 40) return null;
   if (!isAmount(monthlyBudget) || !isAmount(perPurchaseCap) || typeof paused !== 'boolean') return null;
   if (!Array.isArray(stores) || !stores.every((store) => typeof store === 'string')) return null;
-  const phone = typeof familyPhone === 'string' ? normalizePhone(familyPhone) : null;
   return {
     personName: personName.trim(),
     familyName: familyName.trim(),
     relation: relation.trim(),
-    familyPhone: phone,
     monthlyBudget,
     perPurchaseCap,
     stores: stores.slice(0, 20),
     paused,
   };
+}
+
+const PAYMENTS: PaymentState[] = ['confirmado', 'sin-confirmar', 'simulado'];
+
+function shortText(value: unknown, max: number): string | null {
+  return typeof value === 'string' && value.length > 0 && value.length <= max ? value : null;
 }
 
 export function parseOrder(value: unknown): Order | null {
@@ -257,11 +315,20 @@ export function parseOrder(value: unknown): Order | null {
   if (![id, product, title, store, storeName, at].every((text) => typeof text === 'string' && text.length > 0 && text.length < 300)) return null;
   if (!isAmount(price) || !isAmount(shipping) || !isAmount(total)) return null;
   if (Number.isNaN(Date.parse(at as string))) return null;
-  const raw = (value as Record<string, unknown>).receipt;
+  const raw = value.receipt;
   const receipt =
     isObject(raw) && typeof raw.signature === 'string' && typeof raw.explorer === 'string' && raw.explorer.startsWith('https://explorer.solana.com/')
       ? { signature: raw.signature.slice(0, 120), explorer: raw.explorer.slice(0, 300) }
       : null;
+  const rawOperation = value.operation;
+  const operationId = isObject(rawOperation) ? shortText(rawOperation.id, 100) : null;
+  const operationToken = isObject(rawOperation) ? shortText(rawOperation.token, 2000) : null;
+  const operation = operationId && operationToken ? { id: operationId, token: operationToken } : null;
+  // Los datos guardados por la versión anterior no traían el estado: se deduce del comprobante.
+  let payment: PaymentState = PAYMENTS.includes(value.payment as PaymentState) ? (value.payment as PaymentState) : receipt ? 'confirmado' : 'simulado';
+  // Sin referencia no hay cómo consultar: un «sin confirmar» así no se puede sostener.
+  if (payment === 'sin-confirmar' && !operation) payment = 'simulado';
+  if (payment === 'confirmado' && !receipt && !operation) payment = 'simulado';
   return {
     id: id as string,
     product: product as string,
@@ -272,7 +339,11 @@ export function parseOrder(value: unknown): Order | null {
     shipping,
     total,
     at: at as string,
+    payment,
     receipt,
+    quoteId: shortText(value.quoteId, 100),
+    operation,
+    approvalId: shortText(value.approvalId, 100),
   };
 }
 
@@ -329,7 +400,6 @@ export function examplePlan(storeIds: string[]): FamilyPlan {
     personName: 'Rosa',
     familyName: 'Camila',
     relation: 'su hija',
-    familyPhone: null,
     monthlyBudget: 60_000,
     perPurchaseCap: 30_000,
     stores: storeIds,

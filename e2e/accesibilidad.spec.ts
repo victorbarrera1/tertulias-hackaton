@@ -14,6 +14,13 @@ async function audit(page: Page, where: string) {
   expect(summary, `${where}: ${summary.join(' · ')}`).toEqual([])
 }
 
+test.beforeEach(async ({ context }) => {
+  // Estas pruebas nunca piden un pago al servidor: se responde aquí que no firma (simulación local).
+  await context.route('**/api/pagar', (route) =>
+    route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'firma-deshabilitada' }) }),
+  )
+})
+
 test('cada pantalla del recorrido pasa la auditoría de axe (WCAG 2.2 A y AA)', async ({ page, context }) => {
   await page.goto('/')
   await page.evaluate(() => window.localStorage.clear())
@@ -27,8 +34,8 @@ test('cada pantalla del recorrido pasa la auditoría de axe (WCAG 2.2 A y AA)', 
   await page.getByRole('button', { name: 'La quiero' }).click()
   await audit(page, '¿Lo compro?')
   await page.getByRole('button', { name: 'Sí, comprar' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: /Listo, quedó comprado/ })).toBeVisible()
-  await audit(page, 'compra lista')
+  await expect(page.getByRole('heading', { level: 1, name: 'Simulación lista' })).toBeVisible()
+  await audit(page, 'simulación lista')
 
   await page.getByRole('button', { name: 'Volver al inicio' }).click()
   await page.getByRole('button', { name: 'Ver productos' }).click()
@@ -45,7 +52,10 @@ test('cada pantalla del recorrido pasa la auditoría de axe (WCAG 2.2 A y AA)', 
   await audit(family, 'reglas de la familia')
 
   await page.goto('/')
-  await page.getByRole('button', { name: 'Prefiero escribir' }).click()
+  await page.getByRole('button', { name: 'Conversar con Javiera' }).click()
+  await audit(page, 'aviso antes de conversar')
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Escribir', exact: true }).click()
   await audit(page, 'escribir')
   await page.goto('/')
   await page.getByRole('button', { name: 'Privacidad' }).click()

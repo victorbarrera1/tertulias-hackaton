@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { chain } from '../data/index.ts';
-import { examplePlan, parseAmount, spentThisMonth, type FamilyPlan, type Order, type PermissionRequest } from '../lib/family.ts';
+import { examplePlan, parseAmount, PAYMENT_LABELS, spentThisMonth, type FamilyPlan, type Order, type PermissionRequest } from '../lib/family.ts';
 import { formatPrice } from '../lib/format.ts';
 import type { StoreInfo } from '../types.ts';
 import { ViewTitle } from './ViewTitle.tsx';
@@ -14,6 +14,8 @@ interface FamilyScreenProps {
   onPause: (paused: boolean) => void;
   onClear: () => void;
   onAnswer: (requestId: string, approve: boolean) => void;
+  /** Consultar un pago sin confirmar. Nunca paga de nuevo. */
+  onRecheck: (orderId: string) => void;
   /** Ir a la página de la persona mayor. */
   onOpenPerson: () => void;
 }
@@ -22,7 +24,7 @@ interface FamilyScreenProps {
  * Compras en familia: la pantalla de quien pone las reglas (una hija, un nieto).
  * Es para una persona que ya usa internet: puede tener más texto que las pantallas de la persona mayor.
  */
-export function FamilyScreen({ plan, orders, requests, stores, onSave, onPause, onClear, onAnswer, onOpenPerson }: FamilyScreenProps) {
+export function FamilyScreen({ plan, orders, requests, stores, onSave, onPause, onClear, onAnswer, onRecheck, onOpenPerson }: FamilyScreenProps) {
   const [editing, setEditing] = useState(plan === null);
   const base = plan ?? examplePlan(Object.keys(stores));
   const [personName, setPersonName] = useState(base.personName);
@@ -48,7 +50,6 @@ export function FamilyScreen({ plan, orders, requests, stores, onSave, onPause, 
       personName: personName.trim().slice(0, 40),
       familyName: familyName.trim().slice(0, 40),
       relation: relation.trim().slice(0, 40),
-      familyPhone: null,
       monthlyBudget,
       perPurchaseCap,
       stores: allowed,
@@ -215,27 +216,35 @@ export function FamilyScreen({ plan, orders, requests, stores, onSave, onPause, 
         </section>
       )}
 
-      <section className="section" aria-label="Compras">
-        <h2>Compras</h2>
+      <section className="section" aria-label="Operaciones de prueba">
+        <h2>Operaciones de prueba</h2>
         {recent.length === 0 ? (
-          <p className="soft">Todavía no hay compras.</p>
+          <p className="soft">Todavía no hay operaciones.</p>
         ) : (
           <ul className="family__orders">
             {recent.map((order) => (
               <li key={order.id}>
                 <span>
                   <strong>{order.product}</strong> · {order.storeName} · {new Date(order.at).toLocaleDateString('es-CL', { day: 'numeric', month: 'short' })}
-                  <span className="soft"> · Pedido {order.id}</span>
-                  {order.receipt ? (
+                  <span className="soft"> · Referencia {order.id}</span>
+                  <span className="soft"> · </span>
+                  <span className="soft pay-state">{PAYMENT_LABELS[order.payment]}</span>
+                  {order.payment === 'confirmado' && order.receipt && (
                     <>
                       {' · '}
                       <a href={order.receipt.explorer} target="_blank" rel="noopener noreferrer">
-                        Comprobante en Solana
+                        Ver el comprobante (Solana, red de prueba)
                         <span className="sr-only"> (se abre en una pestaña nueva)</span>
                       </a>
                     </>
-                  ) : (
-                    <span className="soft"> · Pago de prueba sin comprobante</span>
+                  )}
+                  {order.payment === 'sin-confirmar' && (
+                    <>
+                      {' · '}
+                      <button type="button" className="link-inline" onClick={() => onRecheck(order.id)}>
+                        Consultar
+                      </button>
+                    </>
                   )}
                 </span>
                 <strong>{formatPrice(order.total)}</strong>
@@ -243,7 +252,10 @@ export function FamilyScreen({ plan, orders, requests, stores, onSave, onPause, 
             ))}
           </ul>
         )}
-        <p className="soft">Compras de prueba: no se cobró dinero real ni se hizo el pedido en la tienda.</p>
+        <p className="soft">
+          Son operaciones de prueba: no se cobró dinero real ni se envió ningún pedido a una tienda. «Pago por confirmar» quiere decir que
+          todavía no llegó la respuesta: no hace falta repetirlo.
+        </p>
         {chain.policy && (
           <p className="soft">
             Las reglas del pago viven en la cadena:{' '}

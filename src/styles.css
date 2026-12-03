@@ -2708,3 +2708,79 @@ div.mic-ring {
     transform: none;
   }
 }
+
+/* ==========================================================================
+   Portada con un solo botón principal y avisos que siempre se ven.
+   ========================================================================== */
+
+/* La alternativa discreta de la portada: «Escribir». Discreta, pero igual de fácil de tocar. */
+.cover__write {
+  min-width: 9rem;
+  font-size: 1.15rem;
+}
+
+.cover__lead {
+  margin: 0;
+  max-width: 26rem;
+  font-size: 1.2rem;
+  line-height: 1.5;
+  color: var(--c-text-soft, inherit);
+}
+
+/* «Escuchar» y los demás enlaces dentro de un texto: fáciles de tocar. */
+.link-inline {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.2rem;
+  padding: 0 0.3rem;
+}
+
+/* Lo que nunca se oculta, tampoco con la barra de Javiera ni en teléfonos bajos: qué se compra,
+   que es una prueba, qué pasó con el pago y por qué no se pudo. */
+.test-note,
+.search-note {
+  margin: 0;
+}
+
+.elder-bar ~ .screen-body .q.q--state {
+  position: static;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+}
+
+.elder-bar ~ .screen-body .buy-what {
+  display: block;
+}
+
+.elder-bar ~ .screen-body .chip.chip--warn {
+  display: block;
+}
+
+/* Mientras se pide el pago, los botones se ven en espera. Siguen recibiendo el foco. */
+.yes[data-busy],
+.no[data-busy] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Controles de la conversación, siempre a mano: repetir y apagar el micrófono. */
+.elder-bar__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: flex-end;
+}
+
+.elder-bar__controls .quiet-btn,
+.elder-top .quiet-btn {
+  min-height: 2.4rem;
+  padding: 0 0.9rem;
+}
+
+.elder-top {
+  flex-wrap: wrap;
+}

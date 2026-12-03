@@ -5,6 +5,10 @@ import { expect, test, type Page } from '@playwright/test'
 // Si alguna prueba intentara salir a otra página, se respondería aquí y la prueba fallaría.
 
 test.beforeEach(async ({ context }) => {
+  // Estas pruebas nunca piden un pago al servidor: se responde aquí que no firma (simulación local).
+  await context.route('**/api/pagar', (route) =>
+    route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'firma-deshabilitada' }) }),
+  )
   await context.route(/falabella\.com|paris\.cl|sodimac\.cl|wa\.me/, (route) =>
     route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Fuera de la página</title>' }),
   )
@@ -18,7 +22,7 @@ async function fresh(page: Page, path = '/') {
 }
 
 async function choose(page: Page, product: string) {
-  await page.getByRole('button', { name: 'Prefiero escribir' }).click()
+  await page.getByRole('button', { name: 'Escribir', exact: true }).click()
   await page.getByLabel('Producto que busca').fill(product)
   await page.getByRole('button', { name: 'Buscar', exact: true }).click()
   await expect(page.getByRole('heading', { level: 1, name: '¿Le sirve esta?' })).toBeVisible()
@@ -38,7 +42,7 @@ async function fits(page: Page, where: string) {
 
 test('sin configurar nada, la persona compra sin salir de la página y la familia lo ve', async ({ page, context }) => {
   await fresh(page)
-  await expect(page.getByText('Puede comprar aquí mismo, con el permiso de Camila.')).toBeVisible()
+  await expect(page.locator('.cover__note')).toHaveText('Es una demostración: las compras son de prueba.')
 
   await choose(page, 'tostador')
   await page.getByRole('button', { name: 'La quiero' }).click()
@@ -47,8 +51,8 @@ test('sin configurar nada, la persona compra sin salir de la página y la famili
   await fits(page, '¿Lo compro?')
 
   await page.getByRole('button', { name: 'Sí, comprar' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: /Listo, quedó comprado/ })).toBeVisible()
-  await expect(page.getByText(/Pedido DC-\d{4}/)).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Simulación lista' })).toBeVisible()
+  await expect(page.getByText(/Referencia DC-\d{4}/)).toBeVisible()
   await fits(page, 'compra lista')
   // Nadie salió a otra página ni se abrió otra pestaña, y no hay enlaces hacia afuera.
   expect(context.pages()).toHaveLength(1)
@@ -83,7 +87,7 @@ test('sobre el máximo, la persona pide permiso en la app, la familia aprueba y 
   // La pantalla de la persona cambia sola: ahora puede comprar.
   await expect(page.getByText('Camila aprobó esta compra.')).toBeVisible()
   await page.getByRole('button', { name: 'Sí, comprar' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: /Listo, quedó comprado/ })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Simulación lista' })).toBeVisible()
 })
 
 test('si la familia no aprueba, no hay botón para comprar', async ({ page, context }) => {

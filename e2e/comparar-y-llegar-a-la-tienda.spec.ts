@@ -5,7 +5,7 @@ import { expect, test, type Page } from '@playwright/test'
 // Las tiendas reales nunca se visitan en estas pruebas: sus direcciones se responden aquí mismo.
 // Por eso estas pruebas no acreditan que la página de la tienda cargue.
 
-const TALK = 'Toque para hablar con Javiera'
+const TALK = 'Conversar con Javiera'
 const PHONES = [
   { width: 320, height: 568 },
   { width: 360, height: 640 },
@@ -13,6 +13,10 @@ const PHONES = [
 ]
 
 test.beforeEach(async ({ context }) => {
+  // Estas pruebas nunca piden un pago al servidor: se responde aquí que no firma (simulación local).
+  await context.route('**/api/pagar', (route) =>
+    route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'firma-deshabilitada' }) }),
+  )
   await context.route(/falabella\.com|paris\.cl|sodimac\.cl|wa\.me/, (route) =>
     route.fulfill({ status: 200, contentType: 'text/html', body: '<title>Tienda de prueba</title>' }),
   )
@@ -32,7 +36,7 @@ async function fits(page: Page, where: string) {
 }
 
 async function write(page: Page, text: string) {
-  await page.getByRole('button', { name: 'Prefiero escribir' }).click()
+  await page.getByRole('button', { name: 'Escribir', exact: true }).click()
   await expect(page.getByLabel('Producto que busca')).toBeFocused()
   await page.getByLabel('Producto que busca').fill(text)
   await page.getByRole('button', { name: 'Buscar', exact: true }).click()
@@ -46,7 +50,7 @@ test('ninguna pantalla del recorrido se desliza, en tres tamaños de celular', a
     await page.goto('/')
     await fits(page, 'portada')
 
-    await page.getByRole('button', { name: 'Prefiero escribir' }).click()
+    await page.getByRole('button', { name: 'Escribir', exact: true }).click()
     await fits(page, 'escribir')
     await page.getByRole('button', { name: 'Ver qué productos hay' }).click()
     await fits(page, 'lista de productos')
@@ -59,7 +63,7 @@ test('ninguna pantalla del recorrido se desliza, en tres tamaños de celular', a
     await expect(page.getByRole('heading', { level: 1, name: '¿Lo compro?' })).toBeVisible()
     await fits(page, '¿Lo compro?')
     await page.getByRole('button', { name: 'Sí, comprar' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: /Listo, quedó comprado/ })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Simulación lista' })).toBeVisible()
     await fits(page, 'compra lista')
     // Nadie salió a la página de una tienda.
     expect(context.pages()).toHaveLength(1)
@@ -81,8 +85,8 @@ test('la portada cabe entera también en horizontal, y no bloquea el desplazamie
     const label = `${size.width} × ${size.height}`
     await expect(page.getByRole('heading', { level: 1, name: 'Nieto App' }), label).toBeInViewport({ ratio: 1 })
     await expect(page.getByRole('button', { name: TALK }), label).toBeInViewport({ ratio: 1 })
-    await expect(page.getByText('Su voz no se graba'), label).toBeInViewport({ ratio: 1 })
-    await expect(page.getByRole('button', { name: 'Prefiero escribir' }), label).toBeInViewport({ ratio: 1 })
+    await expect(page.locator('.cover__note'), label).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: 'Escribir', exact: true }), label).toBeInViewport({ ratio: 1 })
     // Con zoom o letra grande la página se puede desplazar: no se bloquea el documento.
     const overflow = await page.evaluate(() => [getComputedStyle(document.documentElement).overflowY, getComputedStyle(document.body).overflowY])
     expect(overflow, label).not.toContain('hidden')
@@ -93,7 +97,9 @@ test('la portada tiene un solo botón grande y todo se alcanza con el teclado', 
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1, name: 'Nieto App' })).toBeFocused()
-  await expect(page.getByText('Toque para hablar', { exact: true })).toBeVisible()
+  await expect(page.getByText('Conversar con Javiera', { exact: true })).toBeVisible()
+  // Un solo botón principal y una alternativa discreta. El catálogo aparece cuando la persona lo pide.
+  await expect(page.locator('main .mic-ring, main .yes, main .tile')).toHaveCount(1)
   await expect(page.getByRole('button', { name: /Hervidor/ })).toHaveCount(0)
   await expect(page.getByRole('button', { name: /Hoja de prueba/ })).toHaveCount(0)
   await expect(page.locator('header, footer')).toHaveCount(0)
@@ -101,7 +107,7 @@ test('la portada tiene un solo botón grande y todo se alcanza con el teclado', 
   await page.keyboard.press('Tab')
   await expect(page.getByRole('button', { name: TALK })).toBeFocused()
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('button', { name: 'Prefiero escribir' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Escribir', exact: true })).toBeFocused()
   await page.keyboard.press('Enter')
   await expect(page.getByLabel('Producto que busca')).toBeFocused()
 
@@ -116,7 +122,7 @@ test('la portada tiene un solo botón grande y todo se alcanza con el teclado', 
   await expect(page.getByRole('heading', { level: 1, name: '¿Lo compro?' })).toBeFocused()
   await page.getByRole('button', { name: 'Sí, comprar' }).focus()
   await page.keyboard.press('Enter')
-  await expect(page.getByRole('heading', { level: 1, name: /Listo, quedó comprado/ })).toBeFocused()
+  await expect(page.getByRole('heading', { level: 1, name: 'Simulación lista' })).toBeFocused()
 })
 
 test('muestra una opción por pantalla, con la tienda, el precio y por qué mirarla', async ({ page, context }) => {
@@ -165,36 +171,63 @@ test('si el producto no está en la revisión, lo dice y no inventa', async ({ p
   await expect(page.getByLabel('Producto que busca')).toBeVisible()
 })
 
-test('nada viaja antes de tocar el micrófono; sin permiso, se sigue escribiendo', async ({ page }) => {
+test('nada viaja antes de aceptar el aviso; con el micrófono denegado, se sigue escribiendo', async ({ page }) => {
   const provider: string[] = []
   page.on('request', (request) => {
     const url = request.url()
     if (url.includes('/api/permiso-voz') || /elevenlabs/.test(url)) provider.push(url)
   })
   // El navegador de la prueba niega el micrófono, como cuando la persona toca «No permitir».
+  let micAsked = 0
+  await page.exposeFunction('micAsked', () => (micAsked += 1))
   await page.addInitScript(() => {
     Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
-      value: () => Promise.reject(new DOMException('Sin permiso', 'NotAllowedError')),
+      value: () => {
+        void (window as unknown as { micAsked: () => void }).micAsked()
+        return Promise.reject(new DOMException('Sin permiso', 'NotAllowedError'))
+      },
     })
   })
   await page.goto('/')
-  // El aviso sobre la voz está escrito junto al micrófono, antes de tocar.
-  await expect(page.getByText('Su voz no se graba. Nuestra agente la transcribe para poder ayudarle.')).toBeVisible()
-  expect(provider, 'antes de tocar el micrófono no se contacta al proveedor').toEqual([])
+  await page.evaluate(() => window.localStorage.clear())
+  await page.goto('/')
+  expect(provider, 'al abrir la página no se contacta al proveedor').toEqual([])
 
-  await page.getByRole('button', { name: TALK }).click()
-  await expect(page.getByText('El micrófono no se pudo usar. Puede escribir aquí.')).toBeVisible()
-  await expect(page.getByLabel('Producto que busca')).toBeFocused()
-  await fits(page, 'escribir, con el aviso del micrófono')
-  expect(provider, 'sin micrófono no se pide el permiso de voz').toEqual([])
-
-  // Escribirle a la agente es otra cosa que buscar: primero se explica adónde viaja el mensaje.
+  // Escribirle a la agente es otra cosa que buscar: la búsqueda es local, el mensaje viaja.
+  await page.getByRole('button', { name: 'Escribir', exact: true }).click()
+  await expect(page.getByText('Esta búsqueda se hace en su aparato. No se envía a nadie.')).toBeVisible()
   await page.getByRole('button', { name: 'Escribirle a Javiera' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Antes de escribirle' })).toBeFocused()
   await expect(page.getByText('su mensaje viaja a ElevenLabs')).toBeVisible()
   await fits(page, 'aviso antes de escribirle a la agente')
   expect(provider).toEqual([])
-  await page.getByRole('button', { name: 'No, volver' }).click()
+  await page.getByRole('button', { name: 'Volver al inicio' }).click()
+
+  // Primer toque en el botón principal: el aviso dice quién procesa la voz, para qué y cuánto se guarda.
+  await page.getByRole('button', { name: TALK }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Antes de conversar' })).toBeFocused()
+  await expect(page.getByText(/su voz viaja a ElevenLabs, en Estados Unidos\. El audio no se graba\. La conversación escrita se guarda 1 día/)).toBeVisible()
+  await fits(page, 'aviso antes de conversar')
+  expect(micAsked, 'el micrófono no se pide antes de aceptar').toBe(0)
+  expect(provider, 'antes de aceptar no se contacta al proveedor').toEqual([])
+
+  // Después de aceptar, el navegador pide el micrófono. Aquí lo niega: se sigue escribiendo.
+  await page.getByRole('button', { name: 'Aceptar y conversar' }).click()
+  await expect(page.getByText('El micrófono no se pudo usar. Puede escribir aquí.')).toBeVisible()
   await expect(page.getByLabel('Producto que busca')).toBeFocused()
+  expect(micAsked).toBe(1)
+  await fits(page, 'escribir, con el aviso del micrófono')
+  expect(provider, 'sin micrófono no se pide el permiso de voz').toEqual([])
+
+  // Sin hablar, el recorrido completo se hace escribiendo y con el teclado.
+  await page.keyboard.type('tostador')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: '¿Le sirve esta?' })).toBeFocused()
+  await page.getByRole('button', { name: 'La quiero' }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { level: 1, name: '¿Lo compro?' })).toBeFocused()
+  await expect(page.locator('.test-note')).toContainText('Compra de prueba: no se cobra dinero real')
+  expect(provider).toEqual([])
 })
 
 test('la privacidad se lee en pantallas cortas y permite borrar los datos', async ({ page }) => {
@@ -224,7 +257,7 @@ test('la hoja de prueba cuenta el empate como menor precio y no anota nombres', 
   await expect(page.getByRole('region', { name: 'Opción 2 de 3' })).toContainText('Mismo precio que')
   await page.getByRole('button', { name: 'La quiero' }).click()
   await page.getByRole('button', { name: 'Sí, comprar' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: /Listo, quedó comprado/ })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Simulación lista' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Prueba en curso' })).toBeHidden()
   expect(context.pages()).toHaveLength(1)
 

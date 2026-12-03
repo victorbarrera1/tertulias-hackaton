@@ -1,32 +1,32 @@
 {
   "home": {
-    "intro": "Escriba el producto que busca. Esta búsqueda se hace en su aparato: no envía nada a Javiera ni a otra empresa.",
+    "local": "Esta búsqueda se hace en su aparato. No se envía a nadie.",
     "notFound": "No está en nuestra revisión. Toque Ver qué productos hay.",
-    "tap": "Toque para hablar",
-    "ask": "Pregunte qué productos hay."
+    "tap": "Conversar con Javiera",
+    "ask": "Es una demostración: las compras son de prueba."
   },
   "mic": {
-    "short": "Su voz no se graba. Nuestra agente la transcribe para poder ayudarle.",
-    "writeNote": "Javiera es una agente de inteligencia artificial. Si le escribe, su mensaje viaja a ElevenLabs, en Estados Unidos, y se guarda un día.",
+    "notice": "Javiera es una agente de inteligencia artificial. Para entenderle y responderle, su voz viaja a ElevenLabs, en Estados Unidos. El audio no se graba. La conversación escrita se guarda 1 día y después se borra.",
+    "writeNote": "Javiera es una agente de inteligencia artificial. Si le escribe, su mensaje viaja a ElevenLabs, en Estados Unidos. La conversación escrita se guarda 1 día y después se borra.",
+    "revoke": "No diga datos personales. Puede dejar de usarla cuando quiera.",
     "allow": "Su teléfono le pregunta si puede usar el micrófono. Toque Permitir."
   },
   "voice": {
-    "offer": "Si prefiere, puede hablar con Javiera, la agente de voz. Ella le pregunta qué busca y le muestra las opciones.",
     "failed": "No pudimos conectar con Javiera. Puede buscar escribiendo: todo funciona sin voz.",
     "micBlocked": "El micrófono no se pudo usar. Puede escribir aquí.",
     "ended": "La conversación con Javiera terminó y el micrófono quedó apagado. Puede hablar de nuevo o buscar escribiendo."
   },
   "help": {
-    "inicio": "Toque el círculo verde con el micrófono y pregúntele a Javiera qué productos hay. Si prefiere no hablar, toque Prefiero escribir.",
+    "inicio": "Toque el círculo verde para conversar con Javiera: ella le cuenta qué hay, compara precios y le explica la compra de prueba. Si prefiere no hablar, toque Escribir. La familia entra a su pantalla agregando ?familia al final de la dirección.",
     "comparacion": "Aquí ve una opción: la tienda y el precio. Si le sirve, toque La quiero. Si no, toque Ver otra opción.",
     "tienda": "Esta guía le da un paso a la vez para comprar en la tienda. Abra la tienda, haga el paso y vuelva a esta pestaña. Usted nos cuenta dónde va.",
     "guia": "Esta guía le da un paso a la vez. Abra la tienda, haga el paso y vuelva a esta pestaña. Usted nos cuenta dónde va.",
     "tienda-prueba": "Esta es una tienda de prueba, para ensayar una compra completa. No se cobra dinero y no se pide ningún dato.",
     "privacidad": "Aquí se explica, en pasos cortos, qué datos usa esta página. Al final puede borrar lo que guardó este aparato.",
     "prueba": "Esta hoja es para el equipo. Sirve para anotar cuánto se demora cada persona y cuántas veces pide ayuda.",
-    "familia": "Aquí la familia pone las reglas: cuánto se puede gastar en el mes, el máximo por compra y en qué tiendas. También ve las compras y puede pausarlas.",
-    "compra": "Aquí ve el total de la compra y quién la paga. Si está de acuerdo, diga «sí» o toque Sí, comprar. Si no, toque No, volver.",
-    "pedido": "La compra quedó hecha. Aquí ve el número de pedido y cuándo llega. Su familia también la ve.",
+    "familia": "Aquí la familia pone las reglas: cuánto se puede gastar en el mes, el máximo por compra y en qué tiendas. También ve las operaciones y puede pausarlas. Es una familia de ejemplo: todo se guarda en este aparato.",
+    "compra": "Aquí ve el total de la compra de prueba y qué permiso usa. Si está de acuerdo, diga «sí» o toque Sí, comprar. Si no, toque No, volver. No se cobra dinero real.",
+    "pedido": "Aquí ve qué pasó con el pago de prueba y la referencia de la operación. Esta demostración no envía un pedido a la tienda. Su familia también ve la operación.",
     "productos": "Cada cuadro es un producto. Toque el que necesita y le mostramos dónde conviene comprarlo. También puede preguntarle a Javiera."
   },
   "ai": "Javiera es una agente de inteligencia artificial: su voz y sus respuestas las genera un programa. Los precios no se inventan: vienen de una revisión guardada de las tiendas."

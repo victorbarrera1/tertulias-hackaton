@@ -15,7 +15,7 @@ import idl from './remedio_seguro.json' with { type: 'json' };
 
 const { AnchorError, AnchorProvider, BN, Program, Wallet, web3 } = anchor;
 
-/** Despacho a domicilio del servicio cuando la tienda no publica el suyo. Igual que src/lib/family.ts. */
+/** Despacho de prueba de la demostración, cuando la tienda no publica el suyo. No es la tarifa de ninguna tienda. Igual que src/lib/family.ts. */
 export const SERVICE_SHIPPING = 3990;
 
 /** Errores del programa que se le pueden explicar a la persona. */
@@ -46,6 +46,10 @@ export function quoteHash(quoteId, productId, store, total, capturedAt) {
 
 export function explorerTxUrl(signature) {
   return `https://explorer.solana.com/tx/${signature}?cluster=devnet`;
+}
+
+export function explorerAddressUrl(address) {
+  return `https://explorer.solana.com/address/${address}?cluster=devnet`;
 }
 
 /** La clave del agente: el arreglo JSON de solana-keygen, o base58. Vive solo en el servidor. */
@@ -86,4 +90,29 @@ export async function payOnChain({ rpcUrl, agent, policy, store, amount, product
     if (code && PROGRAM_ERRORS.includes(code)) return { ok: false, error: code };
     throw err;
   }
+}
+
+/**
+ * ¿Ya está pagada esta operación? Lee el historial del permiso en la cadena y busca el hash de la
+ * propuesta. Solo lee: no firma ni paga nada.
+ *
+ * Responde también si el historial está lleno (guarda las últimas compras) y la hora de su compra
+ * más antigua: con eso se sabe si el historial todavía cubre el momento de una cotización.
+ */
+export async function findPurchase({ rpcUrl, policy, quote }) {
+  const connection = new web3.Connection(rpcUrl, 'confirmed');
+  // Una billetera al azar: para leer no hace falta ninguna clave.
+  const provider = new AnchorProvider(connection, new Wallet(web3.Keypair.generate()), { commitment: 'confirmed' });
+  const program = new Program(idl, provider);
+  const account = await program.account.policy.fetch(new web3.PublicKey(policy));
+  return readHistory(account.history, quote);
+}
+
+/** Busca el hash en el historial ya leído. Separada para probarla sin red. */
+export function readHistory(history, quote) {
+  const wanted = Buffer.from(quote).toString('hex');
+  const entries = history.filter((entry) => Number(entry.timestamp) > 0);
+  const found = entries.some((entry) => Buffer.from(entry.quoteHash).toString('hex') === wanted);
+  const oldest = entries.length > 0 ? Math.min(...entries.map((entry) => Number(entry.timestamp))) : 0;
+  return { found, full: entries.length >= history.length, oldest };
 }
