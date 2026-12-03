@@ -175,8 +175,8 @@ Abra `http://localhost:5173`. Use ese puerto: el agente de voz solo acepta conex
 | `npm run dev` | Abre la app para desarrollar. |
 | `npm run build` | Revisa los tipos y compila la app en la carpeta `dist`. |
 | `npx vite preview` | Sirve la app ya compilada en `http://localhost:4173`. Es el respaldo sin internet. |
-| `npm test` | Corre las 192 pruebas unitarias (Vitest). |
-| `npm run test:e2e` | Corre las 17 pruebas de punta a punta (Playwright, en vertical y horizontal, desde 320 px). |
+| `npm test` | Corre las 204 pruebas unitarias (Vitest). |
+| `npm run test:e2e` | Corre las 17 pruebas de punta a punta (Playwright, en vertical y horizontal, desde 320 px), entre ellas la auditoría de accesibilidad con axe. |
 | `bash scripts/check-secrets.sh` | Revisa que ninguna clave haya entrado al repositorio. |
 | `npm run prices` | Captura de nuevo los precios con Firecrawl. Necesita `FIRECRAWL_API_KEY`. |
 | `npm run audio` | Genera los audios fijos con ElevenLabs. Necesita `ELEVENLABS_API_KEY`. |
@@ -216,15 +216,16 @@ Cada afirmación de este README se puede revisar sin creernos.
 | Los precios son de tiendas reales | `src/data/precios.json`: cada precio trae el enlace a la página del producto y la hora |
 | Ninguna pantalla se desliza en un celular | `e2e/comparar-y-llegar-a-la-tienda.spec.ts`, en 320 × 568, 360 × 640 y 390 × 844 |
 | El contraste cumple 4,5:1 | `tests/palette.test.ts` y `tests/contrast.test.ts` |
+| Ninguna pantalla falla las reglas automáticas de WCAG 2.2 A y AA | `e2e/accesibilidad.spec.ts`: axe-core revisa las 11 pantallas del recorrido y espera cero fallas |
 | No hay claves en el repositorio | `bash scripts/check-secrets.sh`, trabajo `claves` del CI |
-| Todo lo anterior corre solo | `.github/workflows/ci.yml`: claves, tipos y compilación, 204 pruebas unitarias y 16 de punta a punta |
+| Todo lo anterior corre solo | `.github/workflows/ci.yml`: claves, tipos y compilación, 204 pruebas unitarias y 17 de punta a punta |
 
 ### Dónde está cada criterio del jurado
 
 | Criterio (peso) | Dónde mirar |
 |---|---|
 | Impacto en la comunidad (30%) | [Qué es](#qué-es): usuario, barrera y beneficio. [Cómo se mide el beneficio](#cómo-se-mide-el-beneficio): la hoja de prueba anota tiempo, ayudas, si completó la compra y si eligió la opción más barata |
-| Accesibilidad y usabilidad (25%) | [Accesibilidad](#accesibilidad): una sola cosa por pantalla, sin deslizar, voz y texto, WCAG 2.2 como referencia |
+| Accesibilidad y usabilidad (25%) | [Accesibilidad](#accesibilidad): una sola cosa por pantalla, sin deslizar, voz y texto; 0 fallas de axe (WCAG 2.2 A y AA) en las 11 pantallas |
 | Viabilidad (20%) | [Estado](#estado-al-3-de-diciembre-de-2026-0330) (qué funciona, qué está simulado, qué falta), [Cómo se cuidan los datos](#cómo-se-cuidan-los-datos), [`docs/blockchain.md`](docs/blockchain.md) (escalabilidad, costos y quién lo financia) y `docs/investigacion-viabilidad.md` (legalidad y costos) |
 | Innovación (15%) | [Las reglas de la familia](#las-reglas-de-la-familia): un agente de voz que compra solo dentro de un permiso que pone la familia, revisado por código y por un programa en la cadena. Frente a lo que existe: App Mayor (Conecta Mayor UC) simplifica el celular; nosotros resolvemos una tarea que hoy las personas mayores les piden a sus hijos, comparar y comprar |
 | Calidad de la presentación (10%) | Este README, el diagrama, `docs/one-pager.md` y `docs/pitch.md` |
@@ -308,6 +309,9 @@ WCAG 2.2 es la referencia. No es una certificación.
 - Todo funciona con teclado y el foco se ve sobre cualquier fondo. Una prueba hace el recorrido
   completo solo con el teclado.
 - Los diálogos son accesibles: el foco entra, no sale y vuelve.
+- **Auditoría automática con axe-core** (`e2e/accesibilidad.spec.ts`): las 11 pantallas del recorrido
+  (portada, cuadros, opción, «¿Lo compro?», compra lista, permiso, espera, familia, reglas, escribir y
+  privacidad) pasan las reglas de WCAG 2.2 A y AA, sin ninguna falla. Corre en cada cambio.
 - Se respeta `prefers-reduced-motion`. Funciona a 320 px de ancho y con zoom al 200%.
 - **No se probó** con VoiceOver, TalkBack ni NVDA.
 
