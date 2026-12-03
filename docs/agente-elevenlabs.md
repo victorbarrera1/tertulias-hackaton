@@ -49,6 +49,10 @@ Cambios del 3 de diciembre, 06:15:
 - Probado por voz en el sitio publicado (audio de prueba, 06:06): «Quiero la estufa de Falabella» →
   Javiera dijo que $33.980 pasa del máximo de $30.000 y ofreció pedir permiso → «Sí, pídale permiso
   a mi hija» → quedó una solicitud pendiente para Camila y no se compró nada.
+- Recorrido completo por voz con dos pestañas (sitio publicado, 08:15): la anterior, más Camila que
+  aprueba en su pestaña → «Mi hija ya aprobó» → Javiera vuelve a usar `proposePurchase`, lee el total
+  ($33.980, «quien ya aprobó la compra») y pregunta «¿Lo compro?» → «Sí» → «Un momento, estoy pagando»
+  → «Listo, quedó comprado», pedido DC-5551. La aprobación quedó «usada»: no sirve para otra compra.
 
 - Probado el 3 de diciembre a las 01:30 en modo escrito, en local: buscó el tostador, propuso
   Paris por $23.980 con el despacho del servicio, compró después de «Sí, cómprelo» y quedó el

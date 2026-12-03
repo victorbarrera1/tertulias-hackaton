@@ -123,7 +123,8 @@ Code sí está declarado en el README y en el one pager, como piden las reglas.
   «Quiero el de Paris», «Sí, cómprelo» → pedido creado sin salir de la página. Con la estufa
   ($33.980), Javiera dijo que pasa del máximo de Camila y ofreció pedir permiso.
 - **Pedir permiso por voz** (3 de diciembre, 06:06, sitio publicado): «Sí, pídale permiso a mi hija» →
-  `askFamilyPermission` → solicitud pendiente en la pantalla de Camila, sin compra.
+  `askFamilyPermission` → solicitud pendiente en la pantalla de Camila, sin compra. Con Camila
+  aprobando en otra pestaña, «Mi hija ya aprobó» y «Sí» terminaron en el pedido DC-5551 (08:15).
 - **Pruebas del agente en ElevenLabs**: 6 pruebas, 3 veces cada una, 18 de 18 pasan (detalle en
   `docs/agente-elevenlabs.md`). Para volver a correrlas: panel del agente, pestaña «Tests».
 - Si Playwright no encuentra su navegador en una sesión en la nube, use el Chromium instalado con una
