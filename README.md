@@ -24,9 +24,9 @@ provisorio: se cambia en `src/data/index.ts`.
 | **Falta** | Probar con personas mayores. Publicar esta versión. El total con despacho. Mercado Libre. Lector de pantalla real. |
 
 **Sitio publicado:** <https://tertulias-hackaton.vercel.app> muestra esta versión desde el 3 de
-diciembre a las 00:55, con la portada de un botón, la guía para comprar y la tienda de prueba. Las 12
-pruebas de punta a punta pasan contra el sitio publicado, y Javiera abre ahí la guía por escrito. La
-voz con micrófono sigue sin comprobar.
+diciembre a las 01:35, con la portada del micrófono grande, la guía para comprar y la tienda de
+prueba. Las 12 pruebas de punta a punta pasan contra el sitio publicado. La voz con micrófono sigue
+sin comprobar en un teléfono.
 
 ## Cómo correrlo
 
