@@ -7,9 +7,9 @@ leído hoy en la Biblioteca del Congreso: <https://www.bcn.cl/leychile/navegar?i
 y **cuidado de los datos**». Además, los usuarios son personas mayores: hay que cuidarlos más, no
 menos.
 
-**Vigencia:** la ley entra en vigencia el 1 de diciembre de 2026. El Senado aprobó una postergación
-al 15 de octubre de 2027 (boletín 18.623-07). *Por verificar* si ya se publicó. El comparador se
-diseña como si la ley ya rigiera. No soy abogado: esto orienta al equipo.
+**Vigencia (corregido el 3 de diciembre):** la Ley 21.855, publicada el 23 de noviembre de 2026,
+postergó la entrada en vigencia de la Ley 21.719 al 15 de octubre de 2027. Hoy rige la Ley 19.628.
+El comparador se diseña como si la ley nueva ya rigiera. No soy abogado: esto orienta al equipo.
 
 ## 1. Lo que dice la ley (verificado en el texto oficial)
 
@@ -45,7 +45,7 @@ diseña como si la ley ya rigiera. No soy abogado: esto orienta al equipo.
 > Para entenderle, su voz viaja a ElevenLabs, una empresa de Estados Unidos.
 > Puede apagar el micrófono cuando quiera. También puede escribir en vez de hablar.
 >
-> [ Sí, usar el micrófono ]   [ No, prefiero escribir ]
+> [ Sí, usar el micrófono ]   [ Escribirle a Javiera, sin micrófono ]   [ No, prefiero buscar sin Javiera ]
 
 La pantalla se lee en voz alta con la voz ya generada. Los dos botones tienen el mismo tamaño. «No»
 nunca está escondido.

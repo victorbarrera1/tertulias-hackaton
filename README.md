@@ -24,7 +24,7 @@ provisorio: se cambia en `src/data/index.ts`.
 | **Falta** | Probar con personas mayores. Publicar esta versión. El total con despacho. Mercado Libre. Lector de pantalla real. |
 
 **Sitio publicado:** <https://tertulias-hackaton.vercel.app> muestra esta versión desde el 2 de
-diciembre a las 23:00. Las 6 pruebas de punta a punta pasan contra el sitio publicado. Las dos
+diciembre a las 23:00. Esa versión todavía no trae la portada de un solo botón (commit `669e481`). Las dos
 variables de ElevenLabs están guardadas en Vercel y Javiera conecta ahí por escrito. La voz con
 micrófono sigue sin comprobar.
 
@@ -48,8 +48,8 @@ Abra `http://localhost:5173`. Use ese puerto: el agente de voz solo acepta conex
 | `npm run dev` | Abre la app para desarrollar. |
 | `npm run build` | Revisa los tipos y compila la app en la carpeta `dist`. |
 | `npx vite preview` | Sirve la app ya compilada en `http://localhost:4173`. Es el respaldo sin internet. |
-| `npm test` | Corre las 141 pruebas unitarias (Vitest). |
-| `npm run test:e2e` | Corre las 6 pruebas de punta a punta (Playwright, en una pantalla de 360 px). |
+| `npm test` | Corre las 149 pruebas unitarias (Vitest). |
+| `npm run test:e2e` | Corre las 8 pruebas de punta a punta (Playwright, en pantallas de 320 y 360 px). |
 | `npm run prices` | Captura de nuevo los precios con Firecrawl. Necesita `FIRECRAWL_API_KEY`. |
 | `npm run audio` | Genera los audios fijos con ElevenLabs. Necesita `ELEVENLABS_API_KEY`. |
 
@@ -86,7 +86,8 @@ Sin claves, la app funciona igual por escrito. Solo Javiera necesita las dos pri
 
 ## Cómo se cuidan los datos
 
-Diseñado según la Ley 21.719 de protección de datos personales. No es una certificación. El detalle
+Diseñado según la Ley 21.719 de protección de datos personales, que rige desde el 15 de octubre de
+2027; hoy rige la Ley 19.628. No es una certificación. El detalle
 está en `docs/proteccion-de-datos.md` y en la página «Privacidad» de la app.
 
 - **No se pide ningún dato personal.** No hay cuentas, formularios, publicidad ni seguimiento.
@@ -140,7 +141,7 @@ WCAG 2.2 es la referencia. No es una certificación.
 ## Cómo se mide el beneficio
 
 La hipótesis y la meta están en `docs/investigacion-hackatones.md`. La página trae una hoja de prueba
-(«Hoja de prueba (equipo)», al final). Por cada intento anota el tiempo, las veces que la persona
+(abra la página con `?equipo` al final de la dirección y toque «Hoja de prueba (equipo)»). Por cada intento anota el tiempo, las veces que la persona
 pidió ayuda y si llegó a la tienda. No anota nombres: solo un rango de edad. Antes de empezar se pide
 el consentimiento de la persona. La guía está en `docs/demo.md`.
 

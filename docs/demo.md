@@ -18,13 +18,14 @@ desarrollo no tiene micrófono. **Pruébela antes que nada.**
 
 | Paso | Qué tocar o decir | Qué se ve |
 |---|---|---|
-| 1 | Abrir la página. | «¿Qué quiere comprar?», el recuadro de búsqueda y 5 productos. |
+| 1 | Abrir la página. | Un solo botón grande, «Hablar con Javiera», y el enlace «Prefiero escribir». |
 | 2 | Tocar **«Hablar con Javiera»**. | La explicación del micrófono. |
-| 3 | Tocar **«Sí, usar el micrófono»**. | Arriba: «Escuchando. El micrófono está encendido.» Javiera saluda. |
+| 3 | Tocar **«Sí, usar el micrófono»**. | Arriba: «Escuchando. El micrófono está encendido.» Javiera saluda: «¿Qué le gustaría buscar?». |
+| 3b | Preguntar: **«¿Qué tienen?»**. | Javiera nombra las 5 categorías. La pantalla no cambia. |
 | 4 | Decir: **«Ando buscando un hervidor barato»**. | La pantalla cambia sola a las 3 opciones. Javiera dice la más barata y por qué conviene. |
 | 5 | Decir: **«La primera»**. | Javiera lee el resumen. Aparece «Va a ir a falabella.com». |
-| 6 | Mostrar el botón **«Ir a la tienda»** y tocarlo. | Se abre la página real de la tienda en otra pestaña. |
-| 7 | Volver, tocar **«Terminar la conversación»**, **«Inicio»**, escribir **«tostador»** y tocar **«Buscar»**. | La misma comparación, sin voz. |
+| 6 | Mostrar el botón **«Ir a la tienda»** y tocarlo. | Se abre la página real de la tienda en otra pestaña. La conversación termina sola y el micrófono se apaga. |
+| 7 | Volver, tocar **«Inicio»**, **«Prefiero escribir»**, escribir **«hervidor»** y tocar **«Buscar»**. | La misma comparación, sin voz y sin enviar nada fuera del aparato. |
 
 Frases que también sirven: «¿Cuánto cuesta una estufa?», «Busco audífonos», «Tengo 20 lucas para un
 hervidor». Si se le dice un RUT, Javiera responde «No necesito ese dato».
@@ -53,15 +54,17 @@ archivo `.env` con las claves.
 
 ## Para probar sin micrófono
 
-Abra la página con `?javiera=texto` al final de la dirección. Aparece el botón «Escribirle a Javiera,
-sin micrófono». La conversación es la misma, por escrito.
+Toque «Hablar con Javiera» y, en la explicación, elija «Escribirle a Javiera, sin micrófono». La
+conversación es la misma, por escrito. El mensaje también viaja a ElevenLabs.
 
 ## Prueba con personas mayores (jueves, 7:00 a 9:00)
 
-1. Abra **«Hoja de prueba (equipo)»**, al final de la página.
+1. Abra la página con `?equipo` al final de la dirección y toque **«Hoja de prueba (equipo)»**, al final.
 2. Explique a la persona que se prueba la página y no a ella, que no se anota su nombre y que puede
    parar cuando quiera. Marque la casilla solo si acepta.
-3. Diga la tarea: «Busque un hervidor y llegue a la tienda donde cuesta menos». No ayude.
+3. Abra la portada y pregunte solo: «¿Qué productos puede comparar aquí?». Observe si la persona lo
+   descubre sola. Después diga la tarea: «Busque un hervidor y llegue a la tienda donde cuesta menos».
+   No ayude, y anote en qué paso pide ayuda.
 4. Si la persona le pide ayuda, toque **«Anotar ayuda»** en la franja de arriba y ayude lo mínimo.
 5. El intento termina solo cuando la persona toca «Ir a la tienda». Si no llega, toque **«Terminar»**.
 6. Repita con la misma persona: es el segundo intento.

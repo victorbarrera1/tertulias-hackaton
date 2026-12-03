@@ -32,16 +32,17 @@ Las cifras se leen tal como están en `docs/investigacion-hackatones.md`.
 
 Seguir `docs/demo.md`. Mientras se toca, decir:
 
-1. **Inicio.** «Letra grande, un solo recuadro y una lista corta. Todo se puede hacer escribiendo.»
+1. **Inicio.** «Un solo botón grande: Hablar con Javiera. Y un enlace para quien prefiere escribir.»
 2. **Consentimiento.** «El micrófono parte apagado. Antes de encenderlo, la página explica qué pasa
    con la voz, y decir que no es igual de fácil que decir que sí.»
-3. **Hablar.** Decir: «Ando buscando un hervidor barato». «Lo que dice Javiera también queda escrito.
+3. **Hablar.** Preguntar: «¿Qué tienen?». Después: «Un tostador. Tengo veinte lucas».
+   «Fíjense: hay un empate, y Javiera no dice que alcanza, porque falta el despacho.» «Lo que dice Javiera también queda escrito.
    Y el estado del micrófono se ve siempre, con palabras.»
 4. **Comparación.** «Tres opciones como máximo. Arriba, la frase que enseña: por qué conviene la
    primera. Los precios son reales, de una revisión guardada, con la fecha y la hora.»
 5. **Resumen.** «Antes de salir, Javiera lee el resumen y la página muestra la dirección real de la
    tienda. El botón lo toca Rosa: Javiera no puede abrir la tienda ni pagar.»
-6. **Sin voz.** Volver al inicio y buscar «tostador» escribiendo. «Si la voz falla, todo sigue
+6. **Sin voz.** Volver al inicio, tocar «Prefiero escribir» y buscar «hervidor». «Si la voz falla, todo sigue
    funcionando.»
 
 ## 3:30 a 4:30 · Impacto, viabilidad e IA
@@ -51,7 +52,7 @@ Seguir `docs/demo.md`. Mientras se toca, decir:
 > prueba de esta mañana, tal como salió.]**
 >
 > **Datos.** No pedimos nombre, RUT, correo ni tarjeta. La voz no se graba. Diseñamos la página según
-> la nueva ley de datos personales, la 21.719.
+> la nueva ley de datos personales, la 21.719, que empieza a regir en octubre de 2027.
 >
 > **Viabilidad.** Solo leemos páginas de producto de tiendas que lo permiten, sin saltar bloqueos. La
 > voz cuesta 8 centavos de dólar por minuto, y buscar escribiendo no cuesta nada. Quien paga no es la

@@ -39,7 +39,7 @@ ninguna herramienta de pago. Si no tiene un dato, dice «no tengo ese precio». 
 código y estos documentos, con las instrucciones y la revisión del equipo.
 
 **6. Viabilidad.** *Datos:* no pedimos ningún dato personal, la voz no se graba y el micrófono parte
-apagado; diseñado según la Ley 21.719. *Legalidad:* solo leemos páginas de producto de tiendas cuyo
+apagado; diseñado según la Ley 21.719, que rige desde octubre de 2027. *Legalidad:* solo leemos páginas de producto de tiendas cuyo
 `robots.txt` lo permite (Falabella, Paris y Sodimac), sin saltar bloqueos, y guardamos solo nombre,
 precio, enlace y hora. *Pago:* la página nunca cobra ni ve una tarjeta. *Costos:* la voz cuesta
 US$0,08 por minuto; buscar por texto no cuesta nada. *Quién paga:* cajas de compensación, municipios

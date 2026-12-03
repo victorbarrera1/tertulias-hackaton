@@ -29,7 +29,7 @@ export function Privacy({ onClear, onBack }: PrivacyProps) {
       </p>
       <p className="soft">
         Versión {POLICY_VERSION}, del {POLICY_DATE}. Hoy rige en Chile la Ley 19.628. Esta página ya se diseñó según
-        la Ley 21.719, que la reemplaza.
+        la Ley 21.719, que la reemplaza desde el 15 de octubre de 2027.
       </p>
 
       <section aria-labelledby="p-quien" className="section">
