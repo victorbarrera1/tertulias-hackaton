@@ -3,16 +3,20 @@ import { Dialog } from './Dialog.tsx';
 import { ListenButton } from './ListenButton.tsx';
 
 interface MicConsentProps {
+  /** Hablar con Javiera, con micrófono. */
   onAccept: () => void;
+  /** Escribirle a Javiera, sin micrófono. El mensaje también viaja al proveedor. */
+  onWrite: () => void;
+  /** No usar a Javiera: buscar en el aparato, sin enviar nada. */
   onDecline: () => void;
 }
 
 /**
- * Consentimiento antes de encender el micrófono (Ley 21.719, artículo 12):
- * previo, informado, específico y con un acto afirmativo. «No» tiene el mismo tamaño que «Sí».
+ * Consentimiento antes de encender el micrófono o de escribirle a la asistente:
+ * previo, informado, específico y con un acto afirmativo. Las tres opciones tienen el mismo tamaño.
  */
-export function MicConsent({ onAccept, onDecline }: MicConsentProps) {
-  const { title, line1, line2, line3, line4 } = uiTexts.mic;
+export function MicConsent({ onAccept, onWrite, onDecline }: MicConsentProps) {
+  const { title, line1, line2, line3, line4, line5 } = uiTexts.mic;
 
   return (
     <Dialog labelledBy="mic-titulo" onEscape={onDecline}>
@@ -25,16 +29,20 @@ export function MicConsent({ onAccept, onDecline }: MicConsentProps) {
       </p>
       <p>{line3}</p>
       <p>{line4}</p>
+      <p>{line5}</p>
       <div className="btn-stack">
         <button type="button" className="btn btn--wide btn--big" onClick={onAccept}>
           Sí, usar el micrófono
         </button>
+        <button type="button" className="btn btn--secondary btn--wide btn--big" onClick={onWrite}>
+          Escribirle a Javiera, sin micrófono
+        </button>
         <button type="button" className="btn btn--secondary btn--wide btn--big" onClick={onDecline}>
-          No, prefiero escribir
+          No, prefiero buscar sin Javiera
         </button>
         <ListenButton
           id="mic-consent"
-          texts={[title, line1, line2, line3, line4]}
+          texts={[title, line1, line2, line3, line4, line5]}
           label="Escuchar esta explicación"
           className="btn btn--secondary btn--wide"
         />

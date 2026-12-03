@@ -1,10 +1,8 @@
-import { useState, type FormEvent, type ReactNode } from 'react';
-import { storeNames, uiTexts } from '../data/index.ts';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { APP_NAME, storeNames, uiTexts } from '../data/index.ts';
 import { formatDay } from '../lib/compare.ts';
 import type { CatalogProduct } from '../types.ts';
-import { ListenButton } from './ListenButton.tsx';
 import { ViewTitle } from './ViewTitle.tsx';
-import { VoiceToggle } from './VoiceToggle.tsx';
 
 interface HomeProps {
   products: CatalogProduct[];
@@ -14,27 +12,46 @@ interface HomeProps {
   matches: CatalogProduct[];
   /** Lo último que se buscó y no se encontró. */
   notFound: string | null;
-  voiceAuto: boolean;
-  onVoiceAuto: (value: boolean) => void;
+  /** La persona pidió ver qué productos hay. */
+  showCatalog: boolean;
+  /** La persona eligió «Prefiero escribir». */
+  writing: boolean;
+  /** Hay una conversación con Javiera abierta: el botón grande no se repite. */
+  voiceActive: boolean;
+  onTalk: () => void;
+  onWrite: () => void;
   onSearch: (query: string) => void;
+  onShowCatalog: () => void;
   onPick: (productId: string) => void;
-  /** Tarjeta del asistente de voz. */
-  voice?: ReactNode;
 }
 
-/** Inicio: buscar escribiendo, elegir de la lista o hablar con la asistente. */
+/**
+ * Portada: un solo botón grande para hablar con Javiera, y «Prefiero escribir».
+ * Los productos aparecen cuando la persona los pide.
+ */
 export function Home({
   products,
   capturedAt,
   matches,
   notFound,
-  voiceAuto,
-  onVoiceAuto,
+  showCatalog,
+  writing,
+  voiceActive,
+  onTalk,
+  onWrite,
   onSearch,
+  onShowCatalog,
   onPick,
-  voice,
 }: HomeProps) {
   const [query, setQuery] = useState('');
+  const inputRef = useRef<HTMLInputElement>(null);
+  const wasWriting = useRef(writing);
+
+  // Al tocar «Prefiero escribir», el buscador se abre y recibe el foco.
+  useEffect(() => {
+    if (writing && !wasWriting.current) inputRef.current?.focus();
+    wasWriting.current = writing;
+  }, [writing]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -42,77 +59,93 @@ export function Home({
   };
 
   const several = matches.length > 1;
-  const list = several ? matches : products;
+  const list = several ? matches : showCatalog ? products : [];
 
   return (
     <>
-      <ViewTitle docTitle="Inicio">¿Qué quiere comprar?</ViewTitle>
-      <p className="lead">{uiTexts.home.intro}</p>
+      <ViewTitle docTitle="Inicio">{APP_NAME}</ViewTitle>
 
-      <form className="search" onSubmit={submit} role="search">
-        <div className="field">
-          <label className="label" htmlFor="busqueda">
-            Producto que busca
-          </label>
-          <input
-            id="busqueda"
-            className="input"
-            type="search"
-            autoComplete="off"
-            enterKeyHint="search"
-            placeholder="Por ejemplo: tostador"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
+      {!voiceActive && (
+        <div className="cover">
+          <button type="button" className="btn btn--wide btn--huge" onClick={onTalk}>
+            <span aria-hidden="true">🎙</span>
+            Hablar con Javiera
+          </button>
+          <p className="cover__hint">{uiTexts.home.hint}</p>
+          <p className="soft cover__mic">El micrófono está apagado. Antes de encenderlo, le explicamos qué pasa con su voz.</p>
         </div>
-        <button type="submit" className="btn btn--wide btn--big">
-          <span aria-hidden="true">🔍</span>
-          Buscar
+      )}
+
+      {!writing && (
+        <button type="button" className="link-button" onClick={onWrite}>
+          Prefiero escribir
         </button>
-      </form>
+      )}
 
-      <div aria-live="polite">
-        {notFound !== null && (
-          <p className="notice">
-            <strong>No encontramos «{notFound}».</strong> {uiTexts.home.notFound}
-          </p>
-        )}
-        {several && (
-          <p className="notice">
-            <strong>{uiTexts.home.several}</strong>
-          </p>
-        )}
-      </div>
+      {writing && (
+        <section aria-labelledby="escribir-titulo" className="stack">
+          <h2 id="escribir-titulo">Buscar escribiendo</h2>
+          <p>{uiTexts.home.intro}</p>
+          <form className="search" onSubmit={submit} role="search">
+            <div className="field">
+              <label className="label" htmlFor="busqueda">
+                Producto que busca
+              </label>
+              <input
+                ref={inputRef}
+                id="busqueda"
+                className="input"
+                type="search"
+                autoComplete="off"
+                enterKeyHint="search"
+                placeholder="Por ejemplo: tostador"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </div>
+            <button type="submit" className="btn btn--wide btn--big">
+              <span aria-hidden="true">🔍</span>
+              Buscar
+            </button>
+          </form>
+          <button type="button" className="btn btn--secondary btn--wide" onClick={onShowCatalog}>
+            ¿Qué productos puedo comparar?
+          </button>
 
-      <section aria-labelledby="lista-titulo" className="section">
-        <h2 id="lista-titulo">{several ? '¿Cuál de estos busca?' : 'Productos que revisamos'}</h2>
-        {!several && <p>{uiTexts.home.pick}</p>}
-        <ul className="products" role="list">
-          {list.map((product) => (
-            <li key={product.id}>
-              <button type="button" className="product-card" onClick={() => onPick(product.id)}>
-                <span className="product-card__icon" aria-hidden="true">
-                  {product.icon}
-                </span>
-                <span className="product-card__name">{product.name}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+          <div aria-live="polite">
+            {notFound !== null && (
+              <p className="notice">
+                <strong>No encontramos «{notFound}».</strong> {uiTexts.home.notFound}
+              </p>
+            )}
+            {several && (
+              <p className="notice">
+                <strong>{uiTexts.home.several}</strong>
+              </p>
+            )}
+          </div>
 
-      {voice}
-
-      <section aria-labelledby="voz-titulo" className="section stack">
-        <h2 id="voz-titulo">Lectura en voz alta</h2>
-        <VoiceToggle checked={voiceAuto} onChange={onVoiceAuto} />
-        <ListenButton
-          id="home"
-          texts={[uiTexts.home.intro, uiTexts.home.pick]}
-          label="Escuchar esta explicación"
-          className="btn btn--secondary btn--wide"
-        />
-      </section>
+          {list.length > 0 && (
+            <section aria-labelledby="lista-titulo">
+              <h2 id="lista-titulo" tabIndex={-1}>
+                {several ? '¿Cuál de estos busca?' : 'Productos que puede comparar'}
+              </h2>
+              <ul className="products" role="list">
+                {list.map((product) => (
+                  <li key={product.id}>
+                    <button type="button" className="product-card" onClick={() => onPick(product.id)}>
+                      <span className="product-card__icon" aria-hidden="true">
+                        {product.icon}
+                      </span>
+                      <span className="product-card__name">{product.name}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </section>
+      )}
 
       <p className="soft">
         Precios de {storeNames()}, revisados el {formatDay(capturedAt)}. No son precios en vivo.

@@ -1,8 +1,8 @@
 {
   "home": {
-    "intro": "Escriba el producto que busca. Le mostramos dónde cuesta menos, entre Falabella, Paris y Sodimac.",
-    "pick": "También puede elegir un producto de esta lista.",
-    "notFound": "No tenemos ese producto en nuestra revisión de precios. Pruebe con uno de la lista.",
+    "hint": "Puede preguntarle: ¿Qué tienen en el catálogo?",
+    "intro": "Escriba el producto que busca. Esta búsqueda se hace en su aparato: no envía nada a Javiera ni a otra empresa.",
+    "notFound": "No tenemos ese producto en nuestra revisión de precios. Toque el botón para ver qué productos puede comparar.",
     "several": "Encontramos más de un producto. Elija el que busca."
   },
   "compare": {
@@ -24,17 +24,18 @@
     "line1": "Si toca Sí, el micrófono se enciende para entender lo que usted busca.",
     "line2": "Su voz no se graba ni se guarda. No la usamos para saber quién es usted.",
     "line3": "Para entenderle, su voz viaja a ElevenLabs, una empresa de Estados Unidos.",
-    "line4": "Puede apagar el micrófono cuando quiera. También puede escribir en vez de hablar."
+    "line4": "Puede apagar el micrófono o terminar la conversación cuando quiera.",
+    "line5": "Si prefiere escribirle a Javiera, su mensaje también viaja a ElevenLabs y se guarda un día. Buscar sin Javiera no envía nada."
   },
   "voice": {
     "offer": "Si prefiere, puede hablar con Javiera, la asistente de voz. Ella le pregunta qué busca y le muestra las opciones.",
-    "failed": "No pudimos conectar con Javiera. Puede seguir escribiendo: todo funciona sin voz.",
-    "micBlocked": "El navegador no dio permiso para usar el micrófono. Puede escribirle a Javiera o buscar escribiendo: todo funciona sin voz.",
-    "ended": "La conversación con Javiera terminó. Puede hablar de nuevo o seguir escribiendo."
+    "failed": "No pudimos conectar con Javiera. Puede buscar escribiendo: todo funciona sin voz.",
+    "micBlocked": "El navegador no dio permiso para usar el micrófono. Puede buscar escribiendo: todo funciona sin voz.",
+    "ended": "La conversación con Javiera terminó y el micrófono quedó apagado. Puede hablar de nuevo o buscar escribiendo."
   },
   "help": {
-    "inicio": "Escriba el nombre del producto en el recuadro y toque Buscar. También puede tocar un producto de la lista.",
-    "comparacion": "Aquí ve hasta tres opciones. La primera es la de menor precio. Toque el botón Elegir de la opción que prefiera.",
+    "inicio": "Toque Hablar con Javiera y pregúntele qué tienen. Si prefiere no hablar, toque Prefiero escribir y escriba el nombre del producto.",
+    "comparacion": "Aquí ve hasta tres opciones. La primera es la de menor precio. Si dos cuestan lo mismo, hay un empate. Toque el botón Elegir de la opción que prefiera.",
     "tienda": "Aquí ve el resumen de costos. Si está de acuerdo, toque Ir a la tienda. La tienda se abre en otra pestaña, y usted paga allá.",
     "privacidad": "Aquí se explica qué datos usa esta página. Abajo está el botón para borrar lo que guardó este aparato.",
     "prueba": "Esta hoja es para el equipo. Sirve para anotar cuánto se demora cada persona y cuántas veces pide ayuda."

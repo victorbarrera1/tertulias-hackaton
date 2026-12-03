@@ -3,7 +3,7 @@ import { APP_NAME, storeNames, uiTexts } from '../data/index.ts';
 import { ViewTitle } from './ViewTitle.tsx';
 
 /** Fecha y versión de esta política. Cámbielas cada vez que cambie el texto. */
-export const POLICY_VERSION = '1.0';
+export const POLICY_VERSION = '1.1';
 export const POLICY_DATE = '2 de diciembre de 2026';
 /** Correo de contacto del responsable. */
 export const CONTACT_EMAIL = 'victor.barrera@mail.udp.cl';
@@ -28,8 +28,8 @@ export function Privacy({ onClear, onBack }: PrivacyProps) {
         No le pedimos ningún dato personal. Su voz no se graba. Todo se puede hacer escribiendo.
       </p>
       <p className="soft">
-        Versión {POLICY_VERSION}, del {POLICY_DATE}. Página diseñada según la Ley 21.719 de protección de datos
-        personales.
+        Versión {POLICY_VERSION}, del {POLICY_DATE}. Hoy rige en Chile la Ley 19.628. Esta página ya se diseñó según
+        la Ley 21.719, que la reemplaza.
       </p>
 
       <section aria-labelledby="p-quien" className="section">
@@ -56,8 +56,12 @@ export function Privacy({ onClear, onBack }: PrivacyProps) {
         <h2 id="p-que">Qué datos se usan y para qué</h2>
         <ul>
           <li>
-            <strong>Lo que usted busca.</strong> Se usa solo para mostrarle precios. No se guarda en ningún servidor
-            nuestro.
+            <strong>Lo que usted busca escribiendo.</strong> La búsqueda se hace en su aparato. No se envía a ningún
+            servicio.
+          </li>
+          <li>
+            <strong>Lo que le escribe a Javiera,</strong> si elige escribirle. Viaja al proveedor de la asistente, igual
+            que la voz.
           </li>
           <li>
             <strong>Su voz,</strong> solo si usted enciende el micrófono. Se usa para entender lo que pide. No se graba,
@@ -84,8 +88,8 @@ export function Privacy({ onClear, onBack }: PrivacyProps) {
       <section aria-labelledby="p-base" className="section">
         <h2 id="p-base">Con qué permiso</h2>
         <p>
-          Con su consentimiento. El micrófono parte apagado. Antes de encenderlo, la página le explica qué pasa y usted
-          decide. Puede decir que no y seguir escribiendo.
+          Con su consentimiento. El micrófono parte apagado. Antes de encenderlo o de escribirle a Javiera, la página
+          le explica qué pasa y usted decide. Puede decir que no y buscar sin Javiera.
         </p>
       </section>
 
@@ -106,7 +110,7 @@ export function Privacy({ onClear, onBack }: PrivacyProps) {
         </ul>
         <p>
           Estas empresas están fuera de Chile. Los datos viajan bajo los contratos de tratamiento de datos de cada
-          una. Si usted no usa la voz, ni ElevenLabs ni Google reciben nada.
+          una. Si usted no le habla ni le escribe a Javiera, ni ElevenLabs ni Google reciben nada.
         </p>
       </section>
 

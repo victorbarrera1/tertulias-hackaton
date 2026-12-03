@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   allShippingKnown,
+  basisOf,
+  budgetText,
+  cheapestIds,
   costSummary,
   explain,
   formatDay,
@@ -15,7 +18,7 @@ import {
 } from '../src/lib/compare.ts';
 import { formatPrice } from '../src/lib/format.ts';
 import { numberToWords, priceInWords } from '../src/lib/priceWords.ts';
-import { editDistance, normalize, parseBudget, searchCatalog, searchTokens } from '../src/lib/search.ts';
+import { editDistance, isCatalogQuestion, normalize, parseBudget, searchCatalog, searchTokens } from '../src/lib/search.ts';
 import type { CatalogProduct, StoreInfo } from '../src/types.ts';
 
 const stores: Record<string, StoreInfo> = {
@@ -128,7 +131,24 @@ describe('buscador', () => {
     expect(parseBudget('hasta 15 mil')).toBe(15000);
     expect(parseBudget('máximo $19.990')).toBe(19990);
     expect(parseBudget('máximo 25000 pesos')).toBe(25000);
+    expect(parseBudget('menos de 200.000')).toBe(200000);
     expect(parseBudget('tostador de 2 rebanadas')).toBeNull();
+  });
+
+  it('un número suelto no es un presupuesto', () => {
+    expect(parseBudget('estufa de 2000 watts')).toBeNull();
+    expect(parseBudget('termoventilador 1500 W')).toBeNull();
+    expect(parseBudget('hasta 2000 watts')).toBeNull();
+    expect(parseBudget('televisor 4000')).toBeNull();
+  });
+
+  it('reconoce la pregunta por el catálogo', () => {
+    for (const text of ['¿Qué tienen?', '¿Qué tienen en el catálogo?', '¿Qué puedo comparar?', '¿Qué productos puede comparar aquí?', 'catálogo']) {
+      expect(isCatalogQuestion(text), text).toBe(true);
+    }
+    for (const text of ['busco un tostador', 'refrigerador', '']) {
+      expect(isCatalogQuestion(text), text).toBe(false);
+    }
   });
 });
 
@@ -151,12 +171,14 @@ describe('comparación', () => {
 
   it('no inventa el despacho: si no se conoce, lo dice', () => {
     const ranked = rankOffers(product([offer('uno', 21990), offer('dos', 18990)]), stores);
-    expect(ranked[0].total).toBe(18990);
+    expect(ranked[0].total).toBeNull();
+    expect(ranked[0].price).toBe(18990);
+    expect(basisOf(ranked)).toBe('precio');
     expect(ranked[0].shippingKnown).toBe(false);
     expect(allShippingKnown(ranked)).toBe(false);
     expect(shippingText(ranked[0])).toBe('Lo calcula la tienda según su comuna');
     expect(explain(ranked)).toBe(
-      'La opción de Tienda Dos cuesta $3.000 menos que la segunda. El despacho se suma en la tienda: revise el total antes de pagar.',
+      'La opción de Tienda Dos cuesta $3.000 menos que la segunda. Falta sumar el despacho. El despacho se suma en la tienda: revise el total antes de pagar.',
     );
   });
 
@@ -164,6 +186,34 @@ describe('comparación', () => {
     expect(explain(rankOffers(product([offer('uno', 19990), offer('dos', 19990)]), stores))).toContain('el mismo precio');
     expect(explain(rankOffers(product([offer('uno', 19990)]), stores))).toContain('única opción');
     expect(explain([])).toBe('');
+  });
+
+  it('con despachos conocidos solo en algunas opciones, ordena por precio y nunca da una diferencia negativa', () => {
+    const ranked = rankOffers(product([offer('uno', 20000, 9000), offer('dos', 22000), offer('tres', 25000, 0)]), stores);
+    expect(basisOf(ranked)).toBe('precio');
+    expect(ranked.map((item) => item.store)).toEqual(['uno', 'dos', 'tres']);
+    expect(explain(ranked)).toContain('cuesta $2.000 menos');
+    expect(explain(ranked)).not.toContain('-$');
+    expect(ranked.map((item) => item.total)).toEqual([29000, null, 25000]);
+  });
+
+  it('con empate, todas las opciones empatadas son la de menor precio', () => {
+    const ranked = rankOffers(product([offer('uno', 19990), offer('dos', 19990), offer('tres', 33990)]), stores);
+    expect(cheapestIds(ranked).sort()).toEqual(['p-dos', 'p-uno']);
+    expect(cheapestIds(ranked)).not.toContain('p-tres');
+    expect(explain(ranked)).toContain('Tienda Uno y Tienda Dos tienen el mismo precio');
+    expect(explain(ranked)).toContain('falta el despacho');
+    expect(cheapestIds(rankOffers(product([offer('uno', 21990), offer('dos', 18990)]), stores))).toEqual(['p-dos']);
+    expect(cheapestIds([])).toEqual([]);
+  });
+
+  it('no afirma que alcanza con un presupuesto si falta el despacho', () => {
+    const ranked = rankOffers(product([offer('uno', 19990), offer('dos', 19990)]), stores);
+    expect(budgetText(ranked, 20000)).toBe('El producto cuesta $19.990. Para saber si le alcanza con $20.000, falta el despacho.');
+    expect(budgetText(ranked, 15000)).toContain('El más barato que revisamos cuesta $19.990');
+    const known = rankOffers(product([offer('uno', 19990, 3990)]), stores);
+    expect(budgetText(known, 25000)).toContain('Hay opciones dentro de ese monto, con el despacho incluido');
+    expect(budgetText(known, 20000)).toContain('No tenemos opciones dentro de ese monto');
   });
 
   it('deja fuera las tiendas desconocidas y los enlaces que no son de la tienda', () => {
@@ -193,7 +243,6 @@ describe('comparación', () => {
     const [ranked] = rankOffers(item, stores);
     const summary = costSummary(item, ranked);
     expect(summary.total).toBe(23980);
-    expect(summary.totalIsFinal).toBe(true);
     const spoken = spokenSummary(summary);
     expect(spoken).toContain('diecinueve mil novecientos noventa pesos');
     expect(spoken).toContain('veintitrés mil novecientos ochenta pesos');

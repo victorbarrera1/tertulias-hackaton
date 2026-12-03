@@ -30,8 +30,8 @@ export interface VoiceAssistantProps {
   textOnly: boolean;
   /** La página muestra lo mismo que dice la asistente. */
   onEffect: (effect: ToolEffect) => void;
-  /** El micrófono no se pudo usar y la persona prefiere seguir por escrito. */
-  onWriteInstead: () => void;
+  /** La voz falló y la persona prefiere buscar escribiendo, sin Javiera. */
+  onSearchLocal: () => void;
   onClose: () => void;
 }
 
@@ -64,7 +64,7 @@ async function askPermission(mode: Transport): Promise<Permission> {
   throw new Error('permiso sin datos');
 }
 
-function Panel({ catalog, textOnly, onEffect, onWriteInstead, onClose }: VoiceAssistantProps) {
+function Panel({ catalog, textOnly, onEffect, onSearchLocal, onClose }: VoiceAssistantProps) {
   const { startSession, endSession, sendUserMessage } = useConversationControls();
   const { status } = useConversationStatus();
   const { isSpeaking } = useConversationMode();
@@ -77,6 +77,8 @@ function Panel({ catalog, textOnly, onEffect, onWriteInstead, onClose }: VoiceAs
   const [draft, setDraft] = useState('');
   const nextId = useRef(1);
   const started = useRef(false);
+  /** false cuando el panel se cerró: ningún permiso ni reintento pendiente puede abrir otra conversación. */
+  const alive = useRef(true);
 
   const addLine = (who: Line['who'], text: string) => {
     // Un RUT, un teléfono o una tarjeta no se muestran en pantalla.
@@ -111,6 +113,7 @@ function Panel({ catalog, textOnly, onEffect, onWriteInstead, onClose }: VoiceAs
     session.current.transport = transport;
     session.current.connectedAt = 0;
     const permission = await askPermission(transport);
+    if (!alive.current) return;
     const options = {
       textOnly,
       onConnect: () => {
@@ -122,6 +125,7 @@ function Panel({ catalog, textOnly, onEffect, onWriteInstead, onClose }: VoiceAs
       onDisconnect: (details: { reason?: string }) => {
         // Solo el motivo técnico. Nunca se registra lo que dijo la persona.
         console.info('[javiera] conversación terminada:', details?.reason ?? 'sin motivo');
+        if (!alive.current) return;
         const current = session.current;
         const cutEarly = current.connectedAt > 0 && Date.now() - current.connectedAt < EARLY_CUT_MS && !current.userSpoke;
         if (details?.reason !== 'user' && cutEarly) retryOrFail();
@@ -138,6 +142,7 @@ function Panel({ catalog, textOnly, onEffect, onWriteInstead, onClose }: VoiceAs
 
   // Respaldo: si la conexión principal falla o se corta al empezar, se intenta la otra una vez.
   const retryOrFail = () => {
+    if (!alive.current) return;
     const current = session.current;
     if (!current.retried && current.transport === 'webrtc') {
       current.retried = true;
@@ -159,6 +164,7 @@ function Panel({ catalog, textOnly, onEffect, onWriteInstead, onClose }: VoiceAs
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         for (const track of stream.getTracks()) track.stop();
+        if (!alive.current) return;
       } catch {
         setMicBlocked(true);
         setFailed(true);
@@ -182,8 +188,14 @@ function Panel({ catalog, textOnly, onEffect, onWriteInstead, onClose }: VoiceAs
     // Solo una vez, al abrir el panel.
   }, []);
 
-  // Al cerrar el panel, la conversación se corta.
-  useEffect(() => () => endSession(), [endSession]);
+  // Al cerrar el panel, la conversación se corta, el micrófono se libera y no queda nada pendiente.
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      endSession();
+    };
+  }, [endSession]);
 
   const connected = status === 'connected';
   const connecting = status === 'connecting' && !failed;
@@ -219,8 +231,10 @@ function Panel({ catalog, textOnly, onEffect, onWriteInstead, onClose }: VoiceAs
     event.preventDefault();
     const text = draft.trim();
     if (text === '' || !connected) return;
-    sendUserMessage(text);
-    addLine('user', text);
+    // Un RUT, un teléfono o una tarjeta se quitan antes de enviar el mensaje.
+    const safe = maskPersonalData(text);
+    sendUserMessage(safe);
+    addLine('user', safe);
     setDraft('');
   };
 
@@ -280,32 +294,37 @@ function Panel({ catalog, textOnly, onEffect, onWriteInstead, onClose }: VoiceAs
           )}
         </div>
 
-        <div className="btn-row">
+        <div className="btn-stack">
+          {(connected || connecting) && (
+            <button
+              type="button"
+              className="btn btn--wide btn--big"
+              onClick={() => {
+                endSession();
+                onClose();
+              }}
+            >
+              Terminar conversación
+            </button>
+          )}
           {connected && !textOnly && (
-            <button type="button" className="btn btn--secondary" onClick={() => setMuted(!isMuted)}>
+            <button type="button" className="btn btn--secondary btn--wide" onClick={() => setMuted(!isMuted)}>
               {isMuted ? 'Encender el micrófono' : 'Apagar el micrófono'}
             </button>
           )}
           {(failed || ended) && (
-            <button type="button" className="btn" onClick={() => void connect()}>
-              {textOnly ? 'Conectar de nuevo' : 'Hablar de nuevo'}
-            </button>
+            <>
+              <button type="button" className="btn btn--wide btn--big" onClick={onSearchLocal}>
+                Buscar escribiendo
+              </button>
+              <button type="button" className="btn btn--secondary btn--wide" onClick={() => void connect()}>
+                {textOnly ? 'Conectar de nuevo' : 'Hablar de nuevo'}
+              </button>
+              <button type="button" className="btn btn--secondary btn--wide" onClick={onClose}>
+                Cerrar
+              </button>
+            </>
           )}
-          {failed && !textOnly && (
-            <button type="button" className="btn btn--secondary" onClick={onWriteInstead}>
-              Escribirle a Javiera, sin micrófono
-            </button>
-          )}
-          <button
-            type="button"
-            className="btn btn--secondary"
-            onClick={() => {
-              endSession();
-              onClose();
-            }}
-          >
-            {connected || connecting ? 'Terminar la conversación' : 'Cerrar'}
-          </button>
         </div>
 
         {connected && textOnly && writeForm}

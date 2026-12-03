@@ -44,8 +44,8 @@ export interface PriceSnapshot {
 export interface RankedOffer extends Offer {
   storeName: string;
   domain: string;
-  /** Precio más despacho. Si el despacho no se conoce, es solo el precio. */
-  total: number;
+  /** Precio más despacho. null si el despacho no se conoce: nunca se muestra el precio como total. */
+  total: number | null;
   shippingKnown: boolean;
 }
 
@@ -66,7 +66,7 @@ export interface Attempt {
   humanHelp: number;
   /** Llegó hasta «Ir a la tienda». */
   completed: boolean;
-  /** Eligió la opción de menor total. */
+  /** Abrió el enlace de una opción de menor precio. Con empate, todas las empatadas cuentan. */
   choseCheapest: boolean;
   mode: AttemptMode;
 }

@@ -42,7 +42,7 @@ export function TestSheet({ attempts, onStart, onClear, onBack }: TestSheetProps
       (item) =>
         `Persona ${item.person} (${item.ageRange}), intento ${item.attempt}, ${item.mode}: ${durationText(item.seconds)}, ` +
         `${item.humanHelp} ayudas de otra persona, ${item.helpUsed} veces el botón Ayuda, ` +
-        `${item.completed ? 'llegó a la tienda' : 'no terminó'}${item.completed && !item.choseCheapest ? ' (no eligió la más barata)' : ''}.`,
+        `${item.completed ? 'abrió el enlace de la tienda' : 'no terminó'}${item.completed && !item.choseCheapest ? ' (no era el menor precio)' : ''}.`,
     );
     try {
       await navigator.clipboard.writeText([...lines, '', ...rows].join('\n'));
@@ -110,7 +110,8 @@ export function TestSheet({ attempts, onStart, onClear, onBack }: TestSheetProps
         </label>
 
         <p>
-          Tarea para decirle: <strong>«Busque un hervidor y llegue a la tienda donde cuesta menos».</strong>
+          Tarea para decirle: <strong>«¿Qué productos puede comparar aquí? Busque un hervidor y llegue a la tienda
+          donde cuesta menos».</strong> No dé más pistas.
         </p>
         <button
           type="button"
@@ -131,8 +132,8 @@ export function TestSheet({ attempts, onStart, onClear, onBack }: TestSheetProps
           <p key={line}>{line}</p>
         ))}
         <p className="soft">
-          Meta del equipo: de 3 personas, al menos 2 llegan a la opción más barata sin pedir ayuda a otra persona, en
-          menos de 5 minutos.
+          Meta del equipo: de 3 personas, al menos 2 abren el enlace del menor precio publicado sin pedir ayuda a otra
+          persona, en menos de 5 minutos. Con empate, cualquiera de las opciones empatadas cuenta.
         </p>
 
         {attempts.length > 0 && (
@@ -145,7 +146,7 @@ export function TestSheet({ attempts, onStart, onClear, onBack }: TestSheetProps
                   <th scope="col">Intento</th>
                   <th scope="col">Tiempo</th>
                   <th scope="col">Ayudas</th>
-                  <th scope="col">¿Llegó?</th>
+                  <th scope="col">¿Abrió el enlace?</th>
                 </tr>
               </thead>
               <tbody>
@@ -163,7 +164,7 @@ export function TestSheet({ attempts, onStart, onClear, onBack }: TestSheetProps
                       <span className="sr-only"> en total</span> ({item.humanHelp} de otra persona)
                     </td>
                     <td>
-                      {item.completed ? (item.choseCheapest ? '✓ Sí, a la más barata' : '✓ Sí, a otra opción') : '✗ No'}
+                      {item.completed ? (item.choseCheapest ? '✓ Sí, al menor precio' : '✓ Sí, a otra opción') : '✗ No'}
                     </td>
                   </tr>
                 ))}

@@ -1566,3 +1566,42 @@ html {
   display: grid;
   gap: var(--gap);
 }
+
+/* Portada: un solo botón grande y un enlace para escribir. */
+.cover {
+  display: grid;
+  gap: var(--gap);
+  justify-items: center;
+  text-align: center;
+}
+
+.btn--huge {
+  min-height: 6rem;
+  font-size: 1.5rem;
+}
+
+.cover__hint {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.cover__mic {
+  margin: 0;
+}
+
+/* Enlace secundario con alto de botón: se alcanza con el dedo y con el teclado. */
+.link-button {
+  display: block;
+  min-height: var(--tap);
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--c-brand);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  background: none;
+  border: 0;
+  border-radius: var(--radius);
+  cursor: pointer;
+}

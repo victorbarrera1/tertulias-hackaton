@@ -101,10 +101,32 @@ export function parseBudget(query: string): number | null {
     const amount = /^una?$/.test(slang[1]) ? 1 : Number(slang[1].replace(',', '.'));
     return Number.isFinite(amount) && amount > 0 ? Math.round(amount * 1000) : null;
   }
-  const plain = /\$?\s*(\d{1,3}(?:\.\d{3})+|\d{4,})/.exec(text);
+  // Un número suelto no es plata: «estufa de 2000 watts» no es un presupuesto.
+  // Se exige el signo peso, la palabra «pesos» o una frase como «tengo» o «hasta».
+  const number = '(\\d{1,3}(?:\\.\\d{3})+|\\d{4,})';
+  const plain =
+    new RegExp(`\\$\\s*${number}`).exec(text) ??
+    new RegExp(`${number}\\s*pesos\\b`).exec(text) ??
+    new RegExp(`\\b(?:tengo|hasta|maximo|presupuesto(?: de)?|menos de|por)\\s+${number}(?!\\s*[a-z])`).exec(text);
   if (plain) {
     const amount = Number(plain[1].replace(/\./g, ''));
     return Number.isFinite(amount) && amount > 0 ? amount : null;
   }
   return null;
+}
+
+const CATALOG_PHRASES = [
+  'catalogo', 'que tienen', 'que tiene', 'que hay', 'que venden', 'que productos', 'cuales productos',
+  'que puedo comparar', 'que puedo buscar', 'que puede comparar', 'que se puede comparar', 'que ofrecen',
+  'lista de productos', 'todos los productos', 'ver productos',
+];
+
+/**
+ * ¿La persona pregunta qué hay en el catálogo? («¿Qué tienen?», «¿Qué puedo comparar?»).
+ * La usan la búsqueda escrita y la asistente de voz, con la misma lista de productos.
+ */
+export function isCatalogQuestion(query: string): boolean {
+  const text = normalize(query);
+  if (text === '') return false;
+  return text === 'productos' || CATALOG_PHRASES.some((phrase) => text.includes(phrase));
 }

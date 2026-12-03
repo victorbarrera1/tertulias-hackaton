@@ -5,12 +5,12 @@ import uiTextsJson from './ui-texts.json';
 
 /** Textos fijos que se muestran y se leen en voz alta. */
 export interface UiTexts {
-  home: { intro: string; pick: string; notFound: string; several: string };
+  home: { hint: string; intro: string; notFound: string; several: string };
   compare: { similar: string; shipping: string; notLive: string };
   store: {
     explain: string; newTab: string; check1: string; check2: string; check3: string; left: string; tip: string;
   };
-  mic: { title: string; line1: string; line2: string; line3: string; line4: string };
+  mic: { title: string; line1: string; line2: string; line3: string; line4: string; line5: string };
   voice: { offer: string; failed: string; micBlocked: string; ended: string };
   help: Record<Screen, string>;
   ai: string;

@@ -3,6 +3,9 @@ import type { Attempt } from '../types.ts';
 // Hoja de la prueba con personas mayores. Mide la hipótesis del equipo:
 // de 3 personas, al menos 2 encuentran la opción más barata y llegan a la tienda
 // sin pedir ayuda, en menos de 5 minutos. Y en el segundo intento piden menos ayuda.
+//
+// Qué mide de verdad: que la persona abrió el enlace de la tienda con el menor precio
+// publicado. El clic no acredita que la página de la tienda cargó, ni una compra, ni un ahorro.
 
 export const GOAL_SECONDS = 5 * 60;
 
@@ -19,7 +22,7 @@ export function totalHelp(attempt: Attempt): number {
   return attempt.helpUsed + attempt.humanHelp;
 }
 
-/** El intento cumple la meta: llegó a la tienda con la más barata, sola y a tiempo. */
+/** El intento cumple la meta: abrió el enlace del menor precio publicado, sola y a tiempo. */
 export function meetsGoal(attempt: Attempt): boolean {
   return attempt.completed && attempt.choseCheapest && attempt.humanHelp === 0 && attempt.seconds < GOAL_SECONDS;
 }
@@ -70,7 +73,8 @@ export function summaryText(attempts: Attempt[]): string[] {
   if (attempts.length === 0) return ['Todavía no hay intentos anotados.'];
   const summary = summarize(attempts);
   const lines = [
-    `${summary.peopleMeetingGoal} de ${summary.people} personas encontraron la opción más barata y llegaron a la tienda sin pedir ayuda a otra persona, en menos de 5 minutos.`,
+    `${summary.peopleMeetingGoal} de ${summary.people} personas abrieron el enlace de la tienda con el menor precio publicado, sin pedir ayuda a otra persona, en menos de 5 minutos.`,
+    'El clic mide que la persona llegó al enlace. No mide una compra ni un ahorro.',
   ];
   if (summary.peopleWithSecondAttempt > 0) {
     lines.push(

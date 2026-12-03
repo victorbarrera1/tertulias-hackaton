@@ -12,6 +12,8 @@ interface GoToStoreProps {
   offer: RankedOffer;
   /** La persona tocó «Ir a la tienda». */
   onLeave: () => void;
+  /** La persona tocó «Enviar este resumen»: también sale de la página. */
+  onShare: () => void;
   onBack: () => void;
   onHome: () => void;
 }
@@ -20,7 +22,7 @@ interface GoToStoreProps {
  * «Ir a la tienda»: resumen de costos, la dirección real de la tienda y el botón que la abre.
  * La persona decide y paga ella, en la tienda. Esta página no cobra ni pide datos.
  */
-export function GoToStore({ product, offer, onLeave, onBack, onHome }: GoToStoreProps) {
+export function GoToStore({ product, offer, onLeave, onShare, onBack, onHome }: GoToStoreProps) {
   const [left, setLeft] = useState(false);
   const summary = costSummary(product, offer);
   const safeUrl = isStoreUrl(offer.url, offer.domain);
@@ -53,7 +55,7 @@ export function GoToStore({ product, offer, onLeave, onBack, onHome }: GoToStore
             <dt>Total</dt>
             <dd>
               <strong>
-                {summary.totalIsFinal ? formatPrice(summary.total) : `${formatPrice(summary.price)} más el despacho`}
+                {summary.total !== null ? formatPrice(summary.total) : `${formatPrice(summary.price)} más el despacho`}
               </strong>
             </dd>
           </div>
@@ -109,7 +111,13 @@ export function GoToStore({ product, offer, onLeave, onBack, onHome }: GoToStore
 
       <div className="btn-stack">
         {safeUrl && (
-          <a className="btn btn--secondary btn--wide" href={shareLink(summary, offer.url)} target="_blank" rel="noopener noreferrer">
+          <a
+            className="btn btn--secondary btn--wide"
+            href={shareLink(summary, offer.url)}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onShare}
+          >
             Enviar este resumen a alguien de confianza
             <span className="sr-only"> (abre WhatsApp en una pestaña nueva)</span>
           </a>

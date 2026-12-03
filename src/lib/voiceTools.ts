@@ -1,7 +1,7 @@
 import type { CatalogProduct, RankedOffer, Screen, StoreInfo } from '../types.ts';
-import { allShippingKnown, costSummary, explain, formatDay, rankOffers, spokenDomain, spokenSummary, TIP } from './compare.ts';
+import { basisOf, cheapestIds, costSummary, explain, formatDay, rankOffers, spokenDomain, spokenSummary, TIP } from './compare.ts';
 import { priceInWords } from './priceWords.ts';
-import { searchCatalog } from './search.ts';
+import { isCatalogQuestion, searchCatalog } from './search.ts';
 
 // Herramientas de la asistente de voz. Los nombres y los parámetros son los mismos que están
 // configurados en el agente de ElevenLabs (docs/agente-elevenlabs.md).
@@ -50,6 +50,13 @@ function availableNames(catalog: Catalog): string[] {
   return catalog.products.map((product) => spokenName(product.name));
 }
 
+/** Categorías con ofertas vigentes. La misma lista sirve a la voz y a la búsqueda escrita. */
+export function listCatalog(catalog: Catalog): { productId: string; nombre: string }[] {
+  return catalog.products
+    .filter((product) => rankOffers(product, catalog.stores).length > 0)
+    .map((product) => ({ productId: product.id, nombre: spokenName(product.name) }));
+}
+
 function findByOffer(catalog: Catalog, offerId: string): { product: CatalogProduct; offer: RankedOffer; option: number } | null {
   for (const product of catalog.products) {
     const ranked = rankOffers(product, catalog.stores);
@@ -68,8 +75,8 @@ function offerData(offer: RankedOffer, option: number) {
     precio: offer.price,
     precioEnPalabras: priceInWords(offer.price),
     despacho: offer.shipping === null ? SHIPPING_UNKNOWN : offer.shipping === 0 ? 'Gratis' : priceInWords(offer.shipping),
-    total: offer.shippingKnown ? offer.total : null,
-    totalEnPalabras: offer.shippingKnown ? priceInWords(offer.total) : 'No se conoce: falta el despacho.',
+    total: offer.total,
+    totalEnPalabras: offer.total !== null ? priceInWords(offer.total) : 'No se conoce: falta el despacho.',
     revisadoEl: formatDay(offer.capturedAt),
   };
 }
@@ -77,6 +84,18 @@ function offerData(offer: RankedOffer, option: number) {
 export function searchProductsTool(catalog: Catalog, params: Record<string, unknown>): ToolOutcome {
   const query = text(params.query);
   const found = searchCatalog(catalog.products, query).slice(0, 5);
+  // «¿Qué tienen?»: la lista de categorías es una respuesta correcta, no una búsqueda fallida.
+  // Sale de las ofertas vigentes: si el catálogo cambia, cambia la respuesta.
+  if (found.length === 0 && (query === '' || isCatalogQuestion(query))) {
+    return reply({
+      encontrado: true,
+      tipo: 'catalogo',
+      categorias: listCatalog(catalog),
+      tiendasRevisadas: Object.values(catalog.stores).map((store) => store.name),
+      revisadoEl: formatDay(catalog.capturedAt),
+      mensaje: 'Estas son todas las categorías que se pueden comparar. Dígalas y pregunte cuál le interesa.',
+    });
+  }
   if (found.length === 0) {
     return reply({
       encontrado: false,
@@ -86,6 +105,7 @@ export function searchProductsTool(catalog: Catalog, params: Record<string, unkn
   }
   return reply({
     encontrado: true,
+    tipo: 'busqueda',
     productos: found.map((product) => ({ productId: product.id, nombre: spokenName(product.name) })),
   });
 }
@@ -104,7 +124,11 @@ export function compareProductsTool(catalog: Catalog, params: Record<string, unk
       tiendasRevisadas: Object.values(catalog.stores).map((store) => store.name),
       revisadoEl: formatDay(catalog.capturedAt),
       ofertas: offers.map((offer, index) => offerData(offer, index + 1)),
-      totalesComparables: allShippingKnown(offers),
+      criterioDeOrden:
+        basisOf(offers) === 'total'
+          ? 'Total: precio más despacho.'
+          : 'Precio del producto. Falta el despacho, así que no se conoce el total ni se puede asegurar que alcance con un presupuesto.',
+      hayEmpate: cheapestIds(offers).length > 1,
       porQueConviene: explain(offers),
       nota: 'Son productos parecidos, no idénticos. Los precios son de una revisión guardada, no en vivo.',
     },
@@ -135,7 +159,7 @@ export function getCostSummaryTool(catalog: Catalog, params: Record<string, unkn
       paginaDeLaTiendaEnPalabras: spokenDomain(summary.domain),
       precioEnPalabras: priceInWords(summary.price),
       despacho: summary.shipping === null ? SHIPPING_UNKNOWN : summary.shipping === 0 ? 'Gratis' : priceInWords(summary.shipping),
-      totalEnPalabras: summary.totalIsFinal ? priceInWords(summary.total) : 'No se conoce: falta el despacho.',
+      totalEnPalabras: summary.total !== null ? priceInWords(summary.total) : 'No se conoce: falta el despacho.',
       resumenParaLeer: spokenName(spokenSummary(summary)),
       consejo: TIP,
       nota: 'La persona paga en la tienda. Usted no paga ni abre la tienda.',

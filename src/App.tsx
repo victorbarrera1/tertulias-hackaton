@@ -4,15 +4,14 @@ import { ConfirmDialog } from './components/ConfirmDialog.tsx';
 import { GoToStore } from './components/GoToStore.tsx';
 import { HelpDialog } from './components/HelpDialog.tsx';
 import { Home } from './components/Home.tsx';
-import { ListenButton } from './components/ListenButton.tsx';
 import { MicConsent } from './components/MicConsent.tsx';
 import { Privacy } from './components/Privacy.tsx';
 import { TestSheet, type TestStart } from './components/TestSheet.tsx';
 import { VoiceBoundary } from './components/VoiceBoundary.tsx';
 import { APP_NAME, findProduct, products, snapshot, stores, uiTexts } from './data/index.ts';
 import { durationText } from './lib/attempts.ts';
-import { rankOffers } from './lib/compare.ts';
-import { parseBudget, searchCatalog } from './lib/search.ts';
+import { cheapestIds, rankOffers } from './lib/compare.ts';
+import { isCatalogQuestion, parseBudget, searchCatalog } from './lib/search.ts';
 import { stopSpeaking } from './lib/speech.ts';
 import { clearState, loadState, saveState } from './lib/storage.ts';
 import { VoiceAutoContext } from './lib/useSpeech.ts';
@@ -22,10 +21,10 @@ import type { Attempt, CatalogProduct, Screen } from './types.ts';
 // La asistente de voz se carga solo cuando la persona acepta usarla.
 const VoiceAssistant = lazy(() => import('./components/VoiceAssistant.tsx'));
 
-/** «?javiera=texto» abre la asistente por escrito, sin micrófono. Sirve para probar sin audio. */
-function textModeFromUrl(): boolean {
+/** «?equipo» muestra la entrada a la hoja de prueba. La portada de las personas no la trae. */
+function teamEntryFromUrl(): boolean {
   try {
-    return new URLSearchParams(window.location.search).get('javiera') === 'texto';
+    return new URLSearchParams(window.location.search).has('equipo');
   } catch {
     return false;
   }
@@ -43,21 +42,25 @@ interface TestRun extends TestStart {
 export default function App() {
   // Lo guardado en este aparato se lee una sola vez, al abrir la app.
   const [initial] = useState(loadState);
-  const [voiceAuto, setVoiceAuto] = useState(initial.voiceAuto);
+  const [voiceAuto] = useState(initial.voiceAuto);
   const [attempts, setAttempts] = useState<Attempt[]>(initial.attempts);
+  const [teamEntry] = useState(teamEntryFromUrl);
 
   const [screen, setScreen] = useState<Screen>('inicio');
   const [productId, setProductId] = useState<string | null>(null);
   const [offerId, setOfferId] = useState<string | null>(null);
+  const [writing, setWriting] = useState(false);
   const [matches, setMatches] = useState<CatalogProduct[]>([]);
   const [notFound, setNotFound] = useState<string | null>(null);
+  const [showCatalog, setShowCatalog] = useState(false);
+  /** Presupuesto de la última búsqueda. Se conserva al elegir un producto de la lista. */
+  const [pendingBudget, setPendingBudget] = useState<number | null>(null);
   const [budget, setBudget] = useState<number | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [micConsent, setMicConsent] = useState(false);
-  /** La persona aceptó hablar con la asistente. Vale solo para esta visita. */
+  /** La persona aceptó hablar o escribir con la asistente. Vale solo hasta que termina. */
   const [voice, setVoice] = useState<null | 'voz' | 'texto'>(null);
-  const [textMode] = useState(textModeFromUrl);
   const [run, setRun] = useState<TestRun | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const runRef = useRef<TestRun | null>(null);
@@ -87,22 +90,28 @@ export default function App() {
 
   const product = findProduct(productId);
   const offers = product ? rankOffers(product, stores) : [];
-  const offerIndex = offers.findIndex((item) => item.id === offerId);
-  const offer = offerIndex >= 0 ? offers[offerIndex] : undefined;
+  const offer = offers.find((item) => item.id === offerId);
 
   // Si falta el producto o la oferta, se muestra la pantalla anterior que sí tiene datos.
   let shown: Screen = screen;
   if (shown === 'tienda' && !offer) shown = 'comparacion';
   if (shown === 'comparacion' && (!product || offers.length === 0)) shown = 'inicio';
+  if (shown === 'prueba' && !teamEntry) shown = 'inicio';
 
   const go = (next: Screen) => {
     stopSpeaking();
     setScreen(next);
   };
 
-  const goHome = () => {
+  const clearSearch = () => {
     setMatches([]);
     setNotFound(null);
+    setShowCatalog(false);
+  };
+
+  const goHome = () => {
+    clearSearch();
+    setPendingBudget(null);
     go('inicio');
   };
 
@@ -110,28 +119,29 @@ export default function App() {
     setProductId(id);
     setOfferId(null);
     setBudget(withBudget);
-    setMatches([]);
-    setNotFound(null);
+    setPendingBudget(null);
+    clearSearch();
     go('comparacion');
   };
 
+  // Búsqueda escrita. Se hace en este aparato: no envía nada a ningún servicio.
   const search = (query: string) => {
     const text = query.trim();
-    if (text === '') {
-      setMatches([]);
-      setNotFound(null);
-      return;
-    }
+    clearSearch();
+    if (text === '') return;
     const found = searchCatalog(products, text);
-    if (found.length === 0) {
-      // «No sé» antes que inventar: si no está en la revisión, se dice.
-      setMatches([]);
-      setNotFound(text);
-    } else if (found.length === 1) {
-      openProduct(found[0].id, parseBudget(text));
-    } else {
-      setNotFound(null);
+    const money = parseBudget(text);
+    if (found.length === 1) {
+      openProduct(found[0].id, money);
+    } else if (found.length > 1) {
+      setPendingBudget(money);
       setMatches(found);
+    } else if (isCatalogQuestion(text)) {
+      // «¿Qué tienen?» es una pregunta válida: se muestra la lista.
+      setShowCatalog(true);
+    } else {
+      // «No sé» antes que inventar: si no está en la revisión, se dice.
+      setNotFound(text);
     }
   };
 
@@ -169,6 +179,8 @@ export default function App() {
     setElapsed(0);
     setProductId(null);
     setOfferId(null);
+    setWriting(false);
+    setVoice(null);
     goHome();
   };
 
@@ -179,8 +191,7 @@ export default function App() {
     } else if (effect.kind === 'offer') {
       setProductId(effect.productId);
       setOfferId(effect.offerId);
-      setMatches([]);
-      setNotFound(null);
+      clearSearch();
       go('tienda');
     } else if (effect.kind === 'screen') {
       if (effect.screen === 'inicio') goHome();
@@ -188,41 +199,21 @@ export default function App() {
     }
   };
 
-  const voiceOffer = voice === null && (shown === 'inicio' || shown === 'comparacion') && (
-    <section className="card assistant" aria-labelledby="javiera-oferta">
-      <h2 id="javiera-oferta">
-        <span aria-hidden="true">🎤 </span>Hablar con Javiera
-      </h2>
-      <p>{uiTexts.voice.offer}</p>
-      <p className="mic-state mic-state--off">
-        <span aria-hidden="true">🔇</span>
-        Micrófono apagado.
-      </p>
-      <div className="btn-stack">
-        <button
-          type="button"
-          className="btn btn--wide btn--big"
-          onClick={() => {
-            stopSpeaking();
-            setMicConsent(true);
-          }}
-        >
-          Hablar con Javiera
-        </button>
-        {textMode && (
-          <button type="button" className="btn btn--secondary btn--wide" onClick={() => setVoice('texto')}>
-            Escribirle a Javiera, sin micrófono
-          </button>
-        )}
-        <ListenButton id="voice-offer" texts={[uiTexts.voice.offer]} className="btn btn--secondary btn--wide" />
-      </div>
-    </section>
-  );
+  const askToTalk = () => {
+    stopSpeaking();
+    setMicConsent(true);
+  };
+
+  /** Buscar escribiendo, sin Javiera. Funciona siempre, también si la voz falla. */
+  const writeLocally = () => {
+    setVoice(null);
+    setWriting(true);
+    go('inicio');
+  };
 
   const clearAll = () => {
     clearState();
     setAttempts([]);
-    setVoiceAuto(false);
     setRun(null);
     setVoice(null);
   };
@@ -262,24 +253,16 @@ export default function App() {
         </div>
       )}
 
-      <header className="store-header">
-        <p className="store-logo">
-          <span className="store-logo__mark" aria-hidden="true">
-            DC
-          </span>
-          {APP_NAME}
-        </p>
-        <div className="topbar__actions">
-          {shown !== 'inicio' && (
+      {shown !== 'inicio' && (
+        <header className="store-header">
+          <p className="store-logo">{APP_NAME}</p>
+          <div className="topbar__actions">
             <button type="button" className="btn btn--on-dark" onClick={goHome}>
               Inicio
             </button>
-          )}
-          <button type="button" className="btn btn--on-dark" onClick={openHelp}>
-            Ayuda
-          </button>
-        </div>
-      </header>
+          </div>
+        </header>
+      )}
 
       <main id="contenido" tabIndex={-1} className="page stack">
         {voice !== null && (
@@ -293,11 +276,11 @@ export default function App() {
               }
             >
               <VoiceAssistant
+                key={voice}
                 catalog={catalog}
                 textOnly={voice === 'texto'}
-                key={voice}
                 onEffect={applyEffect}
-                onWriteInstead={() => setVoice('texto')}
+                onSearchLocal={writeLocally}
                 onClose={() => setVoice(null)}
               />
             </Suspense>
@@ -310,11 +293,17 @@ export default function App() {
             capturedAt={snapshot.capturedAt}
             matches={matches}
             notFound={notFound}
-            voiceAuto={voiceAuto}
-            onVoiceAuto={setVoiceAuto}
+            showCatalog={showCatalog}
+            writing={writing}
+            voiceActive={voice !== null}
+            onTalk={askToTalk}
+            onWrite={() => setWriting(true)}
             onSearch={search}
-            onPick={(id) => openProduct(id)}
-            voice={voiceOffer}
+            onShowCatalog={() => {
+              clearSearch();
+              setShowCatalog(true);
+            }}
+            onPick={(id) => openProduct(id, pendingBudget)}
           />
         )}
 
@@ -330,14 +319,19 @@ export default function App() {
             onBack={goHome}
           />
         )}
-        {shown === 'comparacion' && voiceOffer}
 
         {shown === 'tienda' && product && offer && (
           <GoToStore
             key={offer.id}
             product={product}
             offer={offer}
-            onLeave={() => finishRun(true, offerIndex === 0)}
+            onLeave={() => {
+              // Con empate, cualquiera de las opciones empatadas es «la de menor precio».
+              finishRun(true, cheapestIds(offers).includes(offer.id));
+              // Al salir a la tienda, la conversación termina y el micrófono se libera.
+              setVoice(null);
+            }}
+            onShare={() => setVoice(null)}
             onBack={() => go('comparacion')}
             onHome={goHome}
           />
@@ -348,19 +342,31 @@ export default function App() {
         {shown === 'prueba' && (
           <TestSheet attempts={attempts} onStart={startRun} onClear={() => setConfirmClear(true)} onBack={goHome} />
         )}
+
+        {voice === null && (shown === 'comparacion' || shown === 'tienda') && (
+          <button type="button" className="btn btn--secondary btn--wide" onClick={askToTalk}>
+            <span aria-hidden="true">🎙</span>
+            Hablar con Javiera
+          </button>
+        )}
       </main>
 
       <footer className="site-footer">
-        <p>{uiTexts.ai}</p>
-        <p>Usted decide y usted paga, en la tienda. Esta página no cobra ni pide sus datos.</p>
         <div className="btn-row">
+          <button type="button" className="btn btn--secondary" onClick={openHelp}>
+            Ayuda
+          </button>
           <button type="button" className="btn btn--secondary" onClick={() => go('privacidad')}>
             Privacidad
           </button>
-          <button type="button" className="btn btn--secondary" onClick={() => go('prueba')}>
-            Hoja de prueba (equipo)
-          </button>
+          {teamEntry && (
+            <button type="button" className="btn btn--secondary" onClick={() => go('prueba')}>
+              Hoja de prueba (equipo)
+            </button>
+          )}
         </div>
+        <p>{uiTexts.ai}</p>
+        <p>Usted decide y usted paga, en la tienda. Esta página no cobra ni pide sus datos.</p>
         <p className="soft">Prototipo del equipo «hola mundo», Hackathon Tertulias 2026. No tiene alianzas con las tiendas.</p>
       </footer>
 
@@ -371,9 +377,15 @@ export default function App() {
             setMicConsent(false);
             setVoice('voz');
           }}
+          onWrite={() => {
+            stopSpeaking();
+            setMicConsent(false);
+            setVoice('texto');
+          }}
           onDecline={() => {
             stopSpeaking();
             setMicConsent(false);
+            setWriting(true);
           }}
         />
       )}

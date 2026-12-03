@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { products, snapshot, stores, uiTexts } from '../src/data/index.ts';
 import { meetsGoal, durationText, nextAttemptNumber, nextPersonNumber, summarize, summaryText } from '../src/lib/attempts.ts';
-import { isStoreUrl, rankOffers } from '../src/lib/compare.ts';
+import { basisOf, comparedAmount, isStoreUrl, rankOffers } from '../src/lib/compare.ts';
 import { searchCatalog } from '../src/lib/search.ts';
 import { defaultState, parseState } from '../src/lib/storage.ts';
 import type { Attempt } from '../src/types.ts';
@@ -62,7 +62,10 @@ describe('foto de precios (src/data/precios.json)', () => {
       const ranked = rankOffers(product, stores);
       expect(ranked.length).toBeGreaterThanOrEqual(1);
       expect(ranked.length).toBeLessThanOrEqual(3);
-      for (let i = 1; i < ranked.length; i += 1) expect(ranked[i].total).toBeGreaterThanOrEqual(ranked[i - 1].total);
+      const basis = basisOf(ranked);
+      for (let i = 1; i < ranked.length; i += 1) {
+        expect(comparedAmount(ranked[i], basis)).toBeGreaterThanOrEqual(comparedAmount(ranked[i - 1], basis));
+      }
     }
   });
 });
@@ -120,7 +123,8 @@ describe('hoja de prueba', () => {
     });
     const lines = summaryText(attempts);
     expect(lines[0]).toContain('2 de 3 personas');
-    expect(lines[1]).toContain('1 de 2 personas pidieron menos ayuda');
+    expect(lines.join(' ')).toContain('1 de 2 personas pidieron menos ayuda');
+    expect(lines.join(' ')).toContain('No mide una compra ni un ahorro');
   });
 
   it('sin intentos lo dice, y no inventa resultados', () => {

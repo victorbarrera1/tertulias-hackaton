@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { products, snapshot, stores } from '../src/data/index.ts';
 import { rankOffers } from '../src/lib/compare.ts';
 import { HIDDEN, maskPersonalData } from '../src/lib/privacy.ts';
-import { runTool, spokenName, TOOL_NAMES, type Catalog } from '../src/lib/voiceTools.ts';
+import { listCatalog, runTool, spokenName, TOOL_NAMES, type Catalog } from '../src/lib/voiceTools.ts';
 
 const catalog: Catalog = { products, stores, capturedAt: snapshot.capturedAt };
 const first = products[0];
@@ -30,6 +30,31 @@ describe('herramientas de la asistente', () => {
     expect(data.encontrado).toBe(true);
     expect((data.productos as { productId: string }[])[0].productId).toBe(first.id);
     expect(effect.kind).toBe('none');
+  });
+
+  it('searchProducts responde «¿qué tienen?» con las categorías vigentes, sin cambiar la pantalla', () => {
+    for (const query of ['¿Qué tienen?', '¿Qué puedo comparar?', 'catálogo', '']) {
+      const { data, effect } = call('searchProducts', { query });
+      expect(data.encontrado, query).toBe(true);
+      expect(data.tipo, query).toBe('catalogo');
+      expect(data.categorias, query).toEqual(listCatalog(catalog));
+      expect(effect.kind, query).toBe('none');
+    }
+    expect(listCatalog(catalog).map((item) => item.productId)).toEqual(products.map((product) => product.id));
+  });
+
+  it('si el catálogo cambia, cambia la respuesta', () => {
+    const smaller: Catalog = { ...catalog, products: products.slice(0, 2) };
+    const data = JSON.parse(runTool('searchProducts', smaller, { query: '¿Qué tienen?' }).result) as { categorias: unknown[] };
+    expect(data.categorias).toHaveLength(2);
+    const empty: Catalog = { ...catalog, products: [{ ...products[0], offers: [] }] };
+    expect(listCatalog(empty)).toEqual([]);
+  });
+
+  it('compareProducts dice con qué criterio ordena y si hay empate', () => {
+    const { data } = call('compareProducts', { productId: first.id });
+    expect(String(data.criterioDeOrden)).toMatch(/Precio del producto|Total/);
+    expect(typeof data.hayEmpate).toBe('boolean');
   });
 
   it('searchProducts dice que no tiene el producto, en vez de inventar', () => {
