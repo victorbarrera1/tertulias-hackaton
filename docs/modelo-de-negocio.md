@@ -82,7 +82,7 @@ institucional de $990.
 
 | Fase | Qué se hace | Quién lo paga |
 |---|---|---|
-| **0. Hoy** (demo) | Compra conversando sin salir de la página, reglas de la familia, permiso dentro de la app, pago en la red de prueba de Solana (por activar). Dinero de prueba | El equipo |
+| **0. Hoy** (demo) | Compra conversando sin salir de la página, reglas de la familia, permiso dentro de la app, pago en la red de prueba de Solana (probado: un pago real de $22.980 del permiso a la tienda). Dinero de prueba | El equipo |
 | **1. Piloto** (meses 1 a 6) | 300 personas en una comuna. El permiso pasa a un servidor, para que la familia use su propio celular. **Pago real sin tocar el dinero:** Webpay Oneclick con la tarjeta de la familia, a través de un proveedor regulado; la cadena guarda las reglas y un registro verificable de cada pago. Acuerdos de afiliado con 2 o 3 tiendas | CORFO o FONAPI y el convenio piloto |
 | **2. Regional** (meses 6 a 18) | 3 a 5 cajas o municipios. Más tiendas. Plan de voz con más conversaciones a la vez. Idea por probar: un número de teléfono para hablar con Javiera, para quien no usa internet | Licencias y comisiones |
 | **3. Nacional** (desde el mes 18) | Licencias en todo el país. Si se paga desde cuentas bancarias, con un proveedor inscrito en la CMF o inscribiéndonos | Licencias, comisiones y plan Familia+ |

@@ -71,29 +71,27 @@ proxy reemplaza: `npx vercel@latest deploy --prod --yes --token proxyinjected000
 Antes de publicar: `bash scripts/check-secrets.sh`, `npm run build`, `npm test` y `npm run test:e2e`.
 Después: `E2E_BASE_URL=https://tertulias-hackaton.vercel.app npm run test:e2e`.
 
-## Pago en Solana: el paso que falta
+## Pago en Solana: funciona; falta encenderlo en el sitio publicado
 
-Todo el código está listo y probado sin red (`api/pagar.js`, `tests/pago.test.ts`). Falta crear el
-permiso de demostración en la cadena, y para eso hace falta SOL de prueba:
-
-1. Pedir SOL de devnet en <https://faucet.solana.com> (inicio de sesión con GitHub) y enviarlo a la
-   billetera de prueba de la familia. En la sesión del 3 de diciembre fue
-   `4DCP5ZPsKN4oqcdEVhhgYHdZPE11JdeknXsw7DSSVoM2`; su clave quedó en el espacio temporal de esa
-   sesión (no en el repositorio). Si se perdió, cree otra: `solana-keygen new -o familia.json`
-   en una carpeta fuera del repo, y envíe el SOL a su dirección.
-2. `node scripts/solana/crear-permiso.mjs <carpeta-de-claves> 1000000` (depósito de 1.000.000 de
-   pesos de prueba = 1 SOL; con menos SOL, un depósito menor). Escribe `src/data/cadena.json`.
-3. Poner el contenido de `<carpeta-de-claves>/agente.json` en la variable `AGENTE_SOLANA_CLAVE` de
-   Vercel (Production, tipo «Sensitive»), hacer commit de `src/data/cadena.json` y publicar.
-4. Probar: comprar el tostador en el sitio y ver «Comprobante en Solana» en `/?familia`.
-
-Mientras no esté, la compra funciona igual y queda rotulada «Pago de prueba sin comprobante».
+- **Hecho (3 de diciembre, 09:10):** con 10 SOL de devnet, `crear-permiso.mjs` creó el permiso
+  [`7cbnqtAAk7ejjyVxDESrWf2jfdTjpbbsXDDKWYU9EqiT`](https://explorer.solana.com/address/7cbnqtAAk7ejjyVxDESrWf2jfdTjpbbsXDDKWYU9EqiT?cluster=devnet) con un depósito de 4.000.000 de pesos de
+  prueba (4 SOL, unas 160 compras), $60.000 como máximo por compra y $2.000.000 por hora (lo
+  comparten todos los que prueban). Agente: `7Cvj8YA6EAUTJSrnJ4CKsitwr8EXM9LmiBHSmP95aZJ2`.
+- **Primer pago real, desde la app** (servidor local con la clave del agente): el hervidor de
+  Falabella, $22.980. La transacción salió del permiso a la dirección de Falabella por 0,02298 SOL,
+  con 0,000005 SOL de comisión: [comprobante](https://explorer.solana.com/tx/4vejsmxVvV4N1EMsfRixTRMe3MRi1kp617koCbxUSUsa1CgZZZeyopVdoSqckirMci5P697r2bG4iUXZcPxSHPsh?cluster=devnet). La pantalla de la familia mostró «Comprobante en
+  Solana».
+- **Falta:** poner el contenido de `agente.json` (en la carpeta de claves de la sesión, fuera del
+  repositorio) en la variable `AGENTE_SOLANA_CLAVE` de Vercel, Production, tipo «Sensitive», y volver
+  a publicar. El asistente no pudo hacerlo: el sistema de permisos bloqueó guardar la clave.
+- Mientras tanto, en el sitio publicado la compra funciona igual y queda rotulada «Pago de prueba sin
+  comprobante». La pantalla de la familia ya enlaza al permiso en el explorador.
 
 ## Pendientes, en orden
 
 Hecho: el repositorio es público (3 de diciembre) y la app se llama **Nieto App**. La persona ya nunca
 sale de la página: el permiso de ejemplo se crea solo, el permiso se pide y se aprueba en la app, y el
-pago va a la cadena (falta el SOL, ver arriba). Los mensajes de
+pago va a la cadena (probado; falta encenderlo en el sitio, ver arriba). Los mensajes de
 commit no llevan líneas de coautoría de Claude (se quitaron a pedido de Víctor); el uso de Claude
 Code sí está declarado en el README y en el one pager, como piden las reglas.
 

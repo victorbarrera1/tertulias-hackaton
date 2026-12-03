@@ -49,7 +49,7 @@ Semilla Inicia (hasta $15 millones) y un piloto pagado de 300 personas.
 
 **7. Pendientes.** *Funciona:* voz y texto con Javiera, comparar 5 productos con 14 precios reales, el
 permiso y sus reglas, la compra con un «sí» sin salir de la página, pedir y aprobar permiso en la app y la
-pausa. *Por activar:* el pago en Solana devnet (código y pruebas listos; falta crear el permiso de prueba en
-la red; mientras, la compra se rotula «pago de prueba sin comprobante»). *De prueba:* el dinero, el pedido a
+pausa. *Pago en Solana devnet:* funciona; la app ya pagó un hervidor de $22.980 del permiso a
+la tienda (comprobante en el repositorio). Sin la clave del agente, la compra se rotula «pago de prueba». *De prueba:* el dinero, el pedido a
 la tienda, el despacho (tarifa fija) y el plazo. *Falta:* probar con más personas mayores, dinero real,
 acuerdos con las tiendas y usar dos celulares.

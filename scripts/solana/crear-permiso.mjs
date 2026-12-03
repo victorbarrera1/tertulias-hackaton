@@ -10,7 +10,7 @@
 // Qué hace:
 //   1. Le pasa 0,03 SOL al agente, para pagar las comisiones de la red.
 //   2. Crea el permiso con el programa remedio_seguro: 3 tiendas, los 5 productos de la revisión,
-//      máximo 60.000 pesos por compra, 150.000 pesos por hora, y el depósito pedido.
+//      máximo 60.000 pesos por compra, 2.000.000 pesos por hora (compartido), y el depósito pedido.
 //   3. Escribe src/data/cadena.json con las direcciones públicas. Nunca escribe una clave en el repo.
 //
 // En la cadena no va ningún dato personal: montos, direcciones y hashes de productos.
@@ -26,7 +26,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const RPC = process.env.SOLANA_RPC_URL || 'https://api.devnet.solana.com';
 const LAMPORTS_PER_PESO = 1000;
 const PER_PURCHASE_CAP = 60_000;
-const PERIOD_BUDGET = 150_000;
+// El permiso de demostración lo comparten todos los que prueban el sitio (por ejemplo, varios jurados en
+// la misma hora): su presupuesto por hora es amplio para que la demo no se trabe. En la versión real,
+// cada familia tiene su propio permiso con su propio presupuesto.
+const PERIOD_BUDGET = 2_000_000;
 const PERIOD_SECONDS = 3600;
 
 const keysDir = process.argv[2];

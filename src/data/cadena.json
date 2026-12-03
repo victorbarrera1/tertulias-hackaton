@@ -1,9 +1,19 @@
 {
   "cluster": "devnet",
   "programId": "Axg5mp8n16EGYXEmXVZD4XM3YT2jjsypH2Ep5tJKwaEF",
-  "policy": null,
-  "agent": null,
-  "stores": {},
+  "policy": "7cbnqtAAk7ejjyVxDESrWf2jfdTjpbbsXDDKWYU9EqiT",
+  "agent": "7Cvj8YA6EAUTJSrnJ4CKsitwr8EXM9LmiBHSmP95aZJ2",
+  "family": "4DCP5ZPsKN4oqcdEVhhgYHdZPE11JdeknXsw7DSSVoM2",
+  "stores": {
+    "falabella": "NwmnaL2fxp33LkQ8dUoMMPNCXFZT5YV6eyNnn1uFHNi",
+    "paris": "2FyMWyJhFoMPghAzLLN2djvzd7kpTB5HZNn2k1bX8J4g",
+    "sodimac": "9diJ1NnE3F7tAtgdko2SupRAfLkGvLjvExwo6Lvcx6eR"
+  },
+  "perPurchaseCap": 60000,
+  "periodBudget": 2000000,
+  "periodSeconds": 3600,
+  "createdAt": "2026-12-03T12:08:26.667Z",
+  "createTx": "4WFhUn8NdsRuVAe39PkHVNVBCUt8ZuAZtLLnoYYb8tMprf1buwiNBKmBJXyXFMXzdWKVPVA7rGeyQ3aDz16EvRJQ",
   "pesosPerSol": 1000000,
   "note": "Direcciones públicas del permiso de demostración en Solana devnet. Las escribe scripts/solana/crear-permiso.mjs. Aquí nunca va una clave."
 }
