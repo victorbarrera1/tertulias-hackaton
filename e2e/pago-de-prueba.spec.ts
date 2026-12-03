@@ -16,10 +16,12 @@ interface FakeServer {
   mode: 'confirma' | 'rechaza' | 'paga-y-pierde-la-respuesta'
   /** El servidor sí pagó, aunque la respuesta se haya perdido. */
   paid: boolean
+  /** La consulta de estado ya puede ver el pago en la cadena. */
+  visible: boolean
 }
 
 async function fakeServer(context: BrowserContext, mode: FakeServer['mode']): Promise<FakeServer> {
-  const server: FakeServer = { pays: 0, checks: 0, mode, paid: false }
+  const server: FakeServer = { pays: 0, checks: 0, mode, paid: false, visible: true }
   await context.route('**/api/pagar', async (route) => {
     const body = route.request().postDataJSON() as { accion: string; productId?: string }
     const json = (status: number, data: unknown) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(data) })
@@ -36,7 +38,7 @@ async function fakeServer(context: BrowserContext, mode: FakeServer['mode']): Pr
       return json(200, { estado: 'confirmado', signature: 'firma-de-prueba', explorer: EXPLORER, repetida: false })
     }
     server.checks += 1
-    return json(200, server.paid ? { estado: 'confirmado', signature: 'firma-de-prueba', explorer: EXPLORER, repetida: true } : { estado: 'sin-confirmar' })
+    return json(200, server.paid && server.visible ? { estado: 'confirmado', signature: 'firma-de-prueba', explorer: EXPLORER, repetida: true } : { estado: 'sin-confirmar' })
   })
   return server
 }
@@ -86,6 +88,8 @@ test('pago confirmado: dice que el pago de prueba quedó registrado y que no hay
 
 test('pago incierto: no se repite; un segundo sí y una recarga recuperan la misma operación', async ({ page, context }) => {
   const server = await fakeServer(context, 'paga-y-pierde-la-respuesta')
+  // Por un momento, ni la consulta sabe qué pasó.
+  server.visible = false
   await toPurchase(page)
   await page.getByRole('button', { name: 'Sí, comprar' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Todavía no pude confirmar el pago' })).toBeFocused()
@@ -103,6 +107,7 @@ test('pago incierto: no se repite; un segundo sí y una recarga recuperan la mis
   await family.close()
 
   // Una recarga: la página consulta la misma operación, sin pedir otro pago.
+  server.visible = true
   await page.reload()
   await page.goto('/?familia')
   await expect(page.locator('.pay-state')).toHaveText('Pago de prueba registrado')

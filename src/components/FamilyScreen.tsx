@@ -20,6 +20,10 @@ interface FamilyScreenProps {
   onOpenPerson: () => void;
 }
 
+/** Qué es esta pantalla hoy. Se dice antes de configurar y antes de aprobar una compra. */
+const EXAMPLE_NOTE =
+  'Familia de ejemplo en este aparato. Las reglas y las operaciones se guardan solo en este navegador: funcionan entre dos pestañas del mismo navegador, no entre dos teléfonos.';
+
 /**
  * Compras en familia: la pantalla de quien pone las reglas (una hija, un nieto).
  * Es para una persona que ya usa internet: puede tener más texto que las pantallas de la persona mayor.
@@ -64,20 +68,23 @@ export function FamilyScreen({ plan, orders, requests, stores, onSave, onPause, 
         <ViewTitle docTitle="Compras en familia" className="family__title">
           {plan ? 'Cambiar las reglas' : 'Compras en familia'}
         </ViewTitle>
+        <p className="notice example-note" role="note">
+          <strong>Demostración.</strong> {EXAMPLE_NOTE}
+        </p>
         {!plan && (
           <p className="lead">
-            Usted pone las reglas. Su familiar solo conversa con Javiera, elige y dice «sí». La compra se hace en la página, sin salir a
-            otra, y usted la ve aquí.
+            Usted pone las reglas. Su familiar solo conversa con Javiera, elige y dice «sí». La compra de prueba se hace en la página,
+            sin salir a otra, y usted la ve aquí.
           </p>
         )}
         <form className="stack" onSubmit={submit} noValidate>
           <div className="field-pair">
             <div className="field">
-              <label htmlFor="f-persona">¿Cómo se llama su familiar?</label>
+              <label htmlFor="f-persona">Nombre de ejemplo de su familiar</label>
               <input id="f-persona" className="input" value={personName} onChange={(e) => setPersonName(e.target.value)} maxLength={40} />
             </div>
             <div className="field">
-              <label htmlFor="f-familia">Su nombre</label>
+              <label htmlFor="f-familia">Su nombre de ejemplo</label>
               <input id="f-familia" className="input" value={familyName} onChange={(e) => setFamilyName(e.target.value)} maxLength={40} />
             </div>
           </div>
@@ -116,12 +123,12 @@ export function FamilyScreen({ plan, orders, requests, stores, onSave, onPause, 
           </fieldset>
           <div className="notice">
             <p>
-              <strong>Cómo se paga:</strong> desde el permiso de compras, que vive en una cadena de bloques (Solana, red de prueba). Ahí
-              las reglas no las puede cambiar nadie más que usted, y cada pago queda con un comprobante que se puede revisar.
+              <strong>Qué protegen estas reglas hoy:</strong> las revisa esta página, en este aparato, antes de cada compra de prueba. No
+              están guardadas en un servidor ni en la cadena de bloques.
             </p>
             <p className="soft">
-              Es una prueba: no se mueve dinero real. En la cadena no va ningún dato personal: solo montos, tiendas y un código del
-              producto.
+              No se mueve dinero real. El pago de prueba en Solana (red de prueba) está apagado; cuando el equipo lo enciende, usa un
+              permiso de demostración compartido, con sus propios topes, y no lleva ningún dato personal.
             </p>
           </div>
           {error && (
@@ -144,7 +151,9 @@ export function FamilyScreen({ plan, orders, requests, stores, onSave, onPause, 
               </button>
             )}
           </div>
-          <p className="soft">Los nombres se guardan solo en este aparato. No pedimos teléfono, correo, RUT ni dirección.</p>
+          <p className="soft">
+            Use nombres inventados, no nombres reales. Se guardan solo en este aparato. No pedimos teléfono, correo, RUT ni dirección.
+          </p>
         </form>
       </div>
     );
@@ -159,6 +168,9 @@ export function FamilyScreen({ plan, orders, requests, stores, onSave, onPause, 
       <ViewTitle docTitle="Compras en familia" className="family__title">
         Compras de {plan.personName}
       </ViewTitle>
+      <p className="notice example-note" role="note">
+        <strong>Demostración.</strong> {EXAMPLE_NOTE}
+      </p>
 
       <section className="card stack" aria-label="Gasto del mes">
         <p className="family__spent">
@@ -258,9 +270,9 @@ export function FamilyScreen({ plan, orders, requests, stores, onSave, onPause, 
         </p>
         {chain.policy && (
           <p className="soft">
-            Las reglas del pago viven en la cadena:{' '}
+            Permiso de demostración en Solana (red de prueba), compartido por quienes prueban y apagado por defecto:{' '}
             <a href={`https://explorer.solana.com/address/${chain.policy}?cluster=devnet`} target="_blank" rel="noopener noreferrer">
-              ver el permiso en Solana
+              ver el permiso
               <span className="sr-only"> (se abre en una pestaña nueva)</span>
             </a>
             .
@@ -280,9 +292,16 @@ export function FamilyScreen({ plan, orders, requests, stores, onSave, onPause, 
         </button>
         {confirmClear ? (
           <div className="notice" role="alert">
-            <p>Se borran el permiso y las compras de este aparato. ¿Seguro?</p>
+            <p>Se borran el permiso y las operaciones de prueba de este aparato. ¿Seguro?</p>
             <div className="btn-row">
-              <button type="button" className="btn" onClick={onClear}>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setConfirmClear(false);
+                  onClear();
+                }}
+              >
                 Sí, borrar
               </button>
               <button type="button" className="btn btn--secondary" onClick={() => setConfirmClear(false)}>

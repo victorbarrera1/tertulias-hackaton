@@ -70,7 +70,7 @@ test('ninguna pantalla del recorrido se desliza, en tres tamaños de celular', a
     await page.getByRole('button', { name: 'Volver al inicio' }).click()
 
     await page.getByRole('button', { name: 'Privacidad' }).click()
-    for (let i = 0; i < 5; i += 1) {
+    for (let i = 0; i < 6; i += 1) {
       await fits(page, `privacidad ${i + 1}`)
       await page.getByRole('button', { name: /Siguiente/ }).click()
     }
@@ -233,12 +233,12 @@ test('nada viaja antes de aceptar el aviso; con el micrófono denegado, se sigue
 test('la privacidad se lee en pantallas cortas y permite borrar los datos', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Privacidad' }).click()
-  for (const title of ['No pedimos sus datos', 'Su voz', 'A quién llega', 'Su permiso', 'Sus derechos']) {
+  for (const title of ['No pedimos sus datos', 'En este aparato', 'Su voz', 'A quién llega', 'Lo que queda público', 'Sus derechos']) {
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeFocused()
     await page.getByRole('button', { name: /Siguiente/ }).click()
   }
-  await expect(page.getByRole('heading', { level: 1, name: 'Borrar mis datos' })).toBeFocused()
-  await page.getByRole('button', { name: 'Borrar mis datos de este aparato' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Borrar los datos de este aparato' })).toBeFocused()
+  await page.getByRole('button', { name: 'Borrar los datos de este aparato' }).click()
   await expect(page.getByText('Se borró lo guardado en este aparato')).toBeVisible()
 })
 
