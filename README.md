@@ -139,20 +139,25 @@ Además:
 
 ## Quién lo paga y cómo escala
 
-**La persona mayor nunca paga.** Pagan las tiendas, con una comisión de afiliado (4 % a 15 % según la
-tienda y la categoría), y sobre todo las instituciones que ya atienden a personas mayores (cajas de
-compensación, municipios), con una licencia por persona activa. Opcional: un plan para la familia.
+**Cada compra paga su propia conversación.** La compra lleva un cargo por servicio fijo (supuesto:
+$990), que Javiera lee en el total junto al despacho. Conversar y comparar no se cobra. La tienda paga
+además una comisión de afiliado (4 % a 15 %). Una caja de compensación o un municipio puede pagar el
+cargo por sus afiliados. **Nadie carga cripto ni saldo:** en la versión real, la familia paga en pesos
+con su tarjeta y la cadena guarda las reglas y el registro de cada pago.
 
 | | Supuestos y resultado |
 |---|---|
-| Por persona activa al mes | Ingreso $1.990 (comisión $1.000 y licencia $990); costo de voz y servidores $600; margen $1.390 |
-| Punto de equilibrio | Unas 12.600 personas activas: el 0,34 % de las 3.665.028 personas de 60 años o más (Censo 2024) |
+| Por compra | Ingreso $1.832 (cargo $832 sin IVA y comisión $1.000); costo de voz y servidores $600; margen $1.232 |
+| La voz se paga sola | El cargo de una compra paga casi 11 minutos de voz (US$0,08 el minuto); una compra toma unos 2 |
+| Punto de equilibrio | Unas 14.200 compras al mes: el 0,39 % de las 3.665.028 personas de 60 años o más, comprando una vez al mes |
 | Para partir | CORFO Semilla Inicia (hasta $15 millones), FONAPI (hasta $10 millones) y un piloto pagado de 300 personas |
 | Costo en la cadena | 0,000005 SOL por pago; 0,003 SOL de depósito por familia, que se devuelve |
 
-Para crecer, el pago real va con la tarjeta de la familia a través de un proveedor regulado: no
-guardamos dinero de nadie (Ley 20.950). La cuenta completa, las fases, la regulación y los riesgos:
-[`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md). Todo son supuestos: hoy no tenemos acuerdos.
+Por qué no una comisión al cargar saldo ni una suscripción: guardar saldos exige una sociedad especial
+inscrita en la CMF (Ley 20.950), y una suscripción cobra aunque la persona no compre. El cargo por
+servicio se entiende como el despacho y se cobra solo cuando la compra queda hecha. La cuenta
+completa, las fases y los riesgos: [`docs/modelo-de-negocio.md`](docs/modelo-de-negocio.md). Todo son
+supuestos: hoy no tenemos acuerdos, y la demo todavía no suma el cargo al total.
 
 ## Pruébelo
 

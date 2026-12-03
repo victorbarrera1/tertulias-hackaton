@@ -41,11 +41,11 @@ programar, con las instrucciones y la revisión del equipo.
 
 **6. Viabilidad.** *Datos:* a Rosa no le pedimos ningún dato y su voz no se graba. La cadena es pública y
 no se puede borrar, por eso solo guarda montos, tiendas y un código del producto: da integridad, no
-privacidad; lo personal queda fuera (Ley 21.719). *Quién paga:* la persona mayor, nunca. Las tiendas, una
-comisión de afiliado (4 % a 15 %); cajas de compensación y municipios, una licencia por persona activa
-(supuesto: $990 al mes). Con la voz a US$0,08 por minuto, cada persona activa deja unos $1.390 al mes: el
-equilibrio está en unas 12.600 personas, el 0,34 % de las de 60 años o más (supuestos). Para partir: CORFO
-Semilla Inicia (hasta $15 millones) y un piloto pagado de 300 personas.
+privacidad; lo personal queda fuera (Ley 21.719). *Quién paga:* cada compra lleva un cargo por servicio
+fijo (supuesto: $990), leído en el total como el despacho; conversar no se cobra. La tienda paga una
+comisión de afiliado (4 % a 15 %) y una caja o municipio puede pagar el cargo por sus afiliados. Nadie
+carga cripto ni saldo: la familia paga en pesos. El cargo paga 11 minutos de voz y una compra toma 2;
+equilibrio: 14.200 compras al mes (supuestos). Para partir: CORFO Semilla Inicia (hasta $15 millones).
 
 **7. Pendientes.** *Funciona:* voz y texto con Javiera, comparar 5 productos con 14 precios reales, el
 permiso y sus reglas, la compra con un «sí» sin salir de la página, pedir y aprobar permiso en la app y la
