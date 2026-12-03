@@ -23,8 +23,9 @@ provisorio: se cambia en `src/data/index.ts`.
 | **Limitaciones** | Los precios son de una revisión guardada, no en vivo. El despacho no está: cada tienda lo calcula según la comuna. |
 | **Falta** | Probar con personas mayores. Publicar esta versión. El total con despacho. Mercado Libre. Lector de pantalla real. |
 
-El sitio publicado, <https://tertulias-hackaton.vercel.app>, todavía muestra la versión anterior
-(Tienda Escuela). Esta versión está en la rama `feature/comparador-voz` y no se ha publicado.
+**Sitio publicado:** <https://tertulias-hackaton.vercel.app> muestra esta versión desde el 2 de
+diciembre a las 23:00. Las 6 pruebas de punta a punta pasan contra el sitio publicado. Javiera
+todavía no conecta ahí: faltan las dos variables de ElevenLabs en Vercel (ver «Publicar»).
 
 ## Cómo correrlo
 
