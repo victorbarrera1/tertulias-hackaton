@@ -85,7 +85,7 @@ Lo que hay que decir con honestidad:
 |---|---|---|
 | Catálogo | 5 productos, 14 precios de Falabella, Paris y Sodimac, leídos con Firecrawl (`scripts/capture-prices.mjs`) | El mismo script con más páginas y tiendas; acuerdos o API de afiliados para precios en vivo |
 | Permisos | Uno de demostración, compartido | Uno por familia: el programa ya lo permite (`policy_seed`) y la cuenta cuesta un depósito pequeño que se devuelve al cerrarla |
-| Pagos | Solana devnet, dinero de prueba | Solana mainnet con un dólar o peso digital, o la cadena como registro del permiso y el cobro en pesos con Webpay Oneclick |
+| Pagos | Solana devnet, dinero de prueba | La familia paga en pesos con su tarjeta y la cadena registra reglas y pagos. Si hay saldo en la cadena, en una stablecoin en pesos emitida por una entidad regulada, nunca en SOL: así una caída del precio del SOL no toca el dinero del cliente (ver `modelo-de-negocio.md`) |
 | Servidor | Funciones de Vercel sin estado | Igual: cada pago es independiente; la cadena es el registro |
 | Voz | Un agente de ElevenLabs, hasta 10 conversaciones a la vez (antes 3) | El mismo agente para todas las familias; el costo crece por minuto de conversación |
 | Familia en otro celular | El permiso vive en el aparato (dos pestañas en la demo) | Guardar el permiso en un servidor con inicio de sesión de la familia |

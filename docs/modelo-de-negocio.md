@@ -43,8 +43,8 @@ quieran más (varias personas, avisos).
   regulado) y pone las reglas. Cada compra se cobra en pesos a esa tarjeta: precio, despacho y cargo
   por servicio. **No hay saldo que cargar.** La cadena guarda las reglas y un registro verificable de
   cada pago, sin datos personales.
-- Si algún día se usa un peso digital en la cadena, lo emitirá una entidad regulada; la persona y su
-  familia seguirán viendo pesos.
+- Si algún día el dinero vive en la cadena, será en una **stablecoin en pesos**, nunca en SOL (ver
+  abajo).
 
 **¿Y si convertimos los pesos a cripto por detrás, para pagar en la cadena?** No conviene:
 
@@ -60,6 +60,31 @@ Lo que sí hacemos nosotros es **cubrir el costo de la cadena**, como cualquier 
 dentro del cargo por servicio: 0,000005 SOL por pago y un depósito de 0,003 SOL por familia, que se
 recupera al cerrar el permiso. Aunque el SOL valiera US$300, un pago costaría menos de $2 y el depósito
 menos de $1.000. El dinero de la familia se cobra en pesos, con su tarjeta, y va a la tienda en pesos.
+
+## El dinero del cliente nunca queda en SOL
+
+El precio del SOL sube y baja. Si el presupuesto de una familia estuviera en SOL y el SOL cayera un
+30 %, el permiso alcanzaría para un 30 % menos de compras. Por eso:
+
+1. **En el piloto, el dinero no vive en la cadena.** La familia paga en pesos con su tarjeta, y la
+   cadena solo guarda las reglas y la prueba de cada pago. Si el SOL baja, al cliente no le pasa nada;
+   a nosotros, la comisión de red nos sale más barata. Si el SOL sube 10 veces, un pago igual cuesta
+   menos de $20.
+2. **Si se quiere un presupuesto prepagado en la cadena**, se hará con una **stablecoin en pesos
+   chilenos** (una unidad = un peso), emitida por una entidad regulada. El Banco Central anunció en
+   mayo de 2026 un marco para stablecoins, con consulta pública en el cuarto trimestre de 2026 y
+   normativa proyectada para 2027, que busca habilitar stablecoins en pesos emitidas por privados, con
+   exigencias de liquidez, respaldo y auditoría. Una stablecoin en dólares (USDC) evita la volatilidad
+   del SOL, pero no la del dólar: para gastos en pesos, conviene una en pesos.
+3. **Quién la guarda:** guardar stablecoins por cuenta de familias también es custodia según la Ley
+   Fintec. O lo hace un custodio inscrito en la CMF, o el permiso queda a nombre de la familia, que es
+   la única que puede cerrarlo y recuperar lo que quede. En el programa actual, el permiso ya funciona
+   así.
+4. **El cambio técnico es acotado.** Hoy el programa mueve SOL (en la red de prueba, como
+   representación de pesos). Para una stablecoin, mueve un token de Solana (SPL) desde una cuenta del
+   permiso a la de la tienda, con **las mismas reglas**: tope, presupuesto, tiendas, productos y pausa.
+5. **Si la red se cae**, los pagos esperan; los saldos y los registros no se pierden. En el plan con
+   pesos, el dinero ni siquiera está en la cadena.
 
 ## De dónde sale la plata para partir (primeros 12 meses)
 
@@ -167,7 +192,7 @@ voz de 2,5 minutos por compra.
 | Límite de pedidos por minuto | En la memoria de cada función | Un almacén compartido, para que valga entre servidores |
 | Voz | 10 conversaciones a la vez | Plan con más conversaciones (hasta 40 en el plan Business) y tope diario de minutos por aparato |
 | Precios | Revisión guardada con Firecrawl | Lectura diaria y precios de los programas de afiliados |
-| Pago | Red de prueba de Solana | Pesos con un proveedor regulado; la cadena como registro de reglas y pagos |
+| Pago | Red de prueba de Solana, en SOL de prueba | Pesos con un proveedor regulado; la cadena como registro de reglas y pagos. Si hay saldo en la cadena, en una stablecoin en pesos (token SPL), nunca en SOL |
 
 ## Riesgos
 
@@ -176,6 +201,7 @@ voz de 2,5 minutos por compra.
 | La voz cuesta más de lo previsto | El cargo de cada compra paga 11 minutos; topes por conversación y por día; tocar y escribir sin costo; plan por volumen |
 | Las tiendas no pagan comisión | El cargo por servicio cubre la voz por sí solo; la comisión mejora el margen, no lo sostiene |
 | El cargo parece caro | Es fijo y se lee antes de comprar; una caja o un municipio puede pagarlo por sus afiliados |
+| El SOL baja o la red se cae | El dinero del cliente nunca queda en SOL: va en pesos con tarjeta o en una stablecoin en pesos. Una caída detiene los pagos, no borra saldos |
 | Desconfianza de las familias | Reglas que la familia controla, pausa con un toque y un registro de cada pago |
 | Estafas | Javiera no compra bajo presión, las reglas frenan cualquier compra fuera del permiso y nunca se piden datos |
 
@@ -187,4 +213,6 @@ voz de 2,5 minutos por compra.
 - Precios de ElevenLabs Agents (US$0,08 por minuto, US$0,003 por mensaje): <https://elevenlabs.io/pricing>
 - Comisiones de Mercado Libre Chile: <https://www.mercadolibre.cl/ayuda/27913>
 - Ley 21.521 (Fintec): <https://www.bcn.cl/leychile/navegar?idNorma=1187323>
+- Banco Central de Chile y stablecoins en pesos (19 de mayo de 2026):
+  <https://digitalassetshub.la/noticias/chile-regulacion-stablecoins-2027/>
 - Falabella, Paris, FONAPI y Ley 20.950: fuentes en `docs/investigacion-viabilidad.md`.
